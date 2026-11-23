@@ -5,7 +5,7 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** 0.3.1-beta.2 (T-104 and T-105): plan written (below), waits on Jason's go-ahead; not before Tuesday 2026-11-24.
+- **Next:** 0.3.1-beta.2: T-105a (the ring service) running; then T-105b; T-104 on Tuesday 2026-11-24.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -18,10 +18,6 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 Most urgent first. The dashboard shows the first five and folds the rest. Remove an item when it is settled.
 
-- **Go-ahead for the 0.3.1-beta.2 plan (T-104, T-105), and its questions.** The plan is in "0.3.1-beta.2
-  plan" below. Nothing is built until you say go. Questions: the snackbar's look (build and show you, or a
-  mockup first); when beta.2 goes up to Play (after beta.1's review, recommended); Play's app signing key
-  (decides how beta.2 gets on your phone); who builds the bundle; Opus or Fable for the ring service.
 - **Before beta.2 goes to Play: the foreground service declaration in Play Console.** Policy > App content >
   Foreground service permissions. Claude drafts the text; you fill it in and add the video link.
 - **Waiting on Google's review of 0.3.1-beta.1 (closed test, submitted 2026-11-20 about 12:30 PM).**
@@ -74,7 +70,11 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] T-105 into 0.3.1-beta.2: Play's 14-day test and foreground service rules checked (Claude)
 - [x] T-105 alarm volume (B): TASKS, ROADMAP, SPEC 6, USER-GUIDE 10, T-106 (Claude)
 - [x] The 0.3.1-beta.2 plan written (Claude)
-- [ ] Jason's go-ahead and answers on the beta.2 plan (Jason)
+- [x] Jason's go-ahead and answers on the beta.2 plan (Jason)
+- [x] T-105: shortService checked; systemExempted kept (Claude)
+- [ ] T-105a: the ring service, native (Opus agent)
+- [ ] T-105b: the low-volume snackbar, after T-105a is merged (Claude)
+- [ ] T-104: Tuesday 2026-11-24 (Claude)
 - [x] DASH-1: map the old dashboard to the new layout (Claude)
 - [x] DASH-2: the shared status line (Claude)
 - [x] DASH-3: the generator, `scripts/dashboard.py` (Claude)
@@ -90,6 +90,8 @@ Running and finished this session: one row per agent, removed at the next sessio
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
 | Play research | Sonnet 5.5 | T-105: Play's 14-day closed test and the foreground service declaration | 2026-11-23 18:43 | 2026-11-23 18:44 | done | none (read-only web) |
+| shortService check | Sonnet 5.5 | T-105: shortService for the ring (Jason's ask) | 2026-11-23 18:51 | 2026-11-23 18:54 | done: not used | none (read-only) |
+| T-105a | Opus 5.5 | T-105a: the ring service, native, in a worktree | 2026-11-23 19:00 | | running | `modules/pit-alarms/android/src/**`, `modules/pit-alarms/index.ts`, `modules/pit-alarms/android/build.gradle`, `src/platform/{types,permissions,fakes,fakes.test,alarms}.ts` |
 
 
 ## Added Monday 2026-11-23: dashboard and usage tracking (DASH-1 to DASH-7)
@@ -136,7 +138,14 @@ Android 14's own text for `systemExempted` names alarm apps continuing alarms in
 form asks, per type: a use case, a description, the impact if deferred or interrupted, and a video link
 showing how a user triggers it. Details: TASKS T-105.
 
-## 0.3.1-beta.2 plan (2026-11-23; waits on Jason's go-ahead; nothing built)
+## 0.3.1-beta.2 plan (2026-11-23; Jason said go the same evening)
+
+Jason's answers (2026-11-23): go, after a check of `shortService` (done: not used, above); build the snackbar
+and show him pictures at 115% and 130% before the release; upload to Play only after beta.1's review is
+finished; the GitHub prerelease when ready, on his yes; Claude builds the APK and the bundle with the release
+script, Jason uploads the bundle; Opus for T-105a. Signing (Jason, 2026-11-23): the Play copy on his phone
+is signed with `b6c32d128659d5338c4a8c92f8d3214d96ecfd2430e63e6a76c54549b0880a29`, our key, so the GitHub
+APK installs over it; beta.2 can reach his phone before Play reviews it.
 
 Version 0.3.1-beta.2, version code 301302. T-104 and T-105 only. Not before Tuesday 2026-11-24 (T-104).
 Usage at planning: 5-hour 7%, weekly 65% (budget 100%, day 7): wide open.
