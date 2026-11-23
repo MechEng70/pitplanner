@@ -129,6 +129,13 @@ Planner does. Not confirmed: whether Play wants a video for this type (its help 
 read in full; read the live form). Risk: Google calls the type "reserved for system applications and specific
 system integrations", so review could question it; the fallbacks need a new build. Details: TASKS T-105.
 
+**shortService instead? Checked on Jason's ask (2026-11-23): no, `systemExempted` stays.** It would start
+from the alarm, the buttons and LOCKED_BOOT_COMPLETED, with a 3 minute limit (an ANR past it), but from
+Android 15 at our target AOSP refuses it from BOOT_COMPLETED, which the missed-step ring after a reboot uses.
+Android 14's own text for `systemExempted` names alarm apps continuing alarms in the background. The Play
+form asks, per type: a use case, a description, the impact if deferred or interrupted, and a video link
+showing how a user triggers it. Details: TASKS T-105.
+
 ## 0.3.1-beta.2 plan (2026-11-23; waits on Jason's go-ahead; nothing built)
 
 Version 0.3.1-beta.2, version code 301302. T-104 and T-105 only. Not before Tuesday 2026-11-24 (T-104).

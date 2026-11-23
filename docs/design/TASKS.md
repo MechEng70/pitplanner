@@ -4466,8 +4466,25 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
     applications and specific system integrations", and Play's help page could not be read in full, so
     whether it asks for a video for this type is not confirmed. Plan: fill in the declaration with a short
     screen video of a test alert ringing, before the bundle is published. Risk: review could question the
-    type for an alarm app; the fallbacks are `mediaPlayback`, `specialUse`, or `shortService` (about 3
-    minutes at most, an ANR if it overruns; a 1 minute ring fits), each a new build.
+    type for an alarm app; the fallbacks are `mediaPlayback` or `specialUse`, each a new build.
+  - **`shortService` evaluated and not used (Jason asked, 2026-11-23).** It would start from the alarm fire
+    (setAlarmClock gives a 10 s FGS-start allowlist), the Done / +15 min buttons and LOCKED_BOOT_COMPLETED,
+    and needs no type permission. Limit: 3 minutes from `startForeground`, then `onTimeout`, and an ANR if
+    the service is not stopped; a new `startForeground` extends it only while the app may start a service.
+    It fails one trigger: from Android 15, at target 35 and up, AOSP's BOOT_COMPLETED allowlist
+    (`ActivityManagerConstants.DEFAULT_FGS_BOOT_COMPLETED_ALLOWLIST`: connectedDevice, health,
+    remoteMessaging, systemExempted, specialUse, location) leaves out `shortService`, so the missed-step ring
+    after a reboot would throw. Google's Android 15 page lists only the types that are refused, and
+    `shortService` is not among them, so the docs and the code disagree; the code is what runs. Android 14's
+    `systemExempted` text names this use: "Apps holding SCHEDULE_EXACT_ALARM or USE_EXACT_ALARM permission
+    and are using Foreground Service to continue alarms in the background, including haptics-only alarms."
+    Play's declaration page names neither type; it says to declare "any foreground service types that you
+    use", so a `shortService` would be declared too. Kept: `systemExempted`.
+  - **What Play's form asks, per type** (support.google.com/googleplay/android-developer/answer/13392821):
+    a use case from a list, or typed in if none fits; "a description of the app functionality that is using
+    each foreground service type"; the user impact if the task is deferred (does not start at once) or
+    interrupted (paused or restarted); "a link to a video demonstrating each foreground service feature",
+    showing the steps a user takes to trigger it. The main session drafts the text at release time.
 - **Decided: alarm volume (B; Jason, 2026-11-23; replaces A, ringer volume, of 2026-11-21).** `USAGE_ALARM`,
   as Bee Timer: the tone rings in silent mode and Do Not Disturb, at the alarm volume. The buzz has alarm
   usage too. When the alarm volume is low, the app says so once at Start cook (above). SPEC section 6 and
