@@ -19,6 +19,7 @@ export { BottomNav, type NavItem } from './nav';
 export { Num, Nums, type NumProps } from './num';
 export { ActionRow, CheckRow, FootLine, GroupLabel, InfoRow, LinkButton, ListRow, StatusRow } from './rows';
 export { ResultBar, type ResultCell } from './ResultBar';
+export { Snackbar, SNACKBAR_MS, SnackbarProvider, SnackbarSlot, useSnackbar, type SnackbarRequest } from './snackbar';
 export { AppBar, Screen } from './screen';
 export { DashedButton, OptionCard, PickRow, SetupActions, SetupPage } from './setup';
 export { InputField, SearchField, TextArea } from './input';
