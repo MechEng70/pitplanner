@@ -5,7 +5,7 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** 0.3.1-beta.2: T-105a (the ring service) running; then T-105b; T-104 on Tuesday 2026-11-24.
+- **Next:** 0.3.1-beta.2: T-105 built (ring service and low-volume snackbar); gate and emulator checks next; T-104 on Tuesday 2026-11-24.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -68,8 +68,9 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] The 0.3.1-beta.2 plan written (Claude)
 - [x] Jason's go-ahead and answers on the beta.2 plan (Jason)
 - [x] T-105: shortService checked; systemExempted kept (Claude)
-- [ ] T-105a: the ring service, native (Opus agent)
-- [ ] T-105b: the low-volume snackbar, after T-105a is merged (Claude)
+- [x] T-105a: the ring service, native (Opus agent; merged `bbdf694`)
+- [x] T-105b: the low-volume snackbar (Claude; `ed17e31`)
+- [ ] The gate on main, then the emulator checks and the snackbar pictures (Claude)
 - [ ] T-104: Tuesday 2026-11-24 (Claude)
 - [x] Jason answered T-084, T-085, T-088, T-089, T-090, T-091, T-096, T-097, T-099; T-107 added (Jason)
 - [x] T-099 guide fixes drafted: https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf (23 changes, 3 questions; merged after Jason's OK)
@@ -91,7 +92,7 @@ Running and finished this session: one row per agent, removed at the next sessio
 |---|---|---|---|---|---|---|
 | Play research | Sonnet 5.5 | T-105: Play's 14-day closed test and the foreground service declaration | 2026-11-23 18:43 | 2026-11-23 18:44 | done | none (read-only web) |
 | shortService check | Sonnet 5.5 | T-105: shortService for the ring (Jason's ask) | 2026-11-23 18:51 | 2026-11-23 18:54 | done: not used | none (read-only) |
-| T-105a | Opus 5.5 | T-105a: the ring service, native, in a worktree | 2026-11-23 19:00 | | running | `modules/pit-alarms/android/src/**`, `modules/pit-alarms/index.ts`, `modules/pit-alarms/android/build.gradle`, `src/platform/{types,permissions,fakes,fakes.test,alarms}.ts` |
+| T-105a | Opus 5.5 | T-105a: the ring service, native, in a worktree | 2026-11-23 19:00 | 2026-11-23 20:10 | done: merged `bbdf694`; worktree and branch removed | `modules/pit-alarms/android/src/**`, `modules/pit-alarms/index.ts`, `src/platform/{types,permissions,fakes,fakes.test}.ts` |
 | T-099 draft | Opus 5.5 | T-099: user guide fixes, docs only, in a worktree | 2026-11-23 19:58 | 2026-11-23 20:03 | done: branch `worktree-agent-aff142918593141b7` (`df50149`), not merged until Jason's OK | `docs/USER-GUIDE.md`, `docs/mockups/source/Perms.dc.html` |
 
 
