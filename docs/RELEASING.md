@@ -148,6 +148,31 @@ The emulator tests in sections 5 and 5b run on the APK. A bundle cannot be insta
       SHA-256 line.
 - [ ] The `permission:` lines are the ones declared in Play Console.
 
+### 3c. Play Console: the foreground service declaration (from 0.3.1-beta.2, T-105)
+
+From 0.3.1-beta.2 the app has one foreground service, `RingService`, type `systemExempted`. Play asks apps
+that target Android 14 and up to declare each type they use: Policy (or Monitor and improve) > App content >
+Foreground service permissions. Fill it in before the bundle is sent for review. What the form asks
+(support.google.com/googleplay/android-developer/answer/13392821), with the text to paste. Read the live
+form: if it offers a use case list, pick the alarm one; if `systemExempted` is not listed, type it in.
+
+- **Type:** System exempted (`FOREGROUND_SERVICE_SYSTEM_EXEMPTED`).
+- **Use case:** Alarm (the app holds `USE_EXACT_ALARM`; it continues an alarm the user set, in the
+  background).
+- **Description:**
+  "Pit Planner is a cooking timer for long barbecue cooks. The user plans a cook and taps Start cook; the app
+  sets an exact alarm for each step (fire the smoker, wrap, pull, serve). When a step's alarm fires, a
+  foreground service plays the alarm tone and vibration for up to 1 minute, or until the user taps Done or
+  +15 min on the alert, swipes it away or ends the cook. The service runs only while a step is ringing."
+- **User impact if deferred or interrupted:**
+  "The step alarm would be late or silent. The user would miss a step of the cook (for example pulling the
+  meat or turning the smoker down), which can ruin the food or leave it undercooked. The alarm must start at
+  the step's time and keep ringing until the user responds."
+- **Video:** a short screen recording, unlisted on YouTube or Drive, link pasted in the form: open Pit
+  Planner, Gear, Alerts, tap "Send a test alert in 10 sec", lock the phone, the alert rings with Done and
+  +15 min, tap Done and it stops. The steps the user takes to trigger the feature must be visible.
+- [ ] The declaration is saved (App content shows it as complete) before the release goes to review.
+
 ## 4. Signing certificate
 
 Every APK must carry this certificate SHA-256, or it will not install over the app people already have:
