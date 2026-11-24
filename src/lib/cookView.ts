@@ -95,6 +95,8 @@ function segments(it: PlannedItem, plan: Plan, u: Units) {
 
 /** The Cook tab's chart starts this long before now (T-108), down to the quarter hour. */
 const LEAD_MIN = 15;
+/** And shows at most this much (Jason, 2026-11-23: not 4 hours, and not uncapped). */
+const SPAN_MAX = 6 * HR;
 const QUARTER = 15 * MIN;
 
 /** Down to the quarter hour on the wall clock. */
@@ -105,11 +107,12 @@ const quarterDown = (ms: number) => {
 };
 
 /**
- * Chart window, ending at serve. Without `now` (no cook running) it starts at the top of the hour of the first
- * step (fire, griddle or first phase), so the whole cook shows. During a cook (T-108; Jason, 2026-11-23) it
- * starts 15 min before now, down to the quarter hour, so steps already past drop off the left and what is
- * left fills the width: never earlier than the whole cook's start (early in a cook it looks as before) and
- * never later than an hour before serve (in the last hour, and past serve, it is that hour).
+ * Chart window. Without `now` (no cook running) it is the whole cook: the top of the hour of the first step
+ * (fire, griddle or first phase) to serve. During a cook (T-108; Jason, 2026-11-23) it starts 15 min before
+ * now, down to the quarter hour, so steps already past drop off the left: never earlier than the whole cook's
+ * start (before the first step it is that hour) and never later than an hour before serve (in the last hour,
+ * and past serve, it is that hour). It ends at serve, or 6 hours after its start if that is sooner, so early
+ * in a long cook the next steps are not squeezed and serve comes into view as time passes.
  */
 export function laneWindow(plan: Plan, now?: number): { from: number; to: number } {
   const starts = [plan.fireAt, plan.griddleOnAt, ...plan.items.flatMap(it => it.phases.map(p => p.start))].filter(
@@ -119,8 +122,8 @@ export function laneWindow(plan: Plan, now?: number): { from: number; to: number
   d.setMinutes(0, 0, 0);
   const whole = d.getTime();
   if (now == null) return { from: whole, to: plan.serveAt };
-  const from = quarterDown(Math.min(now - LEAD_MIN * MIN, plan.serveAt - HR));
-  return { from: Math.max(whole, from), to: plan.serveAt };
+  const from = Math.max(whole, quarterDown(Math.min(now - LEAD_MIN * MIN, plan.serveAt - HR)));
+  return { from, to: Math.min(plan.serveAt, from + SPAN_MAX) };
 }
 
 export function lanes(plan: Plan, u: Units, cookerName: (kind: string) => string): ViewLane[] {

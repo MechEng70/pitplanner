@@ -17,15 +17,21 @@ describe('laneWindow', () => {
     expect(shown(laneWindow(plan))).toBe('6:00 AM to 5:00 PM');
   });
 
-  test('before the first step, and early on, it is as before: the hour of the first step to serve', () => {
-    expect(shown(laneWindow(plan, at(-6)))).toBe('6:00 AM to 5:00 PM'); // the evening before
-    expect(shown(laneWindow(plan, at(6)))).toBe('6:00 AM to 5:00 PM');
-    expect(shown(laneWindow(plan, at(6, 29)))).toBe('6:00 AM to 5:00 PM');
+  // Jason, 2026-11-23: at most 6 hours, so early in a long cook the next steps are not squeezed either.
+  test('before the first step it is the hour of the first step to 6 hours later', () => {
+    expect(shown(laneWindow(plan, at(-6)))).toBe('6:00 AM to 12:00 PM'); // the evening before
+    expect(shown(laneWindow(plan, at(6)))).toBe('6:00 AM to 12:00 PM');
+    expect(shown(laneWindow(plan, at(6, 29)))).toBe('6:00 AM to 12:00 PM');
   });
 
-  test('mid-cook it starts 15 min before now, down to the quarter hour, and ends at serve', () => {
-    expect(shown(laneWindow(plan, at(6, 40)))).toBe('6:15 AM to 5:00 PM');
-    expect(shown(laneWindow(plan, AT_1023))).toBe('10:00 AM to 5:00 PM');
+  test('mid-cook it starts 15 min before now, down to the quarter hour, for 6 hours or to serve', () => {
+    expect(shown(laneWindow(plan, at(6, 40)))).toBe('6:15 AM to 12:15 PM');
+    expect(shown(laneWindow(plan, AT_1023))).toBe('10:00 AM to 4:00 PM');
+    expect(shown(laneWindow(plan, at(11)))).toBe('10:45 AM to 4:45 PM');
+    // Serve comes into view once it is 6 hours or less from the start.
+    expect(shown(laneWindow(plan, at(11, 15)))).toBe('11:00 AM to 5:00 PM');
+    const early = { ...plan, serveAt: plan.serveAt - 30 * MIN }; // 4:30 PM
+    expect(shown(laneWindow(early, at(11)))).toBe('10:45 AM to 4:30 PM');
     // The picture Jason judged (t075-lanes-climb.png): 2:40 PM.
     expect(shown(laneWindow(plan, at(14, 40)))).toBe('2:15 PM to 5:00 PM');
     expect(shown(laneWindow(plan, at(14, 30)))).toBe('2:15 PM to 5:00 PM');
@@ -48,6 +54,13 @@ describe('laneWindow', () => {
 });
 
 describe('laneTicks', () => {
+  test('6 hours reads in whole hours, every 2 hr', () => {
+    expect(labels(at(6), at(12))).toEqual(['6a', '8a', '10a', '12p']);
+    expect(labels(at(10), at(16))).toEqual(['10a', '12p', '2p', '4p']);
+    // "11a" is too close to "10:45a", "3p" to "4:45p".
+    expect(labels(at(10, 45), at(16, 45))).toEqual(['10:45a', '1p', '4:45p']);
+  });
+
   test('the whole cook reads as before: every 3 hr from the start, then serve', () => {
     expect(labels(at(6), at(17))).toEqual(['6a', '9a', '12p', '3p', '5p']);
   });
@@ -70,6 +83,10 @@ describe('laneTicks', () => {
     const width = (s: string) => (s.length - (s.includes(':') ? 0.5 : 0)) * 0.05;
     for (const [from, to] of [
       [at(6), at(17)],
+      [at(6), at(12)],
+      [at(6, 15), at(12, 15)],
+      [at(10, 45), at(16, 45)],
+      [at(23), at(29)],
       [at(6), at(18, 25)],
       [at(10), at(17)],
       [at(12, 45), at(17, 10)],

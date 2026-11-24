@@ -67,8 +67,9 @@ describe('live cook (mockup 12)', () => {
     expect(button('Adjust')).toBeOnTheScreen();
     expect(button('Cook options')).toBeOnTheScreen();
 
-    // T-108: the chart starts 15 min before now, down to the quarter hour (it ran from 6 AM before).
-    expect(screen.getByText('Today, 10 AM to serve')).toBeOnTheScreen();
+    // T-108: the chart starts 15 min before now, down to the quarter hour, for at most 6 hours (it ran from
+    // 6 AM to serve before).
+    expect(screen.getByText('Today, 10 AM to 4 PM')).toBeOnTheScreen();
     expect(screen.getByText('Now 10:23 AM')).toBeOnTheScreen();
     expect(screen.getByText('3:15 to 3:40 PM: brisket and wings share the smoker at 225F.')).toBeOnTheScreen();
 
@@ -140,7 +141,8 @@ describe('live cook (mockup 12)', () => {
 
 // T-108 (Jason, 2026-11-23, from t075-lanes-climb.png): at 2:40 PM the chart still ran from the brisket's
 // 6:40 AM start, so what was left of the cook sat in a sliver at the right. During a cook it starts 15 min
-// before now, down to the quarter hour, and ends at serve.
+// before now, down to the quarter hour, and ends at serve, or 6 hours after its start if that is sooner
+// (Jason, 2026-11-23).
 describe('the lane chart window (T-108)', () => {
   /** Sat Nov 14, 2026, a wall-clock time Eastern (UTC-5). */
   const at = (h: number, m = 0) => Date.UTC(2026, 10, 14, h + 5, m);
@@ -179,10 +181,32 @@ describe('the lane chart window (T-108)', () => {
     expect(style('lane-now')).toMatchObject({ left: '33.33%' });
   });
 
-  test('early in the cook it is as before: from the hour of the first step', async () => {
+  test('early in a long cook it is 6 hours from the hour of the first step, and says where it ends', async () => {
     await show(cookAt(at(6)), at(6));
-    expect(screen.getByText('Today, 6 AM to serve')).toBeOnTheScreen();
-    for (const t of ['6a', '9a', '12p', '5p']) expect(screen.getByText(t)).toBeOnTheScreen();
+    expect(screen.getByText('Today, 6 AM to 12 PM')).toBeOnTheScreen();
+    expect(screen.queryByText(/to serve$/)).toBeNull();
+    for (const t of ['6a', '8a', '10a', '12p']) expect(screen.getByText(t)).toBeOnTheScreen();
+    for (const t of ['9a', '5p']) expect(screen.queryByText(t)).toBeNull();
+    expect(style('lane-now')).toMatchObject({ left: '0%' });
+  });
+
+  test('a step that runs past the right edge is cut there; one beyond it is not drawn', async () => {
+    await show(cookAt(at(6)), at(6));
+    // The brisket's smoke (6:40 to 11:35 AM), then its wrap (11:35 AM to 3:40 PM) cut at 12 PM; the rest
+    // after it (3:40 PM) is beyond the window.
+    expect(style('seg-b-0')).toMatchObject({ left: '11.11%', width: '81.94%' });
+    expect(style('seg-b-1')).toMatchObject({ left: '93.06%', width: '6.94%' });
+    expect(screen.queryByTestId('seg-b-2')).toBeNull();
+    // The wings (3:15 PM) and breasts (4:40 PM) keep their rows, empty; the shared stretch is not drawn.
+    for (const name of ['Wings', 'Breasts']) expect(screen.getByText(name)).toBeOnTheScreen();
+    expect(screen.queryByTestId('seg-w-0')).toBeNull();
+    expect(screen.queryByTestId('seg-c-0')).toBeNull();
+    expect(screen.queryByTestId('lane-band', { includeHiddenElements: true })).toBeNull();
+  });
+
+  test('once serve is within 6 hours of the start the label says serve again', async () => {
+    await show(cookAt(at(11, 15)), at(11, 15));
+    expect(screen.getByText('Today, 11 AM to serve')).toBeOnTheScreen();
   });
 
   test('past serve the window stays the hour before serve and the now line is gone', async () => {
