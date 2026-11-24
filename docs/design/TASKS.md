@@ -4344,7 +4344,9 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
     may not ring sheet (line 174), and section 10, "The three rows are ..." (line 402).
   - Mockup 03's source, `docs/mockups/source/Perms.dc.html` (line 21): "Android needs three permissions
     for that." The mockup's PNG in `docs/mockups/` shows the same sentence.
-- **Status:** todo, 0.3.1: Claude drafts every fix, Jason reviews one diff (Jason, 2026-11-23).
+- **Status:** in progress, 0.3.1. The 23 guide fixes are merged (Jason's OK, 2026-11-23) and every picture is 320 wide.
+  Left: re-shoot "The alert on your lock screen" from the beta.2 release build; Jason's three small questions
+  (End cook's subtitle in the app, the INSTALL Oven line, guide section 6's Smoker line).
 
 ### T-100 Device rig fixes: the 2026-11-17 pass, the button rule, the locked-reboot guard
 - **Carried from 0.3.0 (the after-readout checklist's rig items): 0.3.1.** No app change.
@@ -4468,8 +4470,11 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Jason (Mon 2026-11-23): it goes into 0.3.1-beta.2, the next build, alongside T-104. Not "after the 14
   days".** The same day he changed the volume to alarm volume, with a low-volume check (decision B below,
   which replaces A of 2026-11-21).
-- **Status:** in progress, 0.3.1-beta.2 (with T-104). T-105a merged (`bbdf694`), T-105b built (`ed17e31`); the
-  gate, the emulator checks, the snackbar pictures and the release are next. Then Jason's phone check.
+- **Status:** in progress, 0.3.1-beta.2 (with T-104). T-105a merged (`bbdf694`), T-105b built (`ed17e31`), the gate
+  passed, the emulator checks passed on the dev build (2026-11-23: rig `alarm`, `gear`, `cook` at 115%; the
+  ring service starts, holds the foreground about a minute and stops at the cap, `steps_v2`, no crash);
+  snackbar pictures on the review page for Jason. Next: the release build's emulator checks, the release, then
+  Jason's phone check.
 - **Why:** on his OnePlus CPH2583 (OxygenOS, Android 16, 0.3.1-beta.1 from Play) step alerts make no sound
   and buzz once. Seen on a real step (11:20) and on two test alerts (11:36 locked, 11:37 unlocked); Jason
   heard nothing and felt one buzz each time. Bee Timer, on the same phone, had the same three faults and the
@@ -4623,6 +4628,8 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   and `?seed=conflict` (the last hour: 4p 4:30p 5p), at 115% and 130%, against
   `tools/device/out/checks-2026-11-17/t075-lanes-climb.png`. Jason judges: no tick labels touch, the now
   line shows inside the left edge, every food keeps its row.
+- **Seen 2026-11-23 (before T-108, the snackbar pictures at 130%):** a lane segment's label is cut off
+  ("wrappe" for "wrapped") when the segment is narrow. Not a number, but check it in the T-108 pictures.
 - **Decided (Jason, 2026-11-23):** during a cook the chart starts a little before now (about 15 min) and
   ends at serve. Steps already past drop off the left. Early in a cook it looks as today; late in a cook
   what is left fills the width. Not chosen: a 3 hour minimum, swipe to scroll, or leaving it to T-040.

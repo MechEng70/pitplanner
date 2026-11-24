@@ -1,11 +1,11 @@
-# Handoff (2026-11-23 evening: T-105 moves into 0.3.1-beta.2 with T-104, at alarm volume; the beta.2 plan below waits on Jason's go-ahead; 0.3.1-beta.1 waits on Google's review)
+# Handoff (2026-11-23, 8:30 PM: T-105 built and checked on the emulator; T-104 and the 0.3.1-beta.2 release on Tuesday; T-089 and T-108 built and parked; Pro and T-039 on Friday)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** 0.3.1-beta.2: T-105 built (ring service and low-volume snackbar); gate and emulator checks next; T-104 on Tuesday 2026-11-24.
+- **Next:** T-104 (Tuesday 2026-11-24), then the 0.3.1-beta.2 release (see "Restart, thirtieth session").
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -18,8 +18,17 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 Most urgent first. The dashboard shows the first five and folds the rest. Remove an item when it is settled.
 
+- **Your look at the "Alarm volume is low" pictures (T-105).** Pictures 9 and 10 on
+  https://claude.ai/artifact/YbkxRrZVbhfpj4SBDq5qW7 (115% and 130%). Comment on what needs a change; no
+  comment means fine. Needed before the beta.2 release.
+- **Your yes to build and publish 0.3.1-beta.2 (Tuesday, after T-104).** Claude builds the APK and the bundle
+  with the release script; the GitHub prerelease goes on your yes; you upload the bundle to Play after
+  Google finishes beta.1's review.
 - **Before beta.2 goes to Play: the foreground service declaration in Play Console.** Policy > App content >
-  Foreground service permissions. Claude drafts the text; you fill it in and add the video link.
+  Foreground service permissions. The text to paste is in `docs/RELEASING.md` section 3c; you add the video
+  link (a test alert ringing, then Done).
+- **Friday 2026-11-27: the Pro discussion.** Notes so far: `docs/proposals/2026-11-23-pro-version.md` (cover
+  the store fees; testers get Pro forever; the first Play version has some limits; Pro hidden from GitHub).
 - **Waiting on Google's review of 0.3.1-beta.1 (closed test, submitted 2026-11-20 about 12:30 PM).**
   0.3.1-beta.1 (301301) is on the closed track and in Google's review, with 15 changes. Nothing to do until
   Google answers. Tell Claude what Google says. The portrait warning was acknowledged and is fixed in beta.2
@@ -29,11 +38,11 @@ Most urgent first. The dashboard shows the first five and folds the rest. Remove
 - **2026-12-01: snyk monitor is owed (held for Snyk's monthly limit).** On 2026-12-01: npm run snyk:monitor,
   once. It is held until then for Snyk's monthly limit.
 - **The disk cleanup list to approve.**
-- **Your review of the 0.3.1 wording and pictures (decided 2026-11-23, drafts coming).** T-099: Claude
-  drafts every user guide fix, you review one diff: https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf (23
-  changes and 3 small questions: End cook's subtitle, an INSTALL line, guide section 6's Smoker line). T-096
-  and T-097 done (2026-11-23); his note on the lanes is T-108.
-  T-084's pop-up wording, and mockups for T-085, T-088 and T-090, each with Claude's draft words.
+- **Three small questions from the guide review (T-099).** On https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf:
+  End cook's subtitle in the app ("Turns off all alerts" is not true; drop it?), the INSTALL line about Oven
+  for holding, and guide section 6's Smoker line. The 23 guide changes are merged (your OK, 2026-11-23).
+- **Drafts coming for your OK (0.3.1):** T-084's pop-up wording; mockups for T-085, T-088 and T-090, each
+  with Claude's draft words.
 - **0.3.1: your look at the new 130% layout (Cook finished Use / Keep, Setup's test alert).** 0.3.1: your look
   at the new 130% layout (Cook finished Use / Keep, Setup's test alert), shown to you before it is built in.
 - **After 0.3.0: Home Assistant mockups (15 questions plus 5) and the six T-044 choices.** After 0.3.0: Home
@@ -59,7 +68,20 @@ Every hands-on test Jason owes, kept current; remove a test when he reports it. 
 `- **Minutes:**`, `- **When:**`, and `- **Do:**`, `- **Judge:**` (what he judges, against which picture or
 text), `- **Not yours:**`, each with sub-bullets.
 
-- Nothing.
+#### T-105: step alerts ring out loud on your OnePlus (0.3.1-beta.2)
+- **Minutes:** about 15, at the phone.
+- **When:** after 0.3.1-beta.2 is on your phone (the GitHub APK installs over the Play copy: same key).
+- **Do:**
+  - Gear, Alerts, Send a test alert in 10 sec; lock the phone. Then the same unlocked.
+  - The same with the phone on silent, then on Do Not Disturb.
+  - Start a cook with the alarm volume as you keep it (under half): "Alarm volume is low" shows once; tap Raise.
+  - A step and its repeat: tap Done on the lock screen.
+- **Judge:**
+  - The tone is heard and loops, and the buzz repeats, for about a minute or until you swipe or tap Done.
+  - On silent and Do Not Disturb it still rings, at the alarm volume.
+  - Done stops sound and buzz at once. Raise opens the sound settings.
+- **Not yours:** the log reads (`dumpsys audio`, the vibrator log) are Claude's, only after your yes to the
+  list (`PHONE-BLOCKED` holds); the locked restart check is on the emulator.
 
 ### Today (2026-11-23)
 
@@ -73,9 +95,11 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] T-105a: the ring service, native (Opus agent; merged `bbdf694`)
 - [x] T-105b: the low-volume snackbar (Claude; `ed17e31`)
 - [x] The gate on main: passed (Claude)
-- [ ] Emulator checks on the dev build and the snackbar pictures (Claude)
-- [ ] T-089 and T-108 as agents, parked on branches until beta.2 is built (Jason's yes, 2026-11-23)
+- [x] Emulator checks on the dev build: rig `alarm`, `gear`, `cook` pass at 115%; ring service starts, stops at 1 min, `steps_v2`; snackbar pictures (Claude)
+- [x] T-089 and T-108 built by agents, parked on branches until beta.2 is built (Jason's yes, 2026-11-23)
+- [x] T-039 queued for Friday; Pro discussion moved to Friday; Pro notes written (Claude)
 - [ ] T-104: Tuesday 2026-11-24 (Claude)
+- [ ] Docs and the restart prompt; dashboard timer stopped (Claude)
 - [x] Jason answered T-084, T-085, T-088, T-089, T-090, T-091, T-096, T-097, T-099; T-107 added (Jason)
 - [x] T-099 guide fixes drafted: https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf (23 changes, 3 questions; merged after Jason's OK)
 - [x] T-096 and T-097 review page: https://claude.ai/artifact/YbkxRrZVbhfpj4SBDq5qW7 (private; Claude)
@@ -97,6 +121,48 @@ Running agents only, one row each. A row is removed once the agent is done and i
 | T-089 | Opus 5.5 | T-089: remove the brine options; parked until beta.2 is built | 2026-11-23 19:56 | 2026-11-23 20:04 | done, parked: `worktree-agent-a9722352f6e84020b` (`7cbefe3`) | `data/foods.json`, `engine/**`, `src/screens/plan/FoodEdit.tsx`, brine fixtures and tests |
 | T-108 | Opus 5.5 | T-108: Cook tab lanes start at now; parked until beta.2 is built | 2026-11-23 19:56 | 2026-11-23 20:04 | done, parked: `worktree-agent-abf30bfb2a8411379` (`41418c1`) | `src/lib/cookView.ts`, `src/components/kit/Lanes.tsx`, their tests, `CookScreen.test.tsx` |
 
+
+## Restart, thirtieth session (written Monday 2026-11-23, 8:30 PM; read this first)
+
+**Where 0.3.1-beta.2 stands.** Jason, 2026-11-23: beta.2 is T-104 and T-105 only; T-105 at alarm volume (B)
+with the "Alarm volume is low" snackbar. Built and on `main` (local; `origin/main` is at `1e35215`, pushed
+only when Jason asks):
+- **T-105a**, the ring service (`RingService`, `systemExempted`, `steps_v2`, bundled tone, ring log tone):
+  merged `bbdf694`. Opening the app does not stop a ring (the overnight full-screen intent opens the app).
+- **T-105b**, the snackbar (`src/components/kit/snackbar.tsx`, `src/lib/alarmVolume.ts`, PlanTab, the tabs
+  layout): `ed17e31`. The debug file's rings carry `tone`; `tools/manifest.test.mjs` guards the two
+  foreground service permissions.
+- **The gate passed** on `main` after the merge (engine 253, gate self-test 160, Jest 1021, Kotlin 167,
+  Semgrep and Snyk clean). Later commits are docs, the dashboard script and the rig's channel name.
+- **Emulator (Android 16, dev build, 115%):** rig `alarm`, `gear`, `cook` pass (`alarm` after the rig's
+  channel check moved to `steps_v2`, `2d5a4ba`). By hand: a test alert posts on `steps_v2`, the service runs
+  in the foreground about a minute and stops at the cap, the alert stays, no crash; the dev build's
+  `steps_v1` is deleted. Snackbar pictures: `tools/device/out/t105b-snackbar-2026-11-23/` (on the review page).
+- **T-099** guide fixes merged (Jason's OK) and every guide picture 320 wide. Still to do in T-099: re-shoot
+  "The alert on your lock screen" from the beta.2 release build on the emulator (full screen, status bar
+  cropped) and replace `docs/guide/lock-screen-alert.png`.
+
+**Tuesday's order (T-104, then the release):**
+1. T-104 (TASKS T-104): the config plugin, tests failing first, then the gate. Main session; about 30 min.
+2. Merge nothing else: T-089 and T-108 stay parked until beta.2 is built (Agents table above).
+3. Release (RELEASING): memory check (about 14 GB free), version 0.3.1-beta.2 / 301302, `npm run release --
+   --version 0.3.1-beta.2`, then `--bundle` and `--verify` (only `FOREGROUND_SERVICE` and
+   `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` new; `aapt2 dump badging` must not list
+   `android.hardware.screen.portrait` as required). Release notes `docs/release-notes/0.3.1-beta.2.md`.
+4. Emulator with the release APK: the upgrade from beta.1 on `pitplanner` (beta.1's first build is on it),
+   the locked-reboot test on `pitplanner-lock`, and the new lock-screen picture for the guide.
+5. Jason's yes, then the GitHub prerelease. Jason uploads the bundle to Play only after Google finishes
+   beta.1's review, with the declaration from RELEASING 3c filled in first.
+6. Jason's phone check (Testing needed above). Then merge T-089 and T-108, one at a time, gate after each,
+   with their follow-ups (TASKS T-089 and T-108 "At merge"), and the T-108 pictures for his look.
+
+**Friday 2026-11-27:** T-039 (remove `legacy/`) after his word that 0.3.0 had no rollback; the Pro discussion
+(`docs/proposals/2026-11-23-pro-version.md`). He is off Thursday (Thanksgiving).
+
+**Answers Jason gave tonight** (all in TASKS): T-084 (a line on Plan, a Continue / Start over pop-up), T-085
+(approved), T-088 (both fixes), T-089 (remove all; built), T-090, T-091 (top of ROADMAP), T-096 and T-097
+(done), T-099 (merged), T-107 (new, 0.5.0), T-108 (new, built). The dashboard counts 0.3.x only, collapses
+complete phases, and the Agents table keeps running or parked agents only.
 
 ## Added Monday 2026-11-23: dashboard and usage tracking (DASH-1 to DASH-7)
 

@@ -21,6 +21,7 @@ the first table and the "Time and tokens" section.
 | T-105a | Opus 5.5 | agent | 2026-11-23 19:00 | 2026-11-23 19:40 | L | 8 | n/a | 65 | n/a | wide open | Ring service; merged bbdf694 |
 | T-089 | Opus 5.5 | agent | 2026-11-23 19:56 | 2026-11-23 20:04 | S | n/a | n/a | 66 | n/a | wide open (66% vs 100% budget, day 7) | Remove brine; parked |
 | T-108 | Opus 5.5 | agent | 2026-11-23 19:56 | 2026-11-23 20:04 | S | n/a | n/a | 66 | n/a | wide open | Lanes start at now; parked |
+| T-105 integrate and device | Opus 5.5 | main | 2026-11-23 19:40 | 2026-11-23 20:30 | M | n/a | 24 | 66 | 68 | wide open | Merge, docs, snackbar wiring, gate, emulator checks, pictures, answers on 0.3.x tasks, docs and restart prompt |
 
 ## Time and tokens (counted 2026-11-18; carried from the old dashboard, not recounted)
 

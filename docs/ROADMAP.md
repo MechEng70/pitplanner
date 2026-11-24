@@ -260,6 +260,11 @@ No version yet, or "0.5.0 or later".
 
 No task, no version. Nothing here is scheduled.
 
+- **No task.** Pit Planner Pro (Jason, 2026-11-23): a paid tier to cover the store fees; beta testers get Pro
+  forever; the first Play Store version has some limits; Pro hidden from GitHub, which publishes the free app
+  only. Why: Apple's $99 a year and Google's $25. Blocked on: the discussion on Friday 2026-11-27 (notes:
+  `docs/proposals/2026-11-23-pro-version.md`).
+
 - **No task.** Dial smokers with fixed presets and "pick by controller". Why: presets work in the engine but
   not in the picker's catalog. First case is Jason's own Pit Boss Sportsman 820 with Wi-Fi (PB0820SPW) with a
   newer card (5F steps, reports PB850SPW2); a "Pit Boss Sportsman 820" catalog entry comes with it. Blocked
