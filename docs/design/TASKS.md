@@ -4279,16 +4279,18 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Status:** backlog, 0.3.1. Goes well with T-086 (rig tests) and T-078 (taps with the app closed).
 
 ### T-096 Jason's look at the two re-shot Live cook pictures (T-081)
+- **Jason (Mon 2026-11-23, review page):** both pictures fine.
 - **Jason (Mon 2026-11-23):** Claude puts these and T-097's pictures on one private review page.
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** `docs/fidelity/rn-12-live-warned.png` and
   `rn-12-live-conflict.png`: the header line, the banner's line break, the wings pull wording.
-- **Status:** waiting on Jason (his look), on one review page with T-097 (Jason, 2026-11-23).
+- **Status:** done (Jason looked 2026-11-23: fine).
 
 ### T-097 Jason's look at the tri-tip "Smoke, then sear on the smoker" pictures (T-075)
+- **Jason (Mon 2026-11-23, review page):** fine, except the Cook tab lanes (`t075-lanes-climb.png`): the time already past (6a to about 2p) takes most of the chart and what is left is hard to see. That is T-108.
 - **Jason (Mon 2026-11-23):** Claude finds the pictures and puts them on the review page with T-096's.
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** Seen on the emulator at 115%; the pictures were in his
   stacked review and not answered.
-- **Status:** waiting on Jason (his look), on one review page with T-096 (Jason, 2026-11-23).
+- **Status:** done (Jason looked 2026-11-23). Picture 5, the lanes, is T-108.
 
 ### T-098 A picture of the "Serve moved" notice, and Jason's look (T-076)
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** The notice was read on the emulator ("Serve moved to
@@ -4566,3 +4568,19 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   alarms are set again. T-084 (0.3.1) only says the cook does not change and offers Continue or Start over.
 - **Open:** which changes can be applied; what happens to a food already on when it is removed; how the
   user chooses (the T-084 pop-up gets a third choice, or a separate action).
+
+### T-108 Cook tab lanes start at now, not at the cook's first step
+- **Jason (Mon 2026-11-23): 0.3.x.** From his look at `tools/device/out/checks-2026-11-17/t075-lanes-climb.png`
+  (T-097): at 2:40 PM the chart still runs from the brisket's 6:40 AM start, so wings, breasts and tri-tip
+  sit in a sliver at the right. Not in 0.3.1-beta.2 (T-104 and T-105 only).
+- **Status:** backlog, 0.3.x. Decided; a picture for his look after the build.
+- **Decided (Jason, 2026-11-23):** during a cook the chart starts a little before now (about 15 min) and
+  ends at serve. Steps already past drop off the left. Early in a cook it looks as today; late in a cook
+  what is left fills the width. Not chosen: a 3 hour minimum, swipe to scroll, or leaving it to T-040.
+  This replaces SPEC section 3's "from the hour of the first step to serve, so the whole cook shows"
+  (Jason, 2026-11-15) for Live cook; SPEC changes when it is built.
+- **To settle in the build (main session, then his look):** the tick labels for a short window (hours or
+  half hours); a lane whose food is done (kept empty or dropped); the now line at the left edge; Full
+  timeline and Plan's chart are not changed (Plan has no "now"). SPEC section 3 (Cook tab) gets a line.
+- **Tests:** screen tests failing first: the window starts 15 min before now and ends at serve; a step that
+  ended before the window is not drawn; ticks fit the window. A picture at 115% and 130% for his look.

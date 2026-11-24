@@ -77,8 +77,9 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   gated with a look or a device check still open, and each of those is now its own item:
   - **T-094** See T-074's alert and label wording on a device. Why: shipped not seen on a device.
   - **T-095** See T-079 (a lock-screen tap never lost from the queue) on a device. Why: the same.
-  - **T-096** His look at the two re-shot Live cook pictures (T-081). On one review page with T-097.
-  - **T-097** His look at the tri-tip smoke-then-sear pictures (T-075). On one review page with T-096.
+  - **T-096** His look at the two re-shot Live cook pictures (T-081). Done 2026-11-23: fine.
+  - **T-097** His look at the tri-tip smoke-then-sear pictures (T-075). Done 2026-11-23: fine except the
+    lanes, which is T-108.
   - **T-098** A picture of the "Serve moved" notice and his look (T-076).
   - **T-099** User guide: the open wording, and the alarm ring log in section 11 (T-066). Claude drafts every
     fix; Jason reviews one diff (Jason, 2026-11-23).
@@ -113,6 +114,9 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   written only after the save) goes into 0.3.0 in Sunday's fix window with the share guard (Jason,
   2026-11-18; `docs/after-readout-checklist.md`, "A start that fails shows nothing"). Blocked on: nothing
   after that fix; the words are his.
+- **T-108** Cook tab lanes start at now, not at the cook's first step (Jason, 2026-11-23; 0.3.x): about 15 min
+  before now to serve, past steps drop off. Why: late in a long cook what is left is a sliver at the right
+  (his look at the T-075 lanes picture). Blocked on: nothing; a picture for him after the build.
 - **T-084** Plan edited while a cook runs (Jason, 2026-11-18; 0.3.1): the running cook does not change and
   nothing says so. Decided (Jason, 2026-11-23): a fixed line on Plan while a cook runs, and on the first
   change a pop-up with Continue or Start over (discards the running cook and starts the edited plan).

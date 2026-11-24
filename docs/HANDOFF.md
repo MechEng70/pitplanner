@@ -29,8 +29,8 @@ Most urgent first. The dashboard shows the first five and folds the rest. Remove
 - **The disk cleanup list to approve.**
 - **Your review of the 0.3.1 wording and pictures (decided 2026-11-23, drafts coming).** T-099: Claude
   drafts every user guide fix, you review one diff: https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf (23
-  changes and 3 small questions: End cook's subtitle, an INSTALL line, guide section 6's Smoker line). T-096 and T-097: the review page,
-  https://claude.ai/artifact/YbkxRrZVbhfpj4SBDq5qW7 (comment on a picture that needs a change).
+  changes and 3 small questions: End cook's subtitle, an INSTALL line, guide section 6's Smoker line). T-096
+  and T-097 done (2026-11-23); his note on the lanes is T-108.
   T-084's pop-up wording, and mockups for T-085, T-088 and T-090, each with Claude's draft words.
 - **0.3.1: your look at the new 130% layout (Cook finished Use / Keep, Setup's test alert).** 0.3.1: your look
   at the new 130% layout (Cook finished Use / Keep, Setup's test alert), shown to you before it is built in.
@@ -74,6 +74,7 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] Jason answered T-084, T-085, T-088, T-089, T-090, T-091, T-096, T-097, T-099; T-107 added (Jason)
 - [x] T-099 guide fixes drafted: https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf (23 changes, 3 questions; merged after Jason's OK)
 - [x] T-096 and T-097 review page: https://claude.ai/artifact/YbkxRrZVbhfpj4SBDq5qW7 (private; Claude)
+- [x] T-096 and T-097 looked at by Jason: fine, except the lanes picture: T-108 added (0.3.x) (Jason)
 - [x] DASH-1: map the old dashboard to the new layout (Claude)
 - [x] DASH-2: the shared status line (Claude)
 - [x] DASH-3: the generator, `scripts/dashboard.py` (Claude)
