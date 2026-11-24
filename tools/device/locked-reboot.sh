@@ -114,7 +114,7 @@ alarms() {
 clock() { date -d "@$(($1 / 1000))" +%T; }
 # The step alert's notifications, as the system holds them (the emulator has no other app's worth hiding).
 step_alerts() {
-  A shell dumpsys notification --noredact </dev/null | grep -A60 "NotificationRecord.*pkg=$APP " | grep -c 'channel=steps_v1'
+  A shell dumpsys notification --noredact </dev/null | grep -A60 "NotificationRecord.*pkg=$APP " | grep -c 'channel=steps_v2'
 }
 crashed() { A logcat -d -s AndroidRuntime:E </dev/null | grep -qF "Process: $APP,"; }
 

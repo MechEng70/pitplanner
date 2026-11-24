@@ -612,7 +612,7 @@ test_alarm() {
   A shell dumpsys battery reset
   [ -n "$listed" ] && A shell dumpsys deviceidle whitelist "+$PKG" >/dev/null
   A shell dumpsys notification --noredact </dev/null | grep -A60 "NotificationRecord.*pkg=$PKG " |
-    grep -q "channel=steps_v1" || miss "the step channel"
+    grep -q "channel=steps_v2" || miss "the step channel (steps_v2, T-105)"
   A shell input keyevent KEYCODE_WAKEUP
   A shell wm dismiss-keyguard
   if launch "dev/alarm" && dump >"$dir/alarm-after.xml"; then
