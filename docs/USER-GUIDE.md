@@ -40,9 +40,9 @@ The first time you open the app, Setup asks three short things. Nothing is saved
 
 <img src="guide/setup-cookers.png" alt="Setup step 2: What do you cook on, with a smoker picked, a griddle and an oven" width="320">
 
-**What do you cook on?** Tap the Smoker card to pick your model. Turn on Griddle if you have one. Turn on
-Oven for holding if you will hold food warm in the oven. Tap Add another cooker for more. You need a smoker or
-a griddle to continue. You can change all of this later in Gear.
+**What do you cook on?** Tap the Smoker card to pick your model. Turn on Griddle if you have one. Oven for
+holding starts on. Turn it off if you will not hold food warm in the oven. Tap Add another cooker for more.
+You need a smoker or a griddle to continue. You can change all of this later in Gear.
 
 <!-- SCREENSHOT: setup-picker | The smoker picker with search and type chips, status bar cropped -->
 
@@ -52,14 +52,12 @@ In the smoker picker, search by brand or model, or use the chips (All, Pellet, K
 Electric). If your smoker is not in the list, tap Not listed? Enter it yourself and fill in its details. When
 the app knows your model, it fills in the hopper size and the grate area for you. You can edit both.
 
-If your smoker isn't listed, pick "Not listed? Enter it yourself."
+<!-- SCREENSHOT: setup-alerts | Setup step 3, Make sure alerts get through, the permission rows and the test button, status bar cropped -->
 
-<!-- SCREENSHOT: setup-alerts | Setup step 3, Make sure alerts get through, three rows and the test button, status bar cropped -->
-
-![Setup step 3 with the three permission rows and the test alert button](fidelity/rn-03-setup-alerts.png)
+![Setup step 3 with the permission rows and the test alert button](fidelity/rn-03-setup-alerts.png)
 
 **Make sure alerts get through.** A 6 AM "wrap the brisket" alert has to ring with the phone asleep. Android
-only allows that if you say yes to three things. Tap Allow on each row until it shows as on:
+needs a few permissions for that. Tap Allow on each row until it shows as on:
 
 - Notifications shows each step on your lock screen.
 - Alarms and reminders rings at the exact time, not "around then".
@@ -68,7 +66,8 @@ only allows that if you say yes to three things. Tap Allow on each row until it 
   depend on your phone. On most phones: App battery usage, then the words Allow background usage (not the
   switch), then Unrestricted. On a OnePlus: Battery usage, then Allow background activity.
 
-Some phones show a fourth row, Full-screen alerts. It wakes the screen for overnight steps. Allow that too.
+A fourth row, Full-screen alerts, shows while Android has it off. It wakes the screen for overnight steps.
+Allow that too.
 
 Then tap Send a test alert in 10 sec and lock the phone. It should ring. If it does not, see section 10.
 
@@ -130,8 +129,8 @@ things. Tap it to scroll to the full result card.
 The food is not on the menu until you tap Add to plan. For a food already on the menu the buttons are Save and
 Remove.
 
-The first time you add a food, the app may say the published estimate is a guess and that most pellet smokers
-run faster. Set your own rate or total hours if you know them.
+The first time you add a food that uses the published rate, the app says "Published estimate. Most pellet
+smokers run faster. Set your own rate or total hours." If you know them, set them.
 
 ### Smoker temp
 
@@ -139,10 +138,10 @@ run faster. Set your own rate or total hours if you know them.
 
 <img src="guide/plan-temp-menu.png" alt="The Smoker temp menu open, each row with its fire time" width="320">
 
-Tap the Smoker temp field. A menu lists the temperatures your smoker can be set to. Each row shows the fire
-time you would get with that temperature. Pick one. The menu starts with the usual range, 200F to 300F. Tap
-the Show button at the bottom to see every temperature. Times outside the usual range are marked as a rough
-guess.
+Tap the Smoker temp field. A menu lists the temperatures your smoker can be set to. In Ready by, each row
+shows the fire time you would get with that temperature. In Start at, it shows when the food would be ready.
+Pick one. The menu starts with the usual range, 200F to 300F. Tap the Show button at the bottom to see every
+temperature. Times outside the usual range are marked as a rough guess.
 
 ### The tiles and Conflicts
 
@@ -169,9 +168,12 @@ Tap Start cook on Plan. Starting a cook is only done from Plan.
 If an alert permission is off, a sheet called "Alerts may not ring" opens first. Turn the permissions on, or
 tap Start anyway and keep an eye on the clock. While a cook is running, Start cook is greyed out.
 
+You can still change Plan during a cook, but the running cook does not change with it. To change the running
+cook, use Cook options (section 4).
+
 <!-- SCREENSHOT: start-check | The Alerts may not ring sheet with the permission rows, status bar cropped -->
 
-<img src="guide/start-check.png" alt="The Alerts may not ring sheet with the three permission rows and Start anyway" width="320">
+<img src="guide/start-check.png" alt="The Alerts may not ring sheet with the permission rows and Start anyway" width="320">
 
 The Cook tab opens. With no cook running, the Cook tab says "No cook running" and gives you a Go to Plan button.
 
@@ -188,18 +190,24 @@ The big card is Next up. It tells you the next step and how long until it is due
 brisket in 1 hr 12 min". Steps that depend on the food, such as wrapping, are worded as a check: look at the
 food first.
 
-- Done: tap when you have done the step. The app re-plans from what really happened.
+- Done: tap when you have done the step. The time you tap is saved as the time it was done, and the app
+  re-plans from it. Your cook rates learn from when you tap Done on a food going on and coming off, so tap
+  it as you do the step.
 - Adjust: opens Cook options, for when the food is not ready.
 
 Below the card is a chart with one lane for each food, from the first step to serve. A line shows now. Under
 the chart you see the next three steps. Tap Full timeline to see every step, with the done ones dimmed.
 
-When you tap Done on a step five minutes or more early or late, a sheet asks what to do about serve time:
+When you tap Done five minutes or more early or late on a food going on, or on a step like the wrap, a sheet
+asks what to do about serve time:
 
 - Keep serve: the hold time (the time the food rests warm) changes instead.
 - Move serve: serve time changes. The other foods move with it.
 
 Each choice shows what it does to the hold. Tap Apply. The plan and the serve time change at once.
+
+The sheet does not show for the fire, pull or serve steps. If the step is early and serve cannot come sooner,
+serve stays and nothing is asked.
 
 ### Warning banners
 
@@ -259,7 +267,8 @@ Tap the three dots, or Adjust, on Live cook.
   cook. It asks Keep serve or Move serve, like the sheet above.
 - **Start over.** Asks "Start over?" and says "This cook won't be saved." Choose Keep cooking or Start over.
   Start over takes you back to Plan with the same menu. Nothing is saved to your history.
-- **End cook.** Save to history or discard. It turns off all the alerts.
+- **End cook.** Opens Cook finished, where you save the cook to history or discard it. The alerts keep
+  ringing until you tap Save to history or Discard this cook.
 
 ## 5. Cook finished
 
@@ -271,8 +280,9 @@ When you mark the last step, Serve, as Done, or choose End cook, the Cook finish
 
 It lists each food with planned and actual time on heat, and whether it finished early, on time or late. If a
 food finished earlier or later than the rate the app used, a card says what rate the next plan will use. You
-can choose Use (the new rate) or Keep (the old one). Keeping the old one still saves the cook, but the food
-does not count toward your rates.
+can choose Use (the new rate) or Keep (the old one). Use is picked unless you tap Keep. Keeping the old one
+still saves the cook, but the food does not count toward your rates. With a large font size, Use and Keep can
+sit under Save to history. Scroll down to see them before you save.
 
 Type notes for next time, like the wind or what you would change.
 
@@ -282,7 +292,7 @@ Type notes for next time, like the wind or what you would change.
   cook.
 - Buy me a bag of pellets shows once. It opens the support page in your browser.
 
-After you save or discard, the app goes back to Plan.
+After you save or discard, the alerts stop and the app goes back to Plan.
 
 ## 6. Gear
 
@@ -300,9 +310,10 @@ Gear is the third tab. It holds your cookers and settings.
 ![The Griddle sheet with size, burners and dome choices](fidelity/rn-18-griddle.png)
 
 - Griddle: name, cooking surface size, burners and whether you have a dome or cover. Save griddle, or Remove
-  griddle.
+  griddle. Remove griddle shows only while you also have a smoker.
 - Oven: the lowest oven setting (never below 140F, the safe holding minimum), where you hold food (Oven,
   Towel-lined cooler or Ask each time) and whether you have a warming drawer. Save oven, or Remove oven.
+  Remove oven shows only while you also have a smoker or a griddle.
 - Smoker: opens the picker from Setup.
 - Add a cooker: shows when you are missing one kind of cooker.
 
@@ -313,9 +324,9 @@ Gear is the third tab. It holds your cookers and settings.
   the Android share sheet so you can save it or send it. It does not include your plan or a cook that is
   running. If it fails, the app says "Couldn't export".
 - Restore from a file opens your phone's file picker. The app checks the file and asks "Replace your data?",
-  telling you what the file holds. Tap Replace or Cancel. Replace swaps your cookers, rates and cooks for the
-  file's. Your plan stays. You cannot restore while a cook is running. If something is wrong with the file,
-  the app says why and ends with "Nothing was changed."
+  telling you what the file holds. Tap Replace or Cancel. Replace swaps your cookers, units, rates and cooks
+  for the file's. Your plan stays. You cannot restore while a cook is running. If something is wrong with the
+  file, the app says why and ends with "Nothing was changed."
 
 **App.**
 
@@ -385,7 +396,9 @@ It shows the sender's menu and serve time. Then:
 Times are worked out for your gear and your cook rates, not the sender's. Tap Use this plan. It replaces the
 plan you have now. If moving a food to one of your cookers causes a conflict, the Conflicts sheet opens.
 
-If the file cannot be opened, the app says so: too big, or could not be read.
+If the file cannot be opened, the app says why. The file is too big, could not be read, is not a Pit Planner
+plan, or is damaged. Or it was made by a newer Pit Planner: update the app to open it. Or it has no food Pit
+Planner knows. If only some of its foods are unknown, the sheet opens and says how many it left out.
 
 ## 9. Updates
 
@@ -399,7 +412,7 @@ If you were sent a test version, the app also offers newer test versions and the
 
 Steps to try, in order:
 
-1. Open Gear and tap Alerts. Each row should be on. Tap Allow on any that is not. The three rows are
+1. Open Gear and tap Alerts. Each row should be on. Tap Allow on any that is not. The rows are
    Notifications, Alarms and reminders, and No battery limits. Allow Full-screen alerts too if it shows.
 2. Tap Send a test alert in 10 sec, then lock the phone. It should ring in about 10 seconds.
 3. Too quiet? Alerts ring at the phone's alarm volume, like an alarm clock, also with the phone on silent
@@ -431,11 +444,18 @@ address is not filled in for you, type it.
 <img src="guide/debug-send.png" alt="The Alarm tests screen at Send to developer, with the address the file goes to" width="320">
 
 The file holds the app version, your Android version, the phone model, font size and time zone. It also holds
-your alert permissions, the alarms the app has stored, the app's data (cookers, plan, running cook, history,
-rates and settings) and the app's recent event log. It has no location, no accounts, no contacts and nothing
-from other apps. Nothing is sent until you tap Send, and you choose where it goes.
+your alert permissions, the alarms the app has stored, a log of when each alert was due and when it rang, the
+app's data (cookers, plan, running cook, history, rates and settings) and the app's recent event log. It has
+no location, no accounts, no contacts and nothing from other apps. Nothing is sent until you tap Send, and you
+choose where it goes.
 
 The same screen has Send a test alert in 10 sec and a list of the steps on your plan, each with a 10 sec
 button to ring it. You can close it with Close.
+
+Two buttons on it are for testing. Do not use them during a cook:
+
+- Cancel all alarms stops every alarm the app has set, also the steps of a running cook.
+- Read and clear, under Notification taps, throws away Done and +15 min taps on alerts that the app has not
+  applied yet. Those taps never reach the cook.
 
 For install problems, email pitplanapp@gmail.com with the version you have and what the phone said.
