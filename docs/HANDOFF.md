@@ -26,12 +26,10 @@ Most urgent first. The dashboard shows the first five and folds the rest. Remove
   (T-104).
 - **2026-12-01: snyk monitor is owed (held for Snyk's monthly limit).** On 2026-12-01: npm run snyk:monitor,
   once. It is held until then for Snyk's monthly limit.
-- **T-091: where the public roadmap timeline goes (top of ROADMAP, or the README).** T-091, the public roadmap
-  on GitHub: say whether the timeline goes at the top of docs/ROADMAP.md or of the README.
 - **The disk cleanup list to approve.**
-- **0.3.1: your wording for the prompt when the plan is edited during a cook (T-084); T-085 wording and
-  mockup.** 0.3.1: your wording for the prompt when the plan is edited during a cook (T-084). T-084 and T-085
-  (0.3.1 or later): your wording first, and the mockup for T-085; also the open user guide wording (T-066).
+- **Your review of the 0.3.1 wording and pictures (decided 2026-11-23, drafts coming).** T-099: Claude
+  drafts every user guide fix, you review one diff. T-096 and T-097: one review page with the pictures.
+  T-084's pop-up wording, and mockups for T-085, T-088 and T-090, each with Claude's draft words.
 - **0.3.1: your look at the new 130% layout (Cook finished Use / Keep, Setup's test alert).** 0.3.1: your look
   at the new 130% layout (Cook finished Use / Keep, Setup's test alert), shown to you before it is built in.
 - **After 0.3.0: Home Assistant mockups (15 questions plus 5) and the six T-044 choices.** After 0.3.0: Home
@@ -71,6 +69,9 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [ ] T-105a: the ring service, native (Opus agent)
 - [ ] T-105b: the low-volume snackbar, after T-105a is merged (Claude)
 - [ ] T-104: Tuesday 2026-11-24 (Claude)
+- [x] Jason answered T-084, T-085, T-088, T-089, T-090, T-091, T-096, T-097, T-099; T-107 added (Jason)
+- [ ] T-099 guide fixes drafted for Jason's review (Claude)
+- [ ] T-096 and T-097 review page (Claude)
 - [x] DASH-1: map the old dashboard to the new layout (Claude)
 - [x] DASH-2: the shared status line (Claude)
 - [x] DASH-3: the generator, `scripts/dashboard.py` (Claude)

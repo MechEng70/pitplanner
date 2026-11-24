@@ -4035,8 +4035,14 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 
 
 ### T-084 Plan edited while a cook runs: say that the cook does not change
+- **Jason (Mon 2026-11-23): decided.** While a cook runs, a fixed line at the top of Plan: "A cook is
+  running. Changes here are for your next cook. To start over, end the cook first." The first change to the
+  plan during a cook also opens a pop-up with two choices: **Continue** (keep cooking; the change is for the
+  next cook) and **Start over** (after a confirm, the running cook is discarded, not saved to history, and
+  the edited plan starts now). Updating the running cook itself (add or remove a food, change the smoker
+  temp mid-cook) is T-107, 0.5.0. The pop-up's own wording is drafted by Claude for his OK.
 
-- **Status:** waiting on Jason (his wording); 0.3.1. Docs only so far.
+- **Status:** todo, 0.3.1. Decided by Jason 2026-11-23 (below); the screen tests first, then a picture for his look.
 - **Found by Jason on his phone, 2026-11-18 (0.3.0-beta.2):** with a cook running at 250F he changed the plan
   to 225F. The running cook did not change and the app said nothing. He ended and discarded the cook and
   started again.
@@ -4059,6 +4065,9 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 
 
 ### T-085 Done records the tap, not when the step happened: late taps and learned rates
+- **Jason (Mon 2026-11-23): yes, as proposed.** Cook finished shows the on and pull times each rate uses;
+  a rate-feeding Done tapped more than 15 min after its alert rang is flagged; the user can fix that time
+  or Keep the old rate. Early taps are not flagged. Mockup and wording first.
 
 - **Raised by Jason, 2026-11-18. Backlog: docs only, nothing designed, nothing built.** A Done tapped late
   (saw the alert, did the step, tapped later) is saved as the time the step happened, and that would skew
@@ -4109,8 +4118,7 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   app has to read the ring log there or keep the ring time with the cook; whether the times shown are
   the two taps or the minutes; what "fix" edits (the tap time, or minutes on heat as History does); and
   whether an early tap is flagged too.
-- **Status:** waiting on Jason (a mockup and his wording). Was: backlog. **Files (when it is built):** `src/lib/finish.ts`, `src/lib/cook.ts`, the Cook
-  finished screen and their tests (screen tests first), SPEC sections 5 and the rates lines, a mockup.
+- **Status:** todo, 0.3.x: a mockup and his wording next, then build. Design approved by Jason 2026-11-23.
 
 ### T-086 Rig tests on the emulator for Not yet, Back up to temp with Move serve, and the Adjust tap
 - **Jason (Wed 2026-11-18): 0.3.1 backlog.** From the T-037 rehearsal's list of what was not tested
@@ -4169,8 +4177,10 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   hook, the 22 files that use a colour directly, `app.config.ts`, Gear's App group, SPEC, mockups.
 
 ### T-088 A smoker conflict made mid-cook by Not yet: the banner offers a fix
+- **Jason (Mon 2026-11-23): the banner offers both fixes:** pull the first food early into its hold, or
+  turn the smoker up later. Mockup first, with Claude's draft wording.
 - **Jason (Thu 2026-11-19): 0.3.1 backlog. Wording comes later.**
-- **Status:** waiting on Jason (his wording and a mockup). Was: backlog, 0.3.1. No UI before his wording and a mockup.
+- **Status:** todo, 0.3.1: a mockup for Jason next (both fixes), then build.
 - **What was seen** (the emulator Not yet check after merge 1, 2026-11-19, the mockup cook): "Not yet, check
   again in 30 min" on Check the brisket moved the brisket's pull from 12:55 to 1:25 PM, past the wings'
   Turn the smoker up to 400F at 1:20 PM. Live cook showed "Smoker conflict: brisket at 225F and chicken
@@ -4180,11 +4190,14 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   later.
 
 ### T-089 Remove the brine options that change nothing
+- **Jason (Mon 2026-11-23): remove all.** The two options leave Food details and the engine's brine prep
+  entries go too (data and engine tests change with them). Saved plans, shared plan files and saved cooks
+  that carry a brine choice still load; the choice is ignored.
 - **Jason (Thu 2026-11-19): 0.3.1. For 0.3.0 the options stay as they are, and the release notes' Cook list
   says "Brine options don't change the plan. They'll be removed in the next update."**
 - **Corrected by Jason the same morning: no brine or prep reminders are planned. Prep stays out of the app.**
   (This task first read "prep and brine reminders"; that was wrong.)
-- **Status:** waiting on Jason (his two decisions). Was: backlog, 0.3.1.
+- **Status:** todo, 0.3.1. Decided by Jason 2026-11-23 (below).
 - **What is there today** (read 2026-11-18; `docs/after-readout-checklist.md`, the brine item): "Dry brine
   ahead" on wings and "Wet brine 1-2 hr" on chicken breasts each only add a prep entry to the engine's plan
   ("Dry brine the wings." 8 hours before they go on, "Brine the chicken breasts." 150 minutes before). A
@@ -4195,8 +4208,12 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   engine's prep entries go as well (data and engine tests change with them).
 
 ### T-090 Request a catalog addition: "Send this model to the developer"
+- **Jason (Mon 2026-11-23):** hand-entered smokers show at the top of Pick your smoker, marked as the
+  user's own, so they can be picked again. "Send this model to the developer" is offered once right after
+  a hand-entered cooker is saved, and kept as a row on that cooker in Gear. Smokers, griddles and ovens
+  can all be sent. Mockup first, with Claude's draft wording.
 - **Jason (Thu 2026-11-19): backlog, 0.5.0. Mockup first.**
-- **Status:** waiting on Jason (a mockup first, and his answers to its questions). Was: backlog, 0.5.0. No UI before his OK on a mockup.
+- **Status:** backlog, 0.5.0. Answers from Jason 2026-11-23 (below); a mockup next.
 - **What:** after a user saves a smoker or other cooker entered by hand ("Not listed? Enter it yourself"),
   offer "Send this model to the developer". It opens the share sheet through `openShareSheet`
   (`src/platform/shareFile.ts`) with only that cooker's fields: brand and model as typed, type, min and max
@@ -4208,7 +4225,10 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   and how does that tie to sending it to the developer? Read the code first; no work now.
 
 ### T-091 Public roadmap on GitHub, after 0.3.0 ships (Jason, 2026-11-19)
-- **Status:** waiting on Jason (where the timeline goes: top of ROADMAP or the README). Was: backlog, docs only, after 0.3.0 ships.
+- **Jason (Mon 2026-11-23): top of `docs/ROADMAP.md`;** the README links to it in one line. The content
+  below changes with his 2026-11-23 decisions: "Plan changes during a cook update the cook" moves from Later
+  to 0.5.0 (T-107).
+- **Status:** todo, docs only. Jason 2026-11-23: the timeline goes at the top of `docs/ROADMAP.md`.
 - **What:** a Mermaid timeline at the top of `docs/ROADMAP.md` (or the README; Jason picks) showing order,
   not dates, with only the next release dated.
 - **Content as agreed, word for word:**
@@ -4259,14 +4279,16 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Status:** backlog, 0.3.1. Goes well with T-086 (rig tests) and T-078 (taps with the app closed).
 
 ### T-096 Jason's look at the two re-shot Live cook pictures (T-081)
+- **Jason (Mon 2026-11-23):** Claude puts these and T-097's pictures on one private review page.
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** `docs/fidelity/rn-12-live-warned.png` and
   `rn-12-live-conflict.png`: the header line, the banner's line break, the wings pull wording.
-- **Status:** waiting on Jason (his look). Was: backlog, 0.3.1. His look only; a change he asks for becomes its own task.
+- **Status:** waiting on Jason (his look), on one review page with T-097 (Jason, 2026-11-23).
 
 ### T-097 Jason's look at the tri-tip "Smoke, then sear on the smoker" pictures (T-075)
+- **Jason (Mon 2026-11-23):** Claude finds the pictures and puts them on the review page with T-096's.
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** Seen on the emulator at 115%; the pictures were in his
   stacked review and not answered.
-- **Status:** waiting on Jason (his look). Was: backlog, 0.3.1. His look only.
+- **Status:** waiting on Jason (his look), on one review page with T-096 (Jason, 2026-11-23).
 
 ### T-098 A picture of the "Serve moved" notice, and Jason's look (T-076)
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** The notice was read on the emulator ("Serve moved to
@@ -4274,6 +4296,9 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Status:** backlog, 0.3.1.
 
 ### T-099 User guide: the open wording, and the alarm ring log in section 11 (T-066)
+- **Jason (Mon 2026-11-23): Claude drafts all the fixes** (the T-066 findings, the ring log in section 11,
+  the permission count "a few" in the guide and mockup 03's source text, the repeated "Not listed?" line,
+  and the T-084 line once built); he reviews one diff.
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** The open wording findings are under T-066. Section 11
   says nothing about the alarm ring log on the debug screen (his call: leave for 0.3.1). The guide also
   says twice, a paragraph apart, to use "Not listed? Enter it yourself" for a smoker that is not listed.
@@ -4286,7 +4311,7 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
     may not ring sheet (line 174), and section 10, "The three rows are ..." (line 402).
   - Mockup 03's source, `docs/mockups/source/Perms.dc.html` (line 21): "Android needs three permissions
     for that." The mockup's PNG in `docs/mockups/` shows the same sentence.
-- **Status:** waiting on Jason (his wording). Was: backlog, 0.3.1. His wording.
+- **Status:** todo, 0.3.1: Claude drafts every fix, Jason reviews one diff (Jason, 2026-11-23).
 
 ### T-100 Device rig fixes: the 2026-11-17 pass, the button rule, the locked-reboot guard
 - **Carried from 0.3.0 (the after-readout checklist's rig items): 0.3.1.** No app change.
@@ -4532,3 +4557,12 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Tests:** Robolectric: the service uses the stored usage and length, and the defaults when none is
   stored. A screen test for the two rows, failing first. Phone check: ringer volume is silent with the
   phone on silent; alarm volume still rings.
+
+### T-107 Plan changes during a cook update the cook
+- **Jason (Mon 2026-11-23): 0.5.0** (moved from ROADMAP's Later), or a future Pro version. Came out of T-084.
+- **Status:** backlog, 0.5.0. Design and a mockup first; nothing built.
+- **What:** a change on Plan while a cook runs (a food added or removed, the smoker temp changed) can be
+  applied to the running cook: the engine re-plans from now with the steps already done kept, and the
+  alarms are set again. T-084 (0.3.1) only says the cook does not change and offers Continue or Start over.
+- **Open:** which changes can be applied; what happens to a food already on when it is removed; how the
+  user chooses (the T-084 pop-up gets a third choice, or a separate action).

@@ -77,11 +77,11 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   gated with a look or a device check still open, and each of those is now its own item:
   - **T-094** See T-074's alert and label wording on a device. Why: shipped not seen on a device.
   - **T-095** See T-079 (a lock-screen tap never lost from the queue) on a device. Why: the same.
-  - **T-096** His look at the two re-shot Live cook pictures (T-081).
-  - **T-097** His look at the tri-tip smoke-then-sear pictures (T-075).
+  - **T-096** His look at the two re-shot Live cook pictures (T-081). On one review page with T-097.
+  - **T-097** His look at the tri-tip smoke-then-sear pictures (T-075). On one review page with T-096.
   - **T-098** A picture of the "Serve moved" notice and his look (T-076).
-  - **T-099** User guide: the open wording, and the alarm ring log in section 11 (T-066). Blocked on: his
-    wording.
+  - **T-099** User guide: the open wording, and the alarm ring log in section 11 (T-066). Claude drafts every
+    fix; Jason reviews one diff (Jason, 2026-11-23).
   - **T-100** Device rig fixes: the 2026-11-17 pass, the button rule, the locked-reboot guard. Why: `setup`
     and `gear` fail at 130% on rig faults, not on the app. T-086 waits on it.
   - **T-101** Device test: update the release app with a cook running, and the 0.2.0 window.
@@ -114,13 +114,15 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   2026-11-18; `docs/after-readout-checklist.md`, "A start that fails shows nothing"). Blocked on: nothing
   after that fix; the words are his.
 - **T-084** Plan edited while a cook runs (Jason, 2026-11-18; 0.3.1): the running cook does not change and
-  nothing says so; a prompt, his wording. Why: he changed the smoker temp on Plan and expected the cook to
-  follow. Blocked on: his words.
+  nothing says so. Decided (Jason, 2026-11-23): a fixed line on Plan while a cook runs, and on the first
+  change a pop-up with Continue or Start over (discards the running cook and starts the edited plan).
+  Updating the running cook itself is T-107 (0.5.0). Why: he changed the smoker temp on Plan and expected
+  the cook to follow. Blocked on: nothing; screen tests first, then a picture for him.
 - **T-085** Done records the tap, not when the step happened (Jason, 2026-11-18; 0.3.1 or later): a late
   tap on "on the smoker" or on the pull skews the learned rate. Proposal: Cook finished shows the times the
   rate is based on, flags a rate-feeding step tapped more than about 15 min after it rang, and lets the user
-  fix the time or Keep the old rate. Why: the rate should come from what happened. Blocked on: a mockup and
-  his wording; the first read of the code is in TASKS.
+  fix the time or Keep the old rate; early taps not flagged (approved by Jason, 2026-11-23). Why: the rate
+  should come from what happened. Blocked on: a mockup and his wording.
 - **T-078** Lock-screen taps re-plan with the app closed (headless JS).
   Why: other alarms keep old times until the app opens (T-076 limit).
   Blocked on: a half-day spike on the emulator, then a report to Jason before any build. Also his answer on
@@ -130,11 +132,12 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   rig fixes of the 2026-11-17 full pass.
 - **T-089** Remove the brine options that change nothing (Jason, 2026-11-19; 0.3.1). Why: "Dry brine
   ahead" and "Wet brine 1-2 hr" add no time, step or alert, and no brine or prep reminders are planned (prep
-  stays out of the app); the 0.3.0 notes say they will be removed in the next update. Blocked on: what
-  happens to saved and shared plans that carry an option, and whether the engine's prep entries go too.
+  stays out of the app); the 0.3.0 notes say they will be removed in the next update. Decided (Jason,
+  2026-11-23): the engine's prep entries go too; old plans, files and cooks still load and the choice is
+  ignored. Blocked on: nothing.
 - **T-091** Public roadmap on GitHub, after 0.3.0 ships (Jason, 2026-11-19; docs only): a Mermaid timeline
-  at the top of this file or the README (he picks), order not dates, only the next release dated. Content
-  agreed word for word in TASKS T-091.
+  at the top of this file (Jason, 2026-11-23; the README links to it), order not dates, only the next
+  release dated. Content agreed word for word in TASKS T-091, with T-107 moved to 0.5.0.
 - **T-092** StartCook's double-tap tests await properly (Jason, 2026-11-19; 0.3.1; tests only). Why: they
   print six "overlapping act() calls" errors while passing. Blocked on: nothing; the tests must keep proving
   one cook and one alarm set from two quick taps.
@@ -142,8 +145,8 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   0.3.1; tooling). Why: a captured gate log holds no console output from passing suites, so such warnings
   are never read. A count, not a failure; in the terminal and in a captured log alike.
 - **T-088** A smoker conflict made mid-cook by Not yet: the banner offers a fix, pull early into the hold
-  or turn up later (Jason, 2026-11-19; 0.3.1). Why: the banner names the conflict and offers only OK.
-  Blocked on: his wording and a mockup.
+  or turn up later (Jason, 2026-11-19; 0.3.1; both fixes, Jason, 2026-11-23). Why: the banner names the
+  conflict and offers only OK. Blocked on: a mockup with Claude's draft wording, then his OK.
 - **T-031** (the two-phone part) Share a plan between two real phones, both ways (Jason, 2026-11-18; moved
   from 0.3.0 to 0.3.1: no other phones were tested for 0.3.0). Blocked on: which second phone; his wife's
   phone is not part of any test (Jason, 2026-11-19).
@@ -203,8 +206,12 @@ without Home Assistant.
   Why: probe temps without Home Assistant. Blocked on: an approved mockup (the scan permission row in Setup
   alerts), T-050, T-049, and a real probe.
 - **T-090** Request a catalog addition (Jason, 2026-11-19; 0.5.0): after a cooker entered by hand is saved,
-  "Send this model to the developer" opens the share sheet with only that cooker's fields. Blocked on: a
-  mockup first; his wording; once or kept in Gear; griddles and ovens too or not.
+  "Send this model to the developer" opens the share sheet with only that cooker's fields. Decided (Jason,
+  2026-11-23): offered once after saving and kept in Gear; smokers, griddles and ovens; hand-entered
+  smokers show at the top of Pick your smoker. Blocked on: a mockup first.
+- **T-107** Plan changes during a cook update the cook (Jason, 2026-11-23; moved from Later, came out of
+  T-084): a food added or removed, or the smoker temp changed on Plan, applied to the running cook. Why: the
+  natural thing to expect after a plan change. Blocked on: a design and a mockup.
 - **T-106** Alerts sheet: alert volume (alarm or ringer) and how long a step rings (Jason, 2026-11-21;
   0.5.0). Why: T-105 ships alarm volume and 1 minute as fixed defaults (Jason, 2026-11-23). Blocked on: T-105, a SPEC line, a
   mockup and his wording.
