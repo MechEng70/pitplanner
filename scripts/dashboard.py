@@ -618,10 +618,25 @@ def render() -> str:
     _, agents_body = handoff_section(handoff, "Agents")
     agents = parse_table(agents_body, "Agent")
 
-    counted = [t for t in all_tasks if t["status"] != "dropped"]
+    member: dict[str, str] = {}
+    for r in rels:
+        for tid in r["ids"]:
+            member.setdefault(tid, r["name"])
+    for r in rels:  # a part bullet ("the two-phone part") counts there while the task itself is still open
+        for tid in list(r["parts"]):
+            if tid in by_id and by_id[tid]["status"] != "done" and tid not in member:
+                member[tid] = r["name"]
+                r["ids"].append(tid)
+                r["parts"].remove(tid)
+
+    # The status line counts the release being worked on (Jason, 2026-11-23): the first release section in
+    # ROADMAP (0.3.x today), so it moves on by itself when that section goes. All tasks if ROADMAP has none.
+    active = rels[0] if rels else None
+    scope = [by_id[i] for i in active["ids"] if i in by_id] if active else all_tasks
+    counted = [t for t in scope if t["status"] != "dropped"]
     counts = {k: 0 for k in STATUS_ORDER}
     for t in counted:
-        counts[t["status"]] += 1
+        counts[t["status"] if t["status"] in counts else "todo"] += 1
 
     written = datetime.now().astimezone().isoformat(timespec="seconds")
     h: list[str] = []
@@ -640,7 +655,8 @@ def render() -> str:
         h.append(f'<div class="status">{inline_md(title_line)}</div>')
     h.append(bar(counts, len(counted), "progress"))
     parts = [f'{counts[k]} {PHRASE[k]}' for k in ("built", "doing", "wait", "blocked") if counts[k]]
-    h.append(f'<div class="sub"><span class=num>{counts["done"]} of {len(counted)}</span> tasks done' + (", " + ", ".join(parts) if parts else "") + "</div>")
+    where = f' in {esc(active["name"])}' if active else ""
+    h.append(f'<div class="sub"><span class=num>{counts["done"]} of {len(counted)}</span> tasks done{where}' + (", " + ", ".join(parts) if parts else "") + "</div>")
     h.append("</div>")
 
     # 2 Usage
@@ -712,16 +728,6 @@ def render() -> str:
         h.append(f'<div class="card sub">Nothing listed for today.{last}</div>')
 
     # 6 Releases at a glance
-    member: dict[str, str] = {}
-    for r in rels:
-        for tid in r["ids"]:
-            member.setdefault(tid, r["name"])
-    for r in rels:  # a part bullet ("the two-phone part") counts there while the task itself is still open
-        for tid in list(r["parts"]):
-            if tid in by_id and by_id[tid]["status"] != "done" and tid not in member:
-                member[tid] = r["name"]
-                r["ids"].append(tid)
-                r["parts"].remove(tid)
     shipped = {"name": "0.3.0", "title": "0.3.0", "intro": "", "goal": "", "ids": [], "parts": [], "notask": 0, "risks": []}
     unplaced = {"name": "Not placed", "title": "Not placed", "intro": "Open tasks that ROADMAP does not list.", "goal": "", "ids": [], "parts": [], "notask": 0, "risks": []}
     for t in all_tasks:

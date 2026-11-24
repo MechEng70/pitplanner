@@ -4445,8 +4445,8 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Jason (Mon 2026-11-23): it goes into 0.3.1-beta.2, the next build, alongside T-104. Not "after the 14
   days".** The same day he changed the volume to alarm volume, with a low-volume check (decision B below,
   which replaces A of 2026-11-21).
-- **Status:** todo, 0.3.1-beta.2 (with T-104). The build plan is in HANDOFF ("0.3.1-beta.2 plan") and waits
-  on Jason's go-ahead. A choice of volume and a ring length setting are T-106, 0.5.0.
+- **Status:** in progress, 0.3.1-beta.2 (with T-104). T-105a merged (`bbdf694`), T-105b built (`ed17e31`); the
+  gate, the emulator checks, the snackbar pictures and the release are next. Then Jason's phone check.
 - **Why:** on his OnePlus CPH2583 (OxygenOS, Android 16, 0.3.1-beta.1 from Play) step alerts make no sound
   and buzz once. Seen on a real step (11:20) and on two test alerts (11:36 locked, 11:37 unlocked); Jason
   heard nothing and felt one buzz each time. Bee Timer, on the same phone, had the same three faults and the
