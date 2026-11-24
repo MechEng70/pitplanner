@@ -485,6 +485,9 @@ button.quiet { background:transparent; color:var(--ink); border:1px solid var(--
 .status { font-size:14px; color:var(--ink2); margin:6px 0 0; }
 .now { font-size:16px; font-weight:600; margin-top:6px; }
 .now .lbl { font:500 11px/1.5 var(--mono); letter-spacing:1.5px; text-transform:uppercase; color:var(--action); margin-right:8px; }
+details.phase > summary { cursor:pointer; list-style-position:outside; }
+details.phase > summary h3 { display:inline; }
+details.phase { margin:10px 0; }
 .progress { display:flex; height:12px; border-radius:999px; overflow:hidden; background:var(--inset); margin:8px 0 4px; }
 .progress i, .relbar i { display:block; height:100%; }
 .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); }
@@ -764,8 +767,12 @@ def render() -> str:
         for t in p["tasks"]:
             if t["status"] in pc:
                 pc[t["status"]] += 1
-        h.append(f'<h3>{esc(p["id"])}{": " + esc(p["name"]) if p["name"] else ""} '
-                 f'<span class="sub num">{pc["done"]} of {sum(pc.values())} done</span></h3>')
+        # A phase with every task done starts collapsed (Jason, 2026-11-23); a phase with open tasks starts open.
+        total = sum(pc.values())
+        complete = total > 0 and pc["done"] == total
+        h.append(f'<details class="phase"{"" if complete else " open"}><summary><h3>{esc(p["id"])}'
+                 f'{": " + esc(p["name"]) if p["name"] else ""} '
+                 f'<span class="sub num">{pc["done"]} of {total} done{" (complete)" if complete else ""}</span></h3></summary>')
         h.append('<div class="tscroll"><table class="tasks"><colgroup><col style="width:62px"><col><col style="width:130px">'
                  '<col style="width:76px"><col style="width:42px"><col style="width:90px"><col style="width:80px"></colgroup>'
                  "<tr><th>ID</th><th>Task</th><th>Status</th><th>Commit</th><th>Size</th><th>Model</th><th>Agent</th></tr>")
@@ -775,8 +782,8 @@ def render() -> str:
             h.append(f'<tr class="r-{t["status"]}"><td class="num">{esc(t["id"])}</td><td>{inline_md(t["title"])}</td>'
                      f'<td>{pill(t["status"])}</td><td class="num">{esc(commit)}</td><td>{esc(u.get("Size", ""))}</td>'
                      f'<td>{esc(u.get("Model", ""))}</td><td>{esc(u.get("Agent or main", ""))}</td></tr>')
-        h.append("</table></div>")
-    h.append('<div class="sub" style="margin-top:8px">Status comes from the first words of each task\'s status line in TASKS. '
+        h.append("</table></div></details>")
+    h.append('<div class="sub" style="margin-top:8px">Complete phases are collapsed; tap one to open it. Status comes from the first words of each task\'s status line in TASKS. '
              "Commit is the newest commit whose subject starts with the task ID. Size, model and agent come from USAGE.md "
              "(logged from 2026-11-23 on).</div></div></details>")
 
