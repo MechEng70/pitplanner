@@ -94,8 +94,8 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
-| T-089 | Opus 5.5 | T-089: remove the brine options; parked until beta.2 is built | 2026-11-23 20:45 | 2026-11-23 21:10 | done, parked: `worktree-agent-a9722352f6e84020b` (`7cbefe3`) | `data/foods.json`, `engine/**`, `src/screens/plan/FoodEdit.tsx`, brine fixtures and tests |
-| T-108 | Opus 5.5 | T-108: Cook tab lanes start at now; parked until beta.2 is built | 2026-11-23 20:45 | | running | `src/lib/cookView.ts`, `src/screens/cook/CookScreen.tsx`, `src/components/kit/Lanes.tsx`, their tests |
+| T-089 | Opus 5.5 | T-089: remove the brine options; parked until beta.2 is built | 2026-11-23 19:56 | 2026-11-23 20:04 | done, parked: `worktree-agent-a9722352f6e84020b` (`7cbefe3`) | `data/foods.json`, `engine/**`, `src/screens/plan/FoodEdit.tsx`, brine fixtures and tests |
+| T-108 | Opus 5.5 | T-108: Cook tab lanes start at now; parked until beta.2 is built | 2026-11-23 19:56 | 2026-11-23 20:04 | done, parked: `worktree-agent-abf30bfb2a8411379` (`41418c1`) | `src/lib/cookView.ts`, `src/components/kit/Lanes.tsx`, their tests, `CookScreen.test.tsx` |
 
 
 ## Added Monday 2026-11-23: dashboard and usage tracking (DASH-1 to DASH-7)

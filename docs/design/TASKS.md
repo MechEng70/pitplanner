@@ -4608,7 +4608,21 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Jason (Mon 2026-11-23): 0.3.x.** From his look at `tools/device/out/checks-2026-11-17/t075-lanes-climb.png`
   (T-097): at 2:40 PM the chart still runs from the brisket's 6:40 AM start, so wings, breasts and tri-tip
   sit in a sliver at the right. Not in 0.3.1-beta.2 (T-104 and T-105 only).
-- **Status:** backlog, 0.3.x. Decided; a picture for his look after the build.
+- **Status:** built, parked on branch `worktree-agent-abf30bfb2a8411379` (`41418c1`; Opus agent, 2026-11-23);
+  merged after 0.3.1-beta.2 is built. Then pictures at 115% and 130% for Jason's look.
+- **Built (2026-11-23):** `laneWindow(plan, now)` starts at 15 min before now, down to the quarter hour, never
+  before the hour of the first step (early in a cook it looks as today) and never later than an hour before
+  serve (the agent's addition, so the last hour and after serve stay readable; not the 3 hour minimum Jason
+  turned down). `laneTicks`: the start at the left, serve at the right, whole hours between (half hours when
+  the window is 2 hr or less), any that would touch at 130% left out. Done foods keep their empty lane. A
+  smoker-overlap band wholly outside the window is not drawn. The label reads "Today, 2:15 PM to serve".
+  Jest 1041 in the worktree; 10 + 5 + 5 new tests, red then green.
+- **At merge (main session):** SPEC section 3, the Live cook line: replace "from the hour of the first step to
+  serve, so the whole cook shows" with the T-108 rule (text in the agent's report, summarised above).
+  Pictures: `pitplanner://dev/plan?seed=cooking` (10:23 AM: "Today, 10 AM to serve", ticks 10a 12p 2p 5p)
+  and `?seed=conflict` (the last hour: 4p 4:30p 5p), at 115% and 130%, against
+  `tools/device/out/checks-2026-11-17/t075-lanes-climb.png`. Jason judges: no tick labels touch, the now
+  line shows inside the left edge, every food keeps its row.
 - **Decided (Jason, 2026-11-23):** during a cook the chart starts a little before now (about 15 min) and
   ends at serve. Steps already past drop off the left. Early in a cook it looks as today; late in a cook
   what is left fills the width. Not chosen: a 3 hour minimum, swipe to scroll, or leaving it to T-040.
