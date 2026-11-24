@@ -11,13 +11,13 @@ import { saturday } from './saturday.ts';
 /** Mockup 05's menu: a 12 lb brisket, 2 lb of wings, 4 chicken breasts on the griddle. */
 export const MOCKUP_MENU: ItemInput[] = [
   { id: 'b', foodId: 'brisket', methodId: 'smoked', quantity: 12, options: { wrap: 'paper' }, restMin: 60 },
-  { id: 'w', foodId: 'wings', methodId: 'smokeCrisp', quantity: 2, options: { drybrine: 'yes' }, restMin: 5 },
+  { id: 'w', foodId: 'wings', methodId: 'smokeCrisp', quantity: 2, options: {}, restMin: 5 },
   {
     id: 'c',
     foodId: 'breasts',
     methodId: 'griddle',
     quantity: 4,
-    options: { thickness: 'pounded', brine: 'none' },
+    options: { thickness: 'pounded' },
     restMin: 8,
   },
 ];
@@ -71,7 +71,7 @@ export const HISTORY_RECORD: CookRecord = {
         quantity: 2,
         pitTempF: 225,
         minutesOnHeat: 100,
-        options: { drybrine: 'yes' },
+        options: {},
       },
     },
     {
@@ -85,7 +85,7 @@ export const HISTORY_RECORD: CookRecord = {
         quantity: 4,
         pitTempF: 225,
         minutesOnHeat: 15,
-        options: { thickness: 'pounded', brine: 'none' },
+        options: { thickness: 'pounded' },
       },
     },
   ],

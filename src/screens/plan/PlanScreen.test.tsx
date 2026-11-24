@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { buildPlan } from '../../../engine/plan';
 import type { Cookers, ItemInput } from '../../../engine/types';
-import { newCook } from '@/lib/cook';
+import { newCook, steps } from '@/lib/cook';
 import type { Draft } from '@/lib/draft';
 import { saturday } from '@/lib/fixtures/saturday';
 import { defaultGriddle, defaultOven } from '@/lib/gear';
@@ -18,7 +18,7 @@ const wings: ItemInput = {
   foodId: 'wings',
   methodId: 'smokeCrisp',
   quantity: 2,
-  options: { drybrine: 'yes' },
+  options: {},
   restMin: 5,
 };
 const breasts: ItemInput = {
@@ -26,7 +26,7 @@ const breasts: ItemInput = {
   foodId: 'breasts',
   methodId: 'griddle',
   quantity: 4,
-  options: { thickness: 'pounded', brine: 'none' },
+  options: { thickness: 'pounded' },
   restMin: 8,
 };
 const record: CookRecord = {
@@ -52,6 +52,18 @@ const record: CookRecord = {
   ],
 };
 
+const propsFor = () =>
+  ({
+    pickDateTime: jest.fn(async (): Promise<number | null> => null),
+    onAddFood: jest.fn(),
+    onEditItem: jest.fn(),
+    onOpenTemp: jest.fn(),
+    onOpenIssues: jest.fn(),
+    onStartCook: jest.fn(),
+    onShare: jest.fn(),
+    onCookAgain: jest.fn(),
+  }) satisfies PlanScreenProps;
+
 /** Plan over a real database holding the Saturday setup (brisket at 0.75 hr/lb) with `items` on the menu. */
 async function show(items: ItemInput[], opts: { cookers?: Cookers; history?: boolean; cooking?: boolean } = {}) {
   const r = testRepos();
@@ -61,16 +73,7 @@ async function show(items: ItemInput[], opts: { cookers?: Cookers; history?: boo
   r.repos.settings.setDraft(draft, NOW);
   if (opts.history) r.repos.history.save(record, NOW);
   if (opts.cooking) r.repos.activeCook.save(newCook(saturday, buildPlan(rules, saturday), NOW), NOW);
-  const props = {
-    pickDateTime: jest.fn(async (): Promise<number | null> => null),
-    onAddFood: jest.fn(),
-    onEditItem: jest.fn(),
-    onOpenTemp: jest.fn(),
-    onOpenIssues: jest.fn(),
-    onStartCook: jest.fn(),
-    onShare: jest.fn(),
-    onCookAgain: jest.fn(),
-  } satisfies PlanScreenProps;
+  const props = propsFor();
   await render(<PlanScreen {...props} />, { wrapper: storeWrapper(r.repos) });
   return { ...r, props };
 }
@@ -326,6 +329,60 @@ describe('plan (mockup 05)', () => {
     // The item can still be opened (to remove it).
     await fireEvent.press(button('goat, edit'));
     expect(props.onEditItem).toHaveBeenCalledWith('y');
+  });
+});
+
+// T-089 (Jason, 2026-11-23): the brine options are gone. A plan or cook saved with one still loads; the choice
+// is ignored and the plan is the one without it.
+describe('T-089: saved with a brine choice', () => {
+  const oldWings: ItemInput = { ...wings, options: { drybrine: 'yes' } };
+  const oldBreasts: ItemInput = { ...breasts, options: { thickness: 'pounded', brine: 'wet' } };
+
+  test('a saved plan loads and shows the same cards and tiles as without the choice', async () => {
+    const { repos } = await show([brisket, oldWings, oldBreasts]);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText(DRAFT_LOST, hidden)).toBeNull();
+    expect(repos.settings.draft()?.items).toEqual([brisket, oldWings, oldBreasts]);
+    const card = (name: string) => within(button(`${name}, edit`));
+    expect(card('Chicken wings').getByText('2 lb, smoke then 400F crisp')).toBeOnTheScreen();
+    expect(card('Chicken wings').getByText('3:15 PM')).toBeOnTheScreen();
+    expect(card('Chicken breasts').getByText('4, griddle, pounded')).toBeOnTheScreen();
+    expect(card('Chicken breasts').getByText('4:40 PM')).toBeOnTheScreen();
+    expect(screen.queryByText(/brine/i, hidden)).toBeNull();
+    expect(button('Start cook')).toBeEnabled();
+  });
+
+  test('a running cook started before the change loads; its silent brine entry rings nothing', async () => {
+    const input = { ...saturday, cookers: gear, items: [brisket, oldWings, oldBreasts] };
+    const plan = buildPlan(rules, input);
+    // As an older build saved it: the wings carried a dry brine prep entry 8 hours before they went on.
+    const wingsOn = plan.events.find(e => e.kind === 'phase' && e.itemId === 'w')!.at;
+    const brine = {
+      id: 'e99',
+      kind: 'prep' as const,
+      label: 'Dry brine the wings.',
+      at: wingsOn - 480 * 60_000,
+      itemId: 'w',
+      alarm: false,
+      checkStep: false,
+      critical: false,
+    };
+    const old = { ...plan, events: [brine, ...plan.events] };
+    const r = testRepos();
+    r.repos.cookers.save(gear, NOW);
+    r.repos.activeCook.save(newCook(input, old, NOW), NOW);
+    const loaded = r.repos.activeCook.load();
+    expect(loaded?.input.items.map(i => i.options)).toEqual([
+      brisket.options,
+      { drybrine: 'yes' },
+      { thickness: 'pounded', brine: 'wet' },
+    ]);
+    expect(steps(loaded!).some(k => /brine/i.test(k.event.label))).toBe(false);
+    // Planned again from its own input, the choice is ignored.
+    expect(buildPlan(rules, loaded!.input).events.some(e => /brine/i.test(e.label))).toBe(false);
+    r.repos.settings.setDraft({ mode: 'readyBy', at: saturday.at, pitTempF: 225, items: [brisket] }, NOW);
+    await render(<PlanScreen {...propsFor()} />, { wrapper: storeWrapper(r.repos) });
+    expect(button('Start cook')).toBeDisabled();
   });
 });
 

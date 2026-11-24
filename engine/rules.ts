@@ -17,7 +17,6 @@ export interface RuleChoice {
   footprintSqInPerUnit?: number; // layout: grate area per unit
   minutes?: Partial<Record<CookerKind, number>>; // byOption timing: minutes per cooker
   pullF?: [number, number]; // thickness: pull range
-  prep?: PrepRule; // extra prep step when chosen (brine, dry brine)
 }
 
 export interface RuleOption {

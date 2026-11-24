@@ -98,11 +98,14 @@ export function FoodEdit(props: FoodEditProps) {
   const blocked = !hasCooker(props.base.cookers, m.cooker) || !!preview.error;
   const hint = showHint && preview.item?.rateInfo?.source === 'default' && it.timingModel !== 'totalHours';
   const save = () => {
-    let out = it;
+    // An option the method no longer has (a brine choice saved before T-089) is dropped, not saved again.
+    let out = it.options
+      ? { ...it, options: Object.fromEntries(Object.entries(it.options).filter(([k]) => m.options?.[k])) }
+      : it;
     if (remember && it.timingModel === 'totalHours' && it.totalHours) setTotalHours(it.foodId, it.totalHours);
     else if (remember && preview.item?.rateInfo && (it.timingModel ?? 'perPound') === 'perPound') {
       setRate(it.foodId, preview.item.rateInfo.hrPerLbAt225);
-      out = { ...it, hrPerLb: undefined }; // the saved rate now covers it
+      out = { ...out, hrPerLb: undefined }; // the saved rate now covers it
     }
     // Seen once is enough, even if the user then set a rate and the hint went away.
     if (showHint && preview.item?.rateInfo) setFlags({ ...state.flags, rateHintShown: true });

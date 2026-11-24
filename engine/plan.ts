@@ -85,10 +85,16 @@ function resolveMethod(food: RuleFood, methodId: string): ResolvedMethod {
   return mergeShared(food, method);
 }
 
-function optionValue(method: ResolvedMethod, input: ItemInput, key: string): string | undefined {
+/**
+ * The item's choice for one of its method's options. A choice the rules do not have (a plan or cook saved
+ * before an option or choice was removed, T-089) reads as the default. Keys the method has no option for
+ * are never read, so an old item's extra options are ignored.
+ */
+function optionValue(method: ResolvedMethod, options: ItemInput['options'], key: string): string | undefined {
   const opt = method.options?.[key];
   if (!opt) return undefined;
-  return input.options?.[key] ?? opt.default;
+  const mine = options?.[key];
+  return mine != null && Object.hasOwn(opt.choices, mine) ? mine : opt.default;
 }
 
 /** The range outside which a rate gets the soft "Unusual rate" note: the food's own, or the shared one. */
@@ -124,9 +130,8 @@ export function rateFor(
   const wRef = refWeight(food);
   const observed = logs.map(h => {
     const tf = tempFactorFor(rules, method.timing, h.pitTempF);
-    const wrapF = method.options?.wrap
-      ? method.options.wrap.choices[h.options?.wrap ?? method.options.wrap.default].timeFactor!
-      : 1;
+    const wrap = optionValue(method, h.options, 'wrap');
+    const wrapF = wrap ? method.options.wrap.choices[wrap].timeFactor! : 1;
     const hours = h.minutesOnHeat / 60 / tf / wrapF;
     return model === 'sizeAdjusted' ? hours / (wRef * Math.pow(h.quantity / wRef, sizeExponent)) : hours / h.quantity;
   });
@@ -144,12 +149,12 @@ function buildItem(rules: Rules, input: ItemInput, plan: PlanInput): Omit<Planne
   const W = input.quantity;
   const timing = method.timing;
   const tf = tempFactorFor(rules, timing, pit);
-  const wrapChoice = optionValue(method, input, 'wrap');
+  const wrapChoice = optionValue(method, input.options, 'wrap');
   const wrapF = wrapChoice ? method.options.wrap.choices[wrapChoice].timeFactor! : 1;
 
   // Pick phases, dropping ones whose skipIf matches (e.g. no-wrap brisket has no wrap check).
   let rawPhases: RulePhase[] = method.phases.filter(
-    p => !p.skipIf || Object.entries(p.skipIf).every(([k, v]) => optionValue(method, input, k) !== v),
+    p => !p.skipIf || Object.entries(p.skipIf).every(([k, v]) => optionValue(method, input.options, k) !== v),
   );
   if (rawPhases.length < method.phases.length) {
     const kept = rawPhases.reduce((a, p) => a + (p.fraction ?? 0), 0);
@@ -197,7 +202,7 @@ function buildItem(rules: Rules, input: ItemInput, plan: PlanInput): Omit<Planne
     else if (timing.kind === 'fixedScaled') minutes = p.fixedMin! * tf;
     else if (timing.kind === 'byOption' || timing.kind === 'byOptionScaled') {
       const key = timing.option!;
-      const choice = method.options[key].choices[optionValue(method, input, key)!];
+      const choice = method.options[key].choices[optionValue(method, input.options, key)!];
       minutes = choice.minutes![method.cooker]! * (timing.kind === 'byOptionScaled' ? tf : 1);
     } else minutes = p.fixedMin! * (p.scaleWithPit ? tf : 1);
     return {
@@ -223,14 +228,10 @@ function buildItem(rules: Rules, input: ItemInput, plan: PlanInput): Omit<Planne
   }
 
   const prep = [...(method.prep ?? [])];
-  for (const [key, opt] of Object.entries(method.options)) {
-    const choice = opt.choices[optionValue(method, input, key)!];
-    if (choice?.prep) prep.push(choice.prep);
-  }
-  const layout = optionValue(method, input, 'layout');
+  const layout = optionValue(method, input.options, 'layout');
   const perUnit = layout ? method.options.layout.choices[layout].footprintSqInPerUnit : method.footprintSqInPerUnit;
   let pullLabel = method.pull.label;
-  const thickness = optionValue(method, input, 'thickness');
+  const thickness = optionValue(method, input.options, 'thickness');
   if (thickness) {
     const t = method.options.thickness.choices[thickness].pullF!;
     pullLabel = `Pull chicken breasts at ${t[0]}-${t[1]}F and tent 5-10 min. Confirm 165F in the thickest part.`;
