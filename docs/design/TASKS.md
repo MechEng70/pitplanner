@@ -4628,6 +4628,10 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   and `?seed=conflict` (the last hour: 4p 4:30p 5p), at 115% and 130%, against
   `tools/device/out/checks-2026-11-17/t075-lanes-climb.png`. Jason judges: no tick labels touch, the now
   line shows inside the left edge, every food keeps its row.
+- **Jason (Mon 2026-11-23, after picture 5 again): cap the window at 6 hours.** From 15 min before now to at
+  most 6 hours after the window's start, or serve if sooner, so early in a long cook the next steps are bigger
+  and serve comes into view as time passes (not chosen: 4 hours, or no cap). Sent to the same agent on its
+  branch the same evening; the label for a window that ends before serve is proposed to Jason.
 - **Seen 2026-11-23 (before T-108, the snackbar pictures at 130%):** a lane segment's label is cut off
   ("wrappe" for "wrapped") when the segment is narrow. Not a number, but check it in the T-108 pictures.
 - **Decided (Jason, 2026-11-23):** during a cook the chart starts a little before now (about 15 min) and
