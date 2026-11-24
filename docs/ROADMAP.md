@@ -231,7 +231,8 @@ No version yet, or "0.5.0 or later".
 
 - **T-057** Clear the build-tool Snyk findings (SE-001). Why: the Snyk scope limit must go. Blocked on:
   nothing, but held until 0.3.0 ships (Jason, 2026-11-17). Deadline 2027-02-01 (SE-001 agrees).
-- **T-039** Remove `legacy/`. Why: dead reference code. Blocked on: T-038 plus one week with no rollback.
+- **T-039** Remove `legacy/`. Why: dead reference code. Queued for Friday 2026-11-27 (Jason, 2026-11-23; he is
+  off Thursday). Blocked on: his word that day that 0.3.0 had no rollback.
 - **T-051** Publish `sensor.pit_planner_cook` (HA phase 2). Why: automations outside the app. Blocked on: T-050.
 - **T-052** Home Assistant blueprint. Why: ready-made notification. Blocked on: T-051.
 - **T-053** Probe suggestions and pit-drop prompt (HA phase 3). Why: Next up offers Done, never automatic.

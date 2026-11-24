@@ -2685,11 +2685,18 @@ Android back closes the top sheet first; copy per CLAUDE.md.
   check Gear, Cook rates and history.
 
 ### T-039 Remove `legacy/`
-- **Status:** todo
+- **Jason (Mon 2026-11-23): queued for Friday 2026-11-27** (he is off Thursday for Thanksgiving). 0.3.0
+  shipped 2026-11-19, so the week is up; confirm with him that day that there was no rollback.
+- **Status:** todo, Friday 2026-11-27.
 - **Goal:** delete the Capacitor reference code once 0.3.0 has been out a week with no rollback.
 - **Files:** `legacy/**`, `.semgrepignore`, `.snyk`, `.prettierignore`, docs that mention it,
   `src/theme/tokens.test.ts` (it reads `legacy/src/ui/ui.css`: freeze the expected values in the test first).
 - **Depends on:** T-038 plus one week.
+- **Also (main session, 2026-11-23):** the ignore lists in `eslint.config.js`, `jest.config.js` and the
+  `EXCLUDE` list in `tools/snyk.sh`; TECH-DESIGN (9 mentions), SPEC (1), SECURITY-EXCEPTIONS (the `legacy/`
+  exclusion); CLAUDE.md's `legacy/` line and TASKS' "How to work a task" step 1 point at tag `v0.2.0` (the
+  app is at the root there: `git show v0.2.0:src/...`). The ~38 source comments naming `legacy/` paths stay,
+  with one CLAUDE.md line saying old paths live at the tag. About an hour; one Opus agent or the main session.
 - **Acceptance:** check passes; tag `v0.2.0` still has the old app.
 - **Tests:** existing.
 - **Device testing (Jason):** none.

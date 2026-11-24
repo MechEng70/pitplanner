@@ -24,6 +24,8 @@ Most urgent first. The dashboard shows the first five and folds the rest. Remove
   0.3.1-beta.1 (301301) is on the closed track and in Google's review, with 15 changes. Nothing to do until
   Google answers. Tell Claude what Google says. The portrait warning was acknowledged and is fixed in beta.2
   (T-104).
+- **Friday 2026-11-27: T-039, remove `legacy/` (queued; you are off Thursday).** That morning, your word that
+  0.3.0 had no rollback; then about an hour of Claude's work, nothing for you to test.
 - **2026-12-01: snyk monitor is owed (held for Snyk's monthly limit).** On 2026-12-01: npm run snyk:monitor,
   once. It is held until then for Snyk's monthly limit.
 - **The disk cleanup list to approve.**
