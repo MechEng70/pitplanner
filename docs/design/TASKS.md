@@ -4204,7 +4204,23 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   says "Brine options don't change the plan. They'll be removed in the next update."**
 - **Corrected by Jason the same morning: no brine or prep reminders are planned. Prep stays out of the app.**
   (This task first read "prep and brine reminders"; that was wrong.)
-- **Status:** todo, 0.3.1. Decided by Jason 2026-11-23 (below).
+- **Status:** built, parked on branch `worktree-agent-a9722352f6e84020b` (`7cbefe3`; Opus agent, 2026-11-23);
+  merged after 0.3.1-beta.2 is built (beta.2 is T-104 and T-105 only).
+- **Built (2026-11-23):** the `brine` and `drybrine` options are gone from `foods.json`, with a choice's `prep`
+  (`RuleChoice.prep`). The method-level `prep` stays: brisket, tri-tip, ribs, pork butt, breasts and turkey
+  still use it (silent "Prep the ..." entries). Old data: a draft, a shared file, a running cook and a saved
+  cook with a brine choice all load; the engine ignores the key; Food details drops it on Save. Found and fixed
+  on the way: an option value the rules do not have (`wrap: 'saran'`) crashed `buildPlan` and `rateFor`; now
+  it reads as the default (test first). "Use for future" saved the item from before the edit. Engine 257, Jest
+  1008, gate self-test 159 in the worktree.
+- **At merge (main session):** `tools/device/run.sh` ~line 873 still expects "Prep" on chicken Food details
+  (it was the brine row's label): take it out. Mockup 10 (`docs/mockups/10-chicken-details.png`, source
+  `Chicken.dc.html`) still shows the Prep row: Jason's call whether it gets a note or a new PNG. Stale
+  `drybrine`/`brine` keys in `app/dev/alarm.tsx`, `app/dev/plan.tsx`, `tools/device/locked-reboot.sh`,
+  `tools/device/upgrade020.sh` are harmless (ignored); tidy them. `docs/after-readout-checklist.md` brine item:
+  mark done. Release notes line: "Brine options are gone. 'Wet brine 1-2 hr' on chicken breasts and 'Dry
+  brine ahead' on wings changed no time, step or alert. Plans, shared plans and saved cooks that used them
+  still open." 
 - **What is there today** (read 2026-11-18; `docs/after-readout-checklist.md`, the brine item): "Dry brine
   ahead" on wings and "Wet brine 1-2 hr" on chicken breasts each only add a prep entry to the engine's plan
   ("Dry brine the wings." 8 hours before they go on, "Brine the chicken breasts." 150 minutes before). A
