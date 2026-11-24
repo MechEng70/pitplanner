@@ -43,7 +43,8 @@
   Keep HANDOFF's "Dashboard" section current: the `- **Next:**` line (the status line shows it too), Waiting
   on Jason (remove an item when settled), Testing needed from you (every hands-on test Jason owes: the
   minutes it needs him, the steps, what he judges against which picture or text, what is not his; removed
-  when he reports it), Today with its date (an old date shows as nothing for today), Agents. A task's status
+  when he reports it), Today with its date (an old date shows as nothing for today), Agents (running only: a done agent's row
+  goes once its work is merged or not needed; Jason, 2026-11-23). A task's status
   is the first words of its status line in TASKS; keep them current.
 - Run independent tasks in parallel, each in its own worktree off local `main`: no emulator, no gate in the
   worktree, stop with a report.

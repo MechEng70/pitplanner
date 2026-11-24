@@ -88,14 +88,10 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 
 ### Agents
 
-Running and finished this session: one row per agent, removed at the next session's start.
+Running agents only, one row each. A row is removed once the agent is done and its work is merged or no longer needed (Jason, 2026-11-23); what it did is in TASKS and the commit log.
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
-| Play research | Sonnet 5.5 | T-105: Play's 14-day closed test and the foreground service declaration | 2026-11-23 18:43 | 2026-11-23 18:44 | done | none (read-only web) |
-| shortService check | Sonnet 5.5 | T-105: shortService for the ring (Jason's ask) | 2026-11-23 18:51 | 2026-11-23 18:54 | done: not used | none (read-only) |
-| T-105a | Opus 5.5 | T-105a: the ring service, native, in a worktree | 2026-11-23 19:00 | 2026-11-23 20:10 | done: merged `bbdf694`; worktree and branch removed | `modules/pit-alarms/android/src/**`, `modules/pit-alarms/index.ts`, `src/platform/{types,permissions,fakes,fakes.test}.ts` |
-| T-099 draft | Opus 5.5 | T-099: user guide fixes, docs only, in a worktree | 2026-11-23 19:58 | 2026-11-23 20:03 | done: branch `worktree-agent-aff142918593141b7` (`df50149`), not merged until Jason's OK | `docs/USER-GUIDE.md`, `docs/mockups/source/Perms.dc.html` |
 | T-089 | Opus 5.5 | T-089: remove the brine options and their prep entries; parked until beta.2 is built | 2026-11-23 20:45 | | running | `data/foods.json`, `engine/**`, `src/lib/sharedPlan.ts`, `src/screens/plan/FoodEdit.tsx`, brine fixtures and tests |
 | T-108 | Opus 5.5 | T-108: Cook tab lanes start at now; parked until beta.2 is built | 2026-11-23 20:45 | | running | `src/lib/cookView.ts`, `src/screens/cook/CookScreen.tsx`, `src/components/kit/Lanes.tsx`, their tests |
 
