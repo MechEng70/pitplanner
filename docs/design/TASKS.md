@@ -4632,6 +4632,14 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   most 6 hours after the window's start, or serve if sooner, so early in a long cook the next steps are bigger
   and serve comes into view as time passes (not chosen: 4 hours, or no cap). Sent to the same agent on its
   branch the same evening; the label for a window that ends before serve is proposed to Jason.
+- **Cap built (2026-11-23, `3af747b` on the same branch; Jest 1044 in the worktree):** the window ends at serve
+  or 6 hours after its start, whichever is sooner; start rule unchanged. A 6 hour window ticks every 2 hours
+  (hourly ticks collide at 130%). Label: "{day}, {start} to serve", or "{day}, {start} to {end}" when it ends
+  before serve ("Today, 6 AM to 12 PM"; the evening before "Tomorrow, 6 AM to 12 PM"). Known gap: a window
+  across midnight puts the day word on the start only ("Today, 10 PM to 4 AM"). For Jason with the T-108
+  pictures: the label wording. At merge the SPEC text is the agent's updated one (in its report: start rule,
+  the 6 hour end, ticks every 2 hours for 6 hours, the two labels). `seed=cooking` at 10:23 AM now shows
+  10 AM to 4 PM, "Today, 10 AM to 4 PM".
 - **Seen 2026-11-23 (before T-108, the snackbar pictures at 130%):** a lane segment's label is cut off
   ("wrappe" for "wrapped") when the segment is narrow. Not a number, but check it in the T-108 pictures.
 - **Decided (Jason, 2026-11-23):** during a cook the chart starts a little before now (about 15 min) and

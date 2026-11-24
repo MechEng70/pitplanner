@@ -41,6 +41,8 @@ Most urgent first. The dashboard shows the first five and folds the rest. Remove
 - **Three small questions from the guide review (T-099).** On https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf:
   End cook's subtitle in the app ("Turns off all alerts" is not true; drop it?), the INSTALL line about Oven
   for holding, and guide section 6's Smoker line. The 23 guide changes are merged (your OK, 2026-11-23).
+- **T-108's chart label, with its pictures after beta.2 is built:** when the chart ends before serve it reads
+  "Today, 6 AM to 12 PM" (the agent's proposal); at serve it stays "Today, 2:15 PM to serve".
 - **Drafts coming for your OK (0.3.1):** T-084's pop-up wording; mockups for T-085, T-088 and T-090, each
   with Claude's draft words.
 - **0.3.1: your look at the new 130% layout (Cook finished Use / Keep, Setup's test alert).** 0.3.1: your look
@@ -119,7 +121,7 @@ Running agents only, one row each. A row is removed once the agent is done and i
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
 | T-089 | Opus 5.5 | T-089: remove the brine options; parked until beta.2 is built | 2026-11-23 19:56 | 2026-11-23 20:04 | done, parked: `worktree-agent-a9722352f6e84020b` (`7cbefe3`) | `data/foods.json`, `engine/**`, `src/screens/plan/FoodEdit.tsx`, brine fixtures and tests |
-| T-108 | Opus 5.5 | T-108: Cook tab lanes start at now, 6 hour cap (added 20:31); parked until beta.2 is built | 2026-11-23 19:56 | | running again for the cap; parked: `worktree-agent-abf30bfb2a8411379` (`41418c1`) | `src/lib/cookView.ts`, `src/components/kit/Lanes.tsx`, their tests, `CookScreen.test.tsx` |
+| T-108 | Opus 5.5 | T-108: Cook tab lanes start at now, 6 hour cap (added 20:31); parked until beta.2 is built | 2026-11-23 19:56 | 2026-11-23 20:40 | done, parked (`3af747b`): `worktree-agent-abf30bfb2a8411379` (`41418c1`) | `src/lib/cookView.ts`, `src/components/kit/Lanes.tsx`, their tests, `CookScreen.test.tsx` |
 
 
 ## Restart, thirtieth session (written Monday 2026-11-23, 8:30 PM; read this first)
