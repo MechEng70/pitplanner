@@ -6,6 +6,8 @@ import type { HostInstance } from 'react-native';
 import { buildPlan } from '../../../engine/plan';
 import type { ItemInput, Plan, PlanInput } from '../../../engine/types';
 import type { Anchor } from '@/components/kit';
+import { useSnackbar } from '@/components/kit/snackbar';
+import { isAlarmVolumeLow } from '@/lib/alarmVolume';
 import { newCook } from '@/lib/cook';
 import { errorText } from '@/lib/eventLog';
 import { newItemId } from '@/lib/itemId';
@@ -89,6 +91,7 @@ export function PlanTab({
   open,
 }: PlanTabProps) {
   const { state, setDraft, setCook, ui, logEvent } = useStore();
+  const showSnackbar = useSnackbar();
   const { draft, gear, units } = state;
   const fresh = (foodId: string): ItemInput =>
     newItem(
@@ -184,6 +187,23 @@ export function PlanTab({
       return;
     }
     onCookStarted();
+    warnIfQuiet();
+  };
+  // T-105 (Jason, 2026-11-23): step alerts ring at the alarm volume. With it under half, the cook that just
+  // started says so once, with Raise to the sound settings (SPEC section 6). A volume the phone cannot read
+  // says nothing; the cook has started either way.
+  const warnIfQuiet = () => {
+    permissions.alarmVolume().then(
+      v => {
+        if (!isAlarmVolumeLow(v)) return;
+        showSnackbar({
+          message: 'Alarm volume is low',
+          actionLabel: 'Raise',
+          onAction: () => void permissions.openSettings('sound').catch(() => undefined),
+        });
+      },
+      () => undefined,
+    );
   };
   const startCook = async (plan: Plan) => {
     if (cooking || starting.current) return;

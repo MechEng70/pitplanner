@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
 import { SHEET_OUT_MS } from '@/components/kit/sheet';
+import { SNACKBAR_MS, SnackbarProvider, SnackbarSlot } from '@/components/kit/snackbar';
 import { fakeAlarms, fakeResume } from '@/platform/fakes';
 import { AT_1023, cookAt, cookGear, cookMenu } from '@/test/cook';
 import { EVENT_LOG_KEY, parseEventLog } from '@/lib/eventLog';
@@ -17,7 +18,7 @@ beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 const settle = () => act(() => jest.advanceTimersByTime(SHEET_OUT_MS));
 
-async function show(opts: { cooking?: boolean } = {}) {
+async function show(opts: { cooking?: boolean; volume?: number } = {}) {
   const r = testRepos();
   r.repos.cookers.save(cookGear, NOW);
   r.repos.rates.setRate('brisket', 0.75, NOW);
@@ -27,10 +28,11 @@ async function show(opts: { cooking?: boolean } = {}) {
   );
   if (opts.cooking) r.repos.activeCook.save(cookAt(AT_1023), NOW);
   const alarms = fakeAlarms();
+  if (opts.volume != null) alarms.volume = { volume: opts.volume, max: 16 };
   const resume = fakeResume();
   const onCookStarted = jest.fn();
   await render(
-    <>
+    <SnackbarProvider>
       <PlanTab
         pickDateTime={jest.fn(async () => null)}
         permissions={alarms}
@@ -39,7 +41,8 @@ async function show(opts: { cooking?: boolean } = {}) {
         now={() => NOW}
       />
       <DropCook />
-    </>,
+      <SnackbarSlot />
+    </SnackbarProvider>,
     { wrapper: storeWrapper(r.repos, () => NOW, alarms) },
   );
   return { repos: r.repos, alarms, resume, onCookStarted };
@@ -290,4 +293,50 @@ test('with a cook running, Start cook does not replace it or touch its alarms', 
   expect(repos.activeCook.load()).toEqual(before);
   expect(alarms.calls).toEqual([]);
   expect(onCookStarted).not.toHaveBeenCalled();
+});
+
+// T-105 (Jason, 2026-11-23): alerts ring at the alarm volume. Start cook with it under half says so once,
+// with Raise to the sound settings (SPEC section 6, "Low alarm volume"). Start cook is never held up by it.
+describe('low alarm volume at Start cook', () => {
+  test('under half: the cook starts and "Alarm volume is low" shows once; Raise opens the sound settings', async () => {
+    const { repos, alarms, onCookStarted } = await show({ volume: 4 });
+    await fireEvent.press(button('Start cook'));
+    await flush();
+    expect(repos.activeCook.load()).not.toBeNull();
+    expect(onCookStarted).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Alarm volume is low')).toBeOnTheScreen();
+    await fireEvent.press(button('Raise'));
+    expect(alarms.calls).toContain('openSettings sound');
+    expect(screen.queryByText('Alarm volume is low')).toBeNull();
+  });
+
+  test('at half or more: nothing shows', async () => {
+    await show({ volume: 8 });
+    await fireEvent.press(button('Start cook'));
+    await flush();
+    expect(screen.queryByText('Alarm volume is low')).toBeNull();
+  });
+
+  test('it goes by itself after about 6 seconds, and coming back to the app does not show it again', async () => {
+    const { resume } = await show({ volume: 0 });
+    await fireEvent.press(button('Start cook'));
+    await flush();
+    expect(screen.getByText('Alarm volume is low')).toBeOnTheScreen();
+    await act(async () => {
+      jest.advanceTimersByTime(SNACKBAR_MS + 500);
+    });
+    expect(screen.queryByText('Alarm volume is low')).toBeNull();
+    await act(async () => resume.resume());
+    await flush();
+    expect(screen.queryByText('Alarm volume is low')).toBeNull();
+  });
+
+  test('a volume the phone cannot read starts the cook and shows nothing', async () => {
+    const { repos, alarms } = await show();
+    alarms.alarmVolume = () => Promise.reject(new Error('no audio service'));
+    await fireEvent.press(button('Start cook'));
+    await flush();
+    expect(repos.activeCook.load()).not.toBeNull();
+    expect(screen.queryByText('Alarm volume is low')).toBeNull();
+  });
 });
