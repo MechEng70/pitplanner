@@ -5,6 +5,7 @@ import type {
   AlarmEvent,
   AlarmRing,
   AlarmStatus,
+  AlarmVolume,
   AppLinks,
   CopyText,
   DeviceFacts,
@@ -41,6 +42,8 @@ export interface FakeAlarms extends PhoneAlarms, PermissionService {
   /** Set to make the next `rings()` reject. */
   failRings: Error | null;
   granted: AlarmStatus;
+  /** What `alarmVolume()` answers: a normal level (12 of 16) until a test sets it. */
+  volume: AlarmVolume;
   /** What `replaceAll` and `testAlarm` report. */
   exact: boolean;
   /** Set to make the next `replaceAll` reject. */
@@ -64,6 +67,7 @@ export function fakeAlarms(): FakeAlarms {
     stored: { alarms: [], nags: [] },
     queued: [],
     granted: { notifications: true, exactAlarms: true, batteryUnrestricted: true, fullScreen: true },
+    volume: { volume: 12, max: 16 },
     exact: true,
     failNext: null,
     failAck: null,
@@ -137,6 +141,9 @@ export function fakeAlarms(): FakeAlarms {
     },
     async openSettings(which) {
       f.calls.push(`openSettings ${which}`);
+    },
+    async alarmVolume() {
+      return { ...f.volume };
     },
   };
   return f;

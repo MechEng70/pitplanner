@@ -1,19 +1,25 @@
 package io.github.mecheng70.pitplanner.alarms
 
 import android.app.AlarmManager
+import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.os.Looper
+import java.time.Duration
 import org.junit.After
 import org.junit.Before
+import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ServiceController
 import org.robolectric.shadows.ShadowAlarmManager
 
 /** Shared by the alarm tests: the app context, what AlarmManager holds, what the shade shows, the clock. */
 abstract class AlarmTestBase {
   protected val context: Context = RuntimeEnvironment.getApplication()
+  private val app: Application get() = RuntimeEnvironment.getApplication()
   protected val store get() = AlarmStore(context)
   protected val min = 60_000L
 
@@ -32,6 +38,55 @@ abstract class AlarmTestBase {
     Clock.source = { System.currentTimeMillis() }
     Clock.elapsedSource = { android.os.SystemClock.elapsedRealtime() }
     RingLog.open = ::RingLog
+    ringService?.destroy()
+    ringService = null
+  }
+
+  // ---- the ring service (T-105) ----
+
+  /** The one RingService the system would run, while it runs. */
+  private var ringService: ServiceController<RingService>? = null
+  private var startId = 0
+
+  /** The ring service starts asked for since the last look, oldest first. Other started services are dropped. */
+  protected fun ringStarts(): List<Intent> =
+    generateSequence { shadowOf(app).nextStartedService }
+      .filter { it.component?.className == RingService::class.java.name }
+      .toList()
+
+  /**
+   * Run the ring service starts asked for so far on one RingService, as the system would (Robolectric only
+   * records them), and return the service while it runs. A service that stopped itself is destroyed.
+   */
+  protected fun runRingService(): RingService? {
+    for (i in ringStarts()) {
+      // A service that stopped itself (Done, the cap) is gone before the next start, as on a phone.
+      reapRingService()
+      val c = ringService ?: Robolectric.buildService(RingService::class.java, i).create().also { ringService = it }
+      c.withIntent(i).startCommand(0, ++startId)
+      reapRingService()
+    }
+    return ringService?.get()
+  }
+
+  /** The running ring service, or null when none runs. */
+  protected fun ringing(): RingService? {
+    reapRingService()
+    return ringService?.get()
+  }
+
+  /** Let `ms` pass on the main thread (the ring cap is a main-thread timer). */
+  protected fun idleMain(ms: Long) {
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+    reapRingService()
+  }
+
+  private fun reapRingService() {
+    val c = ringService ?: return
+    if (shadowOf(c.get()).isStoppedBySelf) {
+      c.destroy()
+      ringService = null
+    }
   }
 
   protected fun now() = clockMs

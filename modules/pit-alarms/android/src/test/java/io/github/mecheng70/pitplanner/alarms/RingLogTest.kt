@@ -37,8 +37,9 @@ class RingLogTest : AlarmTestBase() {
   private fun action(n: Notification, title: String): Intent =
     shadowOf(n.actions.single { it.title == title }.actionIntent).savedIntent
 
+  // The ring service does not run in these tests (RingServiceTest runs it), so no tone started: "none".
   private fun ringRecord(id: String, keys: List<String>, planned: Long, actual: Long, repeat: Int = 0, source: String = "alarm") =
-    Ring(id, keys, planned, actual, elapsed(), repeat, last = false, source = source, test = false, idle = false, interactive = true, posted = true)
+    Ring(id, keys, planned, actual, elapsed(), repeat, last = false, source = source, test = false, idle = false, interactive = true, posted = true, tone = "none")
 
   private fun power() = shadowOf(context.getSystemService(PowerManager::class.java))
 
@@ -246,5 +247,32 @@ class RingLogTest : AlarmTestBase() {
     val json = r.toJson()
     assertTrue(json.isNull("idle"))
     assertNull(Ring.fromJson(json).idle)
+  }
+
+  @Test
+  fun aRecordFromBeforeTonesReadsBackWithNoTone() {
+    // Written by 0.3.1-beta.1: no "tone" field. It still reads, and the tone is null (unknown), not "none".
+    val old = Ring("a", listOf("k"), 10L, 25L, 99L, 0, false, "alarm", false, null, null, true).toJson()
+    assertFalse(old.has("tone"))
+    assertNull(Ring.fromJson(old).tone)
+    val prefs = context.createDeviceProtectedStorageContext().getSharedPreferences(RingLog.NAME, Context.MODE_PRIVATE)
+    assertTrue(prefs.edit().putString("rings", org.json.JSONArray(listOf(old)).toString()).commit())
+    assertEquals(listOf("a"), rings.map { it.alarmId })
+    assertNull(rings.single().tone)
+  }
+
+  @Test
+  fun theToneIsSetOnTheRingItBelongsTo() {
+    val log = RingLog(context)
+    log.append(Ring("a", listOf("k"), 10L, 25L, 99L, 0, false, "alarm", false, null, null, true, tone = "none"))
+    log.append(Ring("a", listOf("k"), 10L, 30L, 99L, 1, false, "alarm", false, null, null, true, tone = "none"))
+    log.append(Ring("b", listOf("j"), 10L, 30L, 99L, 0, false, "alarm", false, null, null, true, tone = "none"))
+    RingLog.tone(context, "a", 30L, "bundled")
+    assertEquals(listOf("none", "bundled", "none"), rings.map { it.tone })
+    // A ring that is not in the log changes nothing, and a log that fails never throws.
+    RingLog.tone(context, "c", 30L, "system")
+    assertEquals(listOf("none", "bundled", "none"), rings.map { it.tone })
+    RingLog.open = { throw IllegalStateException("disk full") }
+    RingLog.tone(context, "a", 25L, "system")
   }
 }

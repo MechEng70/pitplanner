@@ -46,6 +46,7 @@ export interface PitAlarmStatus {
  * One ring as the phone logged it (T-068), with the app dead too. Keys and times only. Instants are epoch ms;
  * `elapsedRealtime` is ms since boot. `repeat` is 0 for the first ring, 1 to 6 for "Still waiting", 7 for
  * the last "Cook needs you" (`last`). `idle` and `interactive` are null when the phone could not say.
+ * `tone` (T-105): which tone the ring service started; absent on rings logged before T-105.
  */
 export interface PitRing {
   alarmId: string;
@@ -60,8 +61,15 @@ export interface PitRing {
   idle: boolean | null;
   interactive: boolean | null;
   posted: boolean;
+  tone?: 'system' | 'bundled' | 'none';
 }
-export type PitSettingsScreen = 'exactAlarm' | 'battery' | 'fullScreen' | 'notifications';
+/** `sound`: the phone's sound settings, where the alarm volume is (T-105). */
+export type PitSettingsScreen = 'exactAlarm' | 'battery' | 'fullScreen' | 'notifications' | 'sound';
+/** The alarm stream's volume (T-105): 0 is muted, `max` the top step. */
+export interface PitAlarmVolume {
+  volume: number;
+  max: number;
+}
 
 type Events = {
   alarmFired(e: PitAlarmEvent): void;
@@ -82,6 +90,7 @@ declare class PitAlarmsNative extends NativeModule<Events> {
   status(): Promise<PitAlarmStatus>;
   requestNotifications(): Promise<PitAlarmStatus>;
   openSettings(which: PitSettingsScreen): Promise<void>;
+  getAlarmVolume(): Promise<PitAlarmVolume>;
 }
 
 const native = requireNativeModule<PitAlarmsNative>('PitAlarms');
@@ -118,4 +127,6 @@ export const pitAlarms = {
   status: () => native.status(),
   requestNotifications: () => native.requestNotifications(),
   openSettings: (which: PitSettingsScreen) => native.openSettings(which),
+  /** The alarm volume now (STREAM_ALARM), for the low-volume check at Start cook. */
+  alarmVolume: () => native.getAlarmVolume(),
 };

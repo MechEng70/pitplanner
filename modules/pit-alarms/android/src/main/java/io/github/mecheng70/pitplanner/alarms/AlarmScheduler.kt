@@ -35,8 +35,9 @@ object AlarmScheduler {
         return scheduleStored(ctx, store)
     }
 
-    /** End cook: nothing scheduled, nothing nagging, no notifications left. */
+    /** End cook: nothing ringing, nothing scheduled, nothing nagging, no notifications left. */
     fun cancelAll(ctx: Context) {
+        RingService.stopAll()
         val store = AlarmStore(ctx)
         cancelScheduled(ctx, store)
         store.alarms.forEach { Notifications.cancel(ctx, it.id) }
@@ -70,13 +71,14 @@ object AlarmScheduler {
         return Result(1, setAlarmClock(ctx, alarm.at, firePi(ctx, alarm.id)))
     }
 
-    /** Done for these steps (from the app or the notification): stop repeating them. */
+    /** Done for these steps (from the app or the notification): stop ringing and repeating them. */
     fun acknowledge(ctx: Context, keys: Collection<String>) {
         val store = AlarmStore(ctx)
         val kept = mutableListOf<Nag>()
         for (n in store.nags) {
             val left = n.keys.filterNot { it in keys }
             if (left.isEmpty()) {
+                RingService.stop(n.alarmId)
                 alarmManager(ctx).cancel(nagPi(ctx, n.alarmId))
                 Notifications.cancel(ctx, n.alarmId)
             } else kept += n.copy(keys = left)
