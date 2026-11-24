@@ -116,3 +116,36 @@ test('an hour tick near the end is left out, so it cannot run into the serve tic
   expect(screen.queryByText('6p')).toBeNull();
   expect(screen.getByText('8p')).toBeOnTheScreen();
 });
+
+// T-108: during a cook the window starts a little before now, so a lane's past and a shared stretch can fall
+// before it.
+describe('a window that starts mid-cook (T-108)', () => {
+  test('the band is cut at the left edge when it began before the window', async () => {
+    await show({ band: { start: FROM - HR, end: FROM + HR, laneIds: ['b', 'w'] } });
+    expect(style('lane-band')).toMatchObject({ left: '0%', width: '10%' });
+  });
+
+  test('a band that ended before the window is not drawn', async () => {
+    await show({ band: { start: FROM - 2 * HR, end: FROM - HR, laneIds: ['b', 'w'] } });
+    expect(screen.queryByTestId('lane-band', { includeHiddenElements: true })).toBeNull();
+  });
+
+  test('a band that starts after the window is not drawn', async () => {
+    await show({ band: { start: TO + HR, end: TO + 2 * HR, laneIds: ['b', 'w'] } });
+    expect(screen.queryByTestId('lane-band', { includeHiddenElements: true })).toBeNull();
+  });
+
+  test('a food done before the window keeps its row, empty, so the foods below it stay put', async () => {
+    await show();
+    expect(screen.getByText('Ribs')).toBeOnTheScreen();
+    expect(screen.queryByTestId('seg-old-0')).toBeNull();
+    // Ribs is the fourth row: with no band the rows are in the order given.
+    const names = screen.getAllByText(/^(Brisket|Wings|Breasts|Ribs)$/).map(t => t.props.children);
+    expect(names).toEqual(['Brisket', 'Wings', 'Breasts', 'Ribs']);
+  });
+
+  test('the now line just inside the left edge still shows', async () => {
+    await show({ now: FROM + 15 * 60_000 });
+    expect(style('lane-now')).toMatchObject({ left: '2.5%' });
+  });
+});

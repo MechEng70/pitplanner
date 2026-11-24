@@ -63,7 +63,10 @@ export function Lanes({
   // Two decimals: 0.01% of a phone's width is far under a pixel, and the strings stay readable.
   const pct = (x: number) => `${Math.round(x * 10000) / 100}%` as const;
   const span = (a: number, b: number) => ({ left: pct(share(a)), width: pct(Math.max(0, share(b) - share(a))) });
-  const rows = band ? lanes.map((l, i) => (band.laneIds.includes(l.id) ? i : -1)).filter(i => i >= 0) : [];
+  // A shared stretch wholly outside the window (T-108: the Cook tab's window starts a little before now) is not
+  // drawn; one that runs over an edge is cut there.
+  const inWindow = band && band.end > from && band.start < to ? band : null;
+  const rows = inWindow ? lanes.map((l, i) => (inWindow.laneIds.includes(l.id) ? i : -1)).filter(i => i >= 0) : [];
   // The last tick (serve) ends at the right edge, so its label reaches back over the end of the row: an
   // hour tick there would run into it ("4p6:25p" on the emulator at 115%).
   const shown = ticks.filter((t, i) => i === ticks.length - 1 || share(t.at) <= LAST_TICK_ROOM);
@@ -118,13 +121,13 @@ export function Lanes({
         aria-hidden
         importantForAccessibility="no-hide-descendants"
       >
-        {band && rows.length > 1 ? (
+        {inWindow && rows.length > 1 ? (
           <View
             testID="lane-band"
             className="absolute rounded-[10px] border-2 border-ember-on-container"
             style={[
               styles.band,
-              span(band.start, band.end),
+              span(inWindow.start, inWindow.end),
               { top: first * laneH - 4, height: (last - first + 1) * laneH + 8 },
             ]}
           />
