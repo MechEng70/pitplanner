@@ -54,7 +54,7 @@ the app knows your model, it fills in the hopper size and the grate area for you
 
 <!-- SCREENSHOT: setup-alerts | Setup step 3, Make sure alerts get through, the permission rows and the test button, status bar cropped -->
 
-![Setup step 3 with the permission rows and the test alert button](fidelity/rn-03-setup-alerts.png)
+<img src="fidelity/rn-03-setup-alerts.png" alt="Setup step 3 with the permission rows and the test alert button" width="320">
 
 **Make sure alerts get through.** A 6 AM "wrap the brisket" alert has to ring with the phone asleep. Android
 needs a few permissions for that. Tap Allow on each row until it shows as on:
@@ -213,7 +213,7 @@ serve stays and nothing is asked.
 
 <!-- SCREENSHOT: cook-banner | Live cook with an amber warning banner and its OK button, status bar cropped -->
 
-![Live cook with an amber smoker conflict banner and its OK button](fidelity/rn-12-live-warned.png)
+<img src="fidelity/rn-12-live-warned.png" alt="Live cook with an amber smoker conflict banner and its OK button" width="320">
 
 Banners sit at the top of Live cook.
 
@@ -252,7 +252,7 @@ Tap the three dots, or Adjust, on Live cook.
 
 <!-- SCREENSHOT: cook-options | The Cook options sheet with Running behind or ahead and the action rows, status bar cropped -->
 
-![The Cook options sheet](fidelity/rn-13-cook-options.png)
+<img src="fidelity/rn-13-cook-options.png" alt="The Cook options sheet" width="320">
 
 - **Running behind or ahead.** Use the stepper to move every step after now earlier or later, 15 minutes at a
   time. Then choose Keep serve or Move serve. The app shows what each does to the hold. Tap Apply.
@@ -274,7 +274,7 @@ Tap the three dots, or Adjust, on Live cook.
 
 <!-- SCREENSHOT: cook-finished | Cook finished with planned and actual times, a rate card and notes, status bar cropped -->
 
-![Cook finished with planned and actual times, a rate card and notes](fidelity/rn-15-cook-finished-rate.png)
+<img src="fidelity/rn-15-cook-finished-rate.png" alt="Cook finished with planned and actual times, a rate card and notes" width="320">
 
 When you mark the last step, Serve, as Done, or choose End cook, the Cook finished screen opens.
 
@@ -307,7 +307,7 @@ Gear is the third tab. It holds your cookers and settings.
 
 <!-- SCREENSHOT: gear-griddle | The Griddle sheet with name, size, burners and dome, status bar cropped -->
 
-![The Griddle sheet with size, burners and dome choices](fidelity/rn-18-griddle.png)
+<img src="fidelity/rn-18-griddle.png" alt="The Griddle sheet with size, burners and dome choices" width="320">
 
 - Griddle: name, cooking surface size, burners and whether you have a dome or cover. Save griddle, or Remove
   griddle. Remove griddle shows only while you also have a smoker.
