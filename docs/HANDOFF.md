@@ -24,10 +24,6 @@ Most urgent first. The dashboard shows the first five and folds the rest. Remove
   0.3.1-beta.1 (301301) is on the closed track and in Google's review, with 15 changes. Nothing to do until
   Google answers. Tell Claude what Google says. The portrait warning was acknowledged and is fixed in beta.2
   (T-104).
-- **Later: the real 0.2.0 back on the Android 15 emulator before the final 0.3.1 (needs your yes to
-  uninstall).** The Android 15 test emulator had the real 0.2.0; 0.3.1-beta.1 was installed over it for today's
-  pictures. Before the final 0.3.1 the real 0.2.0 has to go back, which means an uninstall there. That needs
-  your yes.
 - **2026-12-01: snyk monitor is owed (held for Snyk's monthly limit).** On 2026-12-01: npm run snyk:monitor,
   once. It is held until then for Snyk's monthly limit.
 - **T-091: where the public roadmap timeline goes (top of ROADMAP, or the README).** T-091, the public roadmap
@@ -130,6 +126,11 @@ is allowed for apps holding `USE_EXACT_ALARM` (developer.android.com, "Foregroun
 Planner does. Not confirmed: whether Play wants a video for this type (its help page 13392821 could not be
 read in full; read the live form). Risk: Google calls the type "reserved for system applications and specific
 system integrations", so review could question it; the fallbacks need a new build. Details: TASKS T-105.
+
+**`pitplanner-api35` has the real 0.2.0 again (2026-11-23, on Jason's yes to the uninstall).** 0.3.1-beta.1
+(301301, test data) was uninstalled, then `tools/device/upgrade020.sh setup` put `release/pitplanner-0.2.0.apk`
+back (200) with its setup data: gear, a saved rate, a plan draft, two past cooks. Its temp `/sdcard/w.xml`
+was removed. Emulator stopped.
 
 **shortService instead? Checked on Jason's ask (2026-11-23): no, `systemExempted` stays.** It would start
 from the alarm, the buttons and LOCKED_BOOT_COMPLETED, with a 3 minute limit (an ANR past it), but from
