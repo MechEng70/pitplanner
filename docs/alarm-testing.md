@@ -13,9 +13,12 @@ side (event -> alarm grouping): `engine/alarms.ts`. The 0.2.0 names below (`resc
 - Every alarm goes through `AlarmManager.setAlarmClock()`. Exact-alarm access comes from
   `USE_EXACT_ALARM` (Android 13+), so it is granted at install; `SCHEDULE_EXACT_ALARM` covers 12.
 - The set lives in SharedPreferences (`pit_alarms`), so the receivers work with the app dead.
-- Fired step: high-priority notification on channel `steps_v1` (alarm sound, `USAGE_ALARM`, vibration,
-  public on the lock screen), actions Done / +15 min (a tap on the alert opens the app). Full-screen intent for critical steps and
-  for anything between 10 PM and 7 AM.
+- Fired step (T-105, from 0.3.1-beta.2): high-priority notification on channel `steps_v2` (silent; public on
+  the lock screen), actions Done / +15 min (a tap on the alert opens the app). `RingService` loops the tone
+  (the phone's alarm tone if set and it plays, else the bundled two beeps; `USAGE_ALARM`) and a repeating
+  alarm-usage buzz for 1 minute, or until Done or +15 (alert or app), a swipe or End cook. The ring log's
+  `tone` says which tone started. Full-screen intent for critical steps and for anything between 10 PM and
+  7 AM. Before T-105: channel `steps_v1` played the alarm sound and vibration itself.
 - No Done: repeats every 10 min, 6 times ("Still waiting: ..."), then one "Cook needs you" alert.
 - Done (notification or `acknowledge(keys)` from the app) stops the repeats. +15 min rings the step again
   in 15 min and queues a `snooze15` action. The app reads queued actions with `drainActions()`.
@@ -221,3 +224,5 @@ Read-only: `settings get`, `dumpsys`, logcat (recorded live, not cleared). Jason
 
 So the sound fails on any phone with no system alarm tone, and OxygenOS turns the channel's vibration into
 one buzz. The sound never loops (no FLAG_INSISTENT). A step alert repeats only through the 10-minute re-posts.
+
+Fixed in T-105 (0.3.1-beta.2); the phone check is pending.

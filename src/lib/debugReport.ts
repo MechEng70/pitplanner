@@ -55,6 +55,8 @@ export interface ReportRing {
   elapsedRealtime: number | null;
   idle: boolean | null;
   interactive: boolean | null;
+  /** Which tone started for this ring (T-105); null for a record from before T-105. */
+  tone: 'system' | 'bundled' | 'none' | null;
   posted: boolean;
 }
 
@@ -237,6 +239,7 @@ const pickRing = (r: AlarmRing): ReportRing => {
     actualAt,
     actualIso: iso(actualAt),
     lateMs: plannedAt !== null && actualAt !== null ? actualAt - plannedAt : null,
+    tone: r.tone === 'system' || r.tone === 'bundled' || r.tone === 'none' ? r.tone : null,
     elapsedRealtime: time(r.elapsedRealtime),
     idle: flag(r.idle),
     interactive: flag(r.interactive),

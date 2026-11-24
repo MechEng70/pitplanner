@@ -64,3 +64,24 @@ test('the release keeps what it uses: INTERNET (update check) and VIBRATE (alert
     assert.equal(p[name]['tools:node'], undefined, name);
   }
 });
+
+test('T-105: the ring service and its two permissions come from pit-alarms, and no variant blocks them', async () => {
+  // Gradle merges the module manifest later; here: nothing in the app manifest removes them, and the module
+  // declares them with the service as T-105 needs it (systemExempted, not exported, directBootAware).
+  for (const [variant, m] of Object.entries(manifests)) {
+    const p = permissions(m);
+    for (const name of ['FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SYSTEM_EXEMPTED'])
+      assert.notEqual(p[name]?.['tools:node'], 'remove', `${variant}: ${name}`);
+  }
+  const { readFileSync } = await import('node:fs');
+  const mod = readFileSync(
+    new URL('../modules/pit-alarms/android/src/main/AndroidManifest.xml', import.meta.url),
+    'utf8',
+  );
+  for (const name of ['FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SYSTEM_EXEMPTED'])
+    assert.match(mod, new RegExp(`uses-permission[^>]*android:name="android\\.permission\\.${name}"`), name);
+  const service = mod.match(/<service[^>]*RingService[^>]*>/)?.[0] ?? '';
+  assert.match(service, /android:foregroundServiceType="systemExempted"/);
+  assert.match(service, /android:exported="false"/);
+  assert.match(service, /android:directBootAware="true"/);
+});

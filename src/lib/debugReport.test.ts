@@ -158,6 +158,7 @@ test('nothing outside the list: the top level and each part have exactly these f
       'repeat',
       'source',
       'test',
+      'tone',
     ].sort(),
   );
 });
@@ -193,6 +194,7 @@ test('the ring log: every ring with when it was due and when it rang, as ms and 
       repeat: 0,
       last: false,
       test: false,
+      tone: null,
       plannedAt: NOW - 1_200_000,
       plannedIso: '2026-11-15T21:45:00.000Z',
       actualAt: NOW - 1_197_000,
@@ -210,6 +212,7 @@ test('the ring log: every ring with when it was due and when it rang, as ms and 
       repeat: 1,
       last: false,
       test: false,
+      tone: null,
       plannedAt: NOW - 600_000,
       plannedIso: '2026-11-15T21:55:00.000Z',
       actualAt: NOW - 599_000,
@@ -349,4 +352,21 @@ test('the words on the screen: plain, straight apostrophes, no dashes or exclama
   for (const line of [...REPORT_HOLDS, REPORT_HOLDS_NOT]) expect(line).not.toMatch(/[!—–‘’]/);
   expect(REPORT_HOLDS).toHaveLength(6);
   expect(REPORT_HOLDS).toContain('Alarm rings: when each alert was due and when it rang');
+});
+
+test('T-105: each ring says which tone started; a record from before T-105 says null', () => {
+  const r = buildDebugReport(
+    input({
+      rings: {
+        records: [
+          ring({ tone: 'bundled' }),
+          ring({ tone: 'system' }),
+          ring({ tone: 'none' }),
+          ring(),
+          ring({ tone: 'loud' as AlarmRing['tone'] }),
+        ],
+      },
+    }),
+  );
+  expect(r.rings.records.map(x => x.tone)).toEqual(['bundled', 'system', 'none', null, null]);
 });

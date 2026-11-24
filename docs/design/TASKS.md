@@ -4301,6 +4301,14 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Jason (Mon 2026-11-23): Claude drafts all the fixes** (the T-066 findings, the ring log in section 11,
   the permission count "a few" in the guide and mockup 03's source text, the repeated "Not listed?" line,
   and the T-084 line once built); he reviews one diff.
+- **Jason (Mon 2026-11-23, on the review page):** (1) "The alert on your lock screen" picture
+  (`docs/guide/lock-screen-alert.png`, shot 2026-11-18, a 1080x992 crop) is old: re-shoot it from the
+  0.3.1-beta.2 build (the T-105 alert) on the emulator, full screen like the others, status bar cropped. (2)
+  Every guide picture the same width and in proportion: all are 1080 px wide; six are plain Markdown images
+  that show at full size (`fidelity/rn-03-setup-alerts.png`, `rn-12-live-warned.png`, `rn-13-cook-options.png`,
+  `rn-15-cook-finished-rate.png`, `rn-18-griddle.png`, and the lock-screen one is `<img>` but short). Make
+  all of them `<img ... width="320">` with the height left to the picture. Done on top of the T-099 branch
+  once it is merged.
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** The open wording findings are under T-066. Section 11
   says nothing about the alarm ring log on the debug screen (his call: leave for 0.3.1). The guide also
   says twice, a paragraph apart, to use "Not listed? Enter it yourself" for a smoker that is not listed.
@@ -4512,6 +4520,10 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
     each foreground service type"; the user impact if the task is deferred (does not start at once) or
     interrupted (paused or restarted); "a link to a video demonstrating each foreground service feature",
     showing the steps a user takes to trigger it. The main session drafts the text at release time.
+- **Built (T-105a, merged 2026-11-23, `bbdf694`; Opus agent).** One change from the list above, by the main
+  session: opening the app does not stop the ring, because an overnight step's full-screen intent opens the
+  app itself and would cut the ring to a blip. Done or +15 min in the app (or on the alert), a swipe, End
+  cook and the 1 minute cap stop it. A re-plan that drops a ringing repeat lets it ring out its minute.
 - **Decided: alarm volume (B; Jason, 2026-11-23; replaces A, ringer volume, of 2026-11-21).** `USAGE_ALARM`,
   as Bee Timer: the tone rings in silent mode and Do Not Disturb, at the alarm volume. The buzz has alarm
   usage too. When the alarm volume is low, the app says so once at Start cook (above). SPEC section 6 and

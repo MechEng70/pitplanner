@@ -245,7 +245,8 @@ reschedules from the imported cook.
 ```
 plan.events --alarmsFromPlan(plan, now)--> AlarmSpec[] --AlarmService.replaceAll--> AlarmScheduler.replaceAll
    cancel every PendingIntent, then setAlarmClock() per alarm (the system leaves Doze for these)
-AlarmReceiver -> Notifications.show (Done / +15 min / Open; full-screen when critical or at night)
+AlarmReceiver -> Firing.ring: Notifications.build + post (Done / +15 min / Open; full-screen when critical
+              or at night), then RingService.ring (inside onReceive)
               -> nag every 10 min, up to 6, then "Cook needs you"
 ActionReceiver (Done / +15) -> AlarmStore.queueAction (id) -> app peeks on start/resume/tap -> applies the
               taps not yet applied -> saves the cook with their ids -> ackActions(ids) -> replaceAll
@@ -257,7 +258,22 @@ RestoreReceiver: LOCKED_BOOT_COMPLETED, BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIM
   permissions as the 0.2.0 manifest had them (`POST_NOTIFICATIONS`, `USE_EXACT_ALARM`,
   `SCHEDULE_EXACT_ALARM` up to API 32, `RECEIVE_BOOT_COMPLETED`, `USE_FULL_SCREEN_INTENT`, `VIBRATE`), less
   `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, removed for Google Play in T-102 (`openSettings('battery')` opens
-  the app's own App info, `SettingsScreens.kt`); merged at prebuild.
+  the app's own App info, `SettingsScreens.kt`); merged at prebuild. T-105 adds `FOREGROUND_SERVICE`,
+  `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` and `RingService`.
+- Ringing (T-105). The alert itself is silent (channel `steps_v2`; `steps_v1` is deleted at the first
+  `ensureChannel`). `RingService`, a foreground service (`systemExempted`, allowed with `USE_EXACT_ALARM`;
+  `directBootAware`, not exported), takes the step's alert as its foreground notification and plays
+  `AlarmSound` for 1 minute: a looping `MediaPlayer` with `USAGE_ALARM`, and a waveform buzz repeating from
+  index 0 with alarm usage. The tone comes from `Tone.choose`: the phone's `alarm_alert` only when it is set,
+  the phone has been unlocked since boot and the player starts; otherwise the bundled
+  `res/raw/alarm_beep.wav` (Bee Timer's generated two 880 Hz beeps). It is started by FIRE, NAG, a +15 min
+  ring, a missed step on restore, and test alerts. It stops on Done or +15 (`ActionReceiver`), a swipe
+  (`DISMISS` delete intent, ring only; the repeats go on), `acknowledge` (a repeat whose keys are all done),
+  `cancelAll`, and the 1-minute cap (`STOP_FOREGROUND_DETACH`: the alert stays). Opening the app does not stop
+  it (the overnight full-screen intent opens the app). A second ring plays one tone, brings the newest alert to
+  the front and restarts the minute. The receiver logs each ring with tone `none`; the service sets `system`
+  or `bundled` once its tone runs. `shortService` was weighed and not used (TASKS T-105). `getAlarmVolume`
+  (STREAM_ALARM) and `openSettings('sound')` serve T-105b's low-volume check.
 - Events to JS (`onFired`, `onAction`) through the module's event emitter.
 - The action queue (T-079). `AlarmStore` holds the Done / +15 taps in device-protected prefs, each with a
   UUID. Receivers queue on the main thread and the module reads on its own, so `queueAction`, `peekActions`
@@ -375,7 +391,7 @@ Plan of record `docs/HA-INTEGRATION.md`, survey `docs/ha-entities.md`. Changes f
 | `.pitplan` import | Untrusted: 256 KB cap, validated by `src/lib/sharedPlan.ts`, numbers clamped (quantity, rest, pit temp 150-700F), serve date 2000-2099 or the file is damaged, unknown foods dropped; the serve date offered is one computation, not a loop (T-035). Only the URI the intent carries is opened, never one inside the app's own storage or providers (`OpenedPlan.ownStorage`, T-035). |
 | Network | HTTPS only for remote HA; anonymous GitHub update check. The update check opens only Pit Planner's own GitHub release links (`releaseLink` in `src/lib/update.ts`: `https://github.com/MechEng70/pitplanner/releases/download/<tag>/<file>.apk`, `.../releases/tag/<tag>`, `.../releases/latest`); any other link from GitHub's answer, or from 0.2.0's saved update, counts as none (T-035). |
 | Exported components | Main activity only (launcher, `.pitplan` VIEW/SEND, `pitplanner://`); receivers `exported=false`. The link filter has the schemes `pitplanner` and `exp+pitplanner` (the second from expo-dev-client's config plugin, in the release too) with categories DEFAULT and BROWSABLE, so a web page can open either. In a release build every route a link reaches is gated or harmless (T-035 security pass, finding 7: left as it is). The `.pitplan` filters (`plugins/pitplanIntents.ts`): VIEW of `content://`/`file://` typed JSON, octet-stream or x-pitplan; VIEW of a path ending `.pitplan`; SEND of those three types. Category DEFAULT only, no BROWSABLE. |
-| Permissions | Release: `INTERNET` (update check), and from `modules/pit-alarms` `POST_NOTIFICATIONS`, `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` (API 32 and lower), `RECEIVE_BOOT_COMPLETED`, `USE_FULL_SCREEN_INTENT`, `VIBRATE` (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` was removed in T-102: Google Play allows it for a few app types only, and `tools/release.sh --verify` refuses a bundle that asks for it); androidx's own signature permission `<app id>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Blocked in `app.config.ts` (`blockedPermissions`, T-035): `READ/WRITE_EXTERNAL_STORAGE` (both variants, never used) and `SYSTEM_ALERT_WINDOW` (release only; React Native's dev tools use it in the dev build). `tools/manifest.test.mjs` checks the app manifest. |
+| Permissions | Release: `INTERNET` (update check), and from `modules/pit-alarms` `POST_NOTIFICATIONS`, `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` (API 32 and lower), `RECEIVE_BOOT_COMPLETED`, `USE_FULL_SCREEN_INTENT`, `VIBRATE`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` (T-105: `RingService`, type `systemExempted`, allowed with `USE_EXACT_ALARM`; Play Console asks for a foreground service declaration for it) (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` was removed in T-102: Google Play allows it for a few app types only, and `tools/release.sh --verify` refuses a bundle that asks for it); androidx's own signature permission `<app id>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Blocked in `app.config.ts` (`blockedPermissions`, T-035): `READ/WRITE_EXTERNAL_STORAGE` (both variants, never used) and `SYSTEM_ALERT_WINDOW` (release only; React Native's dev tools use it in the dev build). `tools/manifest.test.mjs` checks the app manifest. |
 | Tool tokens | Snyk and GitHub tokens from the user's own CLI config only. |
 | Static checks | Semgrep + Snyk in `npm run check`; exceptions only via `SECURITY-EXCEPTIONS.md`. |
 
