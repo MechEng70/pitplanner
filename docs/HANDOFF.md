@@ -28,7 +28,8 @@ Most urgent first. The dashboard shows the first five and folds the rest. Remove
   once. It is held until then for Snyk's monthly limit.
 - **The disk cleanup list to approve.**
 - **Your review of the 0.3.1 wording and pictures (decided 2026-11-23, drafts coming).** T-099: Claude
-  drafts every user guide fix, you review one diff. T-096 and T-097: one review page with the pictures.
+  drafts every user guide fix, you review one diff. T-096 and T-097: the review page,
+  https://claude.ai/artifact/YbkxRrZVbhfpj4SBDq5qW7 (comment on a picture that needs a change).
   T-084's pop-up wording, and mockups for T-085, T-088 and T-090, each with Claude's draft words.
 - **0.3.1: your look at the new 130% layout (Cook finished Use / Keep, Setup's test alert).** 0.3.1: your look
   at the new 130% layout (Cook finished Use / Keep, Setup's test alert), shown to you before it is built in.
@@ -71,7 +72,7 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [ ] T-104: Tuesday 2026-11-24 (Claude)
 - [x] Jason answered T-084, T-085, T-088, T-089, T-090, T-091, T-096, T-097, T-099; T-107 added (Jason)
 - [ ] T-099 guide fixes drafted for Jason's review (Claude)
-- [ ] T-096 and T-097 review page (Claude)
+- [x] T-096 and T-097 review page: https://claude.ai/artifact/YbkxRrZVbhfpj4SBDq5qW7 (private; Claude)
 - [x] DASH-1: map the old dashboard to the new layout (Claude)
 - [x] DASH-2: the shared status line (Claude)
 - [x] DASH-3: the generator, `scripts/dashboard.py` (Claude)
@@ -89,6 +90,7 @@ Running and finished this session: one row per agent, removed at the next sessio
 | Play research | Sonnet 5.5 | T-105: Play's 14-day closed test and the foreground service declaration | 2026-11-23 18:43 | 2026-11-23 18:44 | done | none (read-only web) |
 | shortService check | Sonnet 5.5 | T-105: shortService for the ring (Jason's ask) | 2026-11-23 18:51 | 2026-11-23 18:54 | done: not used | none (read-only) |
 | T-105a | Opus 5.5 | T-105a: the ring service, native, in a worktree | 2026-11-23 19:00 | | running | `modules/pit-alarms/android/src/**`, `modules/pit-alarms/index.ts`, `modules/pit-alarms/android/build.gradle`, `src/platform/{types,permissions,fakes,fakes.test,alarms}.ts` |
+| T-099 draft | Opus 5.5 | T-099: user guide fixes, docs only, in a worktree | 2026-11-23 19:58 | | running | `docs/USER-GUIDE.md`, `docs/mockups/source/Perms.dc.html` |
 
 
 ## Added Monday 2026-11-23: dashboard and usage tracking (DASH-1 to DASH-7)
