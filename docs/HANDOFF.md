@@ -70,7 +70,9 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] T-105: shortService checked; systemExempted kept (Claude)
 - [x] T-105a: the ring service, native (Opus agent; merged `bbdf694`)
 - [x] T-105b: the low-volume snackbar (Claude; `ed17e31`)
-- [ ] The gate on main, then the emulator checks and the snackbar pictures (Claude)
+- [x] The gate on main: passed (Claude)
+- [ ] Emulator checks on the dev build and the snackbar pictures (Claude)
+- [ ] T-089 and T-108 as agents, parked on branches until beta.2 is built (Jason's yes, 2026-11-23)
 - [ ] T-104: Tuesday 2026-11-24 (Claude)
 - [x] Jason answered T-084, T-085, T-088, T-089, T-090, T-091, T-096, T-097, T-099; T-107 added (Jason)
 - [x] T-099 guide fixes drafted: https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf (23 changes, 3 questions; merged after Jason's OK)
@@ -94,6 +96,8 @@ Running and finished this session: one row per agent, removed at the next sessio
 | shortService check | Sonnet 5.5 | T-105: shortService for the ring (Jason's ask) | 2026-11-23 18:51 | 2026-11-23 18:54 | done: not used | none (read-only) |
 | T-105a | Opus 5.5 | T-105a: the ring service, native, in a worktree | 2026-11-23 19:00 | 2026-11-23 20:10 | done: merged `bbdf694`; worktree and branch removed | `modules/pit-alarms/android/src/**`, `modules/pit-alarms/index.ts`, `src/platform/{types,permissions,fakes,fakes.test}.ts` |
 | T-099 draft | Opus 5.5 | T-099: user guide fixes, docs only, in a worktree | 2026-11-23 19:58 | 2026-11-23 20:03 | done: branch `worktree-agent-aff142918593141b7` (`df50149`), not merged until Jason's OK | `docs/USER-GUIDE.md`, `docs/mockups/source/Perms.dc.html` |
+| T-089 | Opus 5.5 | T-089: remove the brine options and their prep entries; parked until beta.2 is built | 2026-11-23 20:45 | | running | `data/foods.json`, `engine/**`, `src/lib/sharedPlan.ts`, `src/screens/plan/FoodEdit.tsx`, brine fixtures and tests |
+| T-108 | Opus 5.5 | T-108: Cook tab lanes start at now; parked until beta.2 is built | 2026-11-23 20:45 | | running | `src/lib/cookView.ts`, `src/screens/cook/CookScreen.tsx`, `src/components/kit/Lanes.tsx`, their tests |
 
 
 ## Added Monday 2026-11-23: dashboard and usage tracking (DASH-1 to DASH-7)
