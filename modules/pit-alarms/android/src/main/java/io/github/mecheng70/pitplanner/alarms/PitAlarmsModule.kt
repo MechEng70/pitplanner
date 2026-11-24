@@ -41,7 +41,7 @@ class PitAlarmsModule : Module() {
 
         AsyncFunction<Unit>("cancelAll") { AlarmScheduler.cancelAll(context) }
 
-        /** The user tapped Done in the app: stop repeating these steps. */
+        /** The user tapped Done in the app: stop ringing and repeating these steps. */
         AsyncFunction("acknowledge") { keys: List<String> -> AlarmScheduler.acknowledge(context, keys) }
 
         /** Quiet alerts until this instant (epoch ms); null ends it. */
@@ -87,8 +87,11 @@ class PitAlarmsModule : Module() {
             }
         }
 
-        /** Open the system screen for one of the alert settings: exactAlarm, battery, fullScreen, notifications. */
+        /** Open the system screen for one of the alert settings: exactAlarm, battery, fullScreen, notifications, sound. */
         AsyncFunction("openSettings") { which: String -> openSettings(which) }
+
+        /** The alarm volume (STREAM_ALARM) as { volume, max }, for the low-volume check at Start cook (T-105). */
+        AsyncFunction<Map<String, Int>>("getAlarmVolume") { AlarmVolume.read(context).toMap() }
     }
 
     private fun status(): Map<String, Boolean> {

@@ -7,7 +7,7 @@ import android.provider.Settings
 
 /** The system screens the alert checks send the user to (PitAlarmsModule.openSettings). */
 object SettingsScreens {
-    /** The intent for one of exactAlarm, battery, fullScreen, notifications; null when this Android has no such screen. */
+    /** The intent for one of exactAlarm, battery, fullScreen, notifications, sound; null when this Android has no such screen. */
     fun intent(which: String, packageName: String, sdk: Int = Build.VERSION.SDK_INT): Intent? {
         val pkg = Uri.parse("package:$packageName")
         return when (which) {
@@ -18,6 +18,8 @@ object SettingsScreens {
             "battery" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
             "fullScreen" -> if (sdk >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
             "notifications" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            // The phone's sound settings, where the alarm volume is ("Alarm volume is low", Raise; T-105).
+            "sound" -> Intent(Settings.ACTION_SOUND_SETTINGS)
             else -> throw IllegalArgumentException("unknown settings screen: $which")
         }
     }

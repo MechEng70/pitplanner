@@ -5,17 +5,22 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.RingtoneManager
+import android.app.Notification
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import java.util.Calendar
 
-/** Step alerts: alarm sound, Done / +15 min (a tap on the alert opens the app), full-screen at night or for critical steps. */
+/**
+ * Step alerts: Done / +15 min (a tap on the alert opens the app), full-screen at night or for critical steps.
+ * The alert makes no sound itself: RingService rings it (T-105).
+ */
 object Notifications {
-    // Channel settings are fixed once created; bump the id to change sound or importance.
-    const val CHANNEL = "steps_v1"
+    // Channel settings are fixed once created; bump the id to change sound or importance. steps_v1 played
+    // the phone's alarm tone and buzzed; on OxygenOS that was no sound and one buzz (T-105). From steps_v2 the
+    // channel is silent and RingService plays the tone and the buzz.
+    const val CHANNEL = "steps_v2"
+    private val OLD_CHANNELS = listOf("steps_v1")
     const val EXTRA_ALARM = "pitAlarmId"
 
     /** The app's launcher activity. The module cannot name MainActivity: the app is generated around it. */
@@ -25,23 +30,28 @@ object Notifications {
     fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(NotificationManager::class.java)
+        // Deleting an old channel also takes down its alerts; it runs once per process start in practice.
+        OLD_CHANNELS.forEach { if (nm.getNotificationChannel(it) != null) nm.deleteNotificationChannel(it) }
         if (nm.getNotificationChannel(CHANNEL) != null) return
         val ch = NotificationChannel(CHANNEL, "Cook steps", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "Alarms for each cook step: fire, wrap, pull, serve."
-            setSound(
-                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
-            )
-            enableVibration(true)
-            vibrationPattern = longArrayOf(0, 600, 300, 600, 300, 600)
-            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            setSound(null, null)
+            enableVibration(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             setBypassDnd(true)
         }
         nm.createNotificationChannel(ch)
     }
 
+    /** The notification id of an alarm's alert. */
+    fun idOf(alarmId: String): Int = alarmId.hashCode()
+
     /** Post a step alert. True when the system took it without an error (the ring log keeps this, T-068). */
-    fun show(ctx: Context, alarmId: String, keys: List<String>, title: String, body: String, critical: Boolean, repeat: Int): Boolean {
+    fun post(ctx: Context, alarmId: String, alert: Notification): Boolean =
+        runCatching { NotificationManagerCompat.from(ctx).notify(idOf(alarmId), alert) }.isSuccess
+
+    /** A step alert, ready to post and to ring (RingService). */
+    fun build(ctx: Context, alarmId: String, keys: List<String>, title: String, body: String, critical: Boolean, repeat: Int): Notification {
         ensureChannel(ctx)
         val nagging = repeat in 1..AlarmScheduler.NAG_REPEATS
         val shownTitle = if (nagging) "Still waiting: $title" else title
@@ -62,6 +72,12 @@ object Notifications {
                 .putExtra(ActionReceiver.EXTRA_BODY, body),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        // Swiping the alert away stops its ring (T-105); the repeats go on, as before.
+        val swiped = PendingIntent.getBroadcast(
+            ctx, (alarmId + ActionReceiver.DISMISS).hashCode(),
+            Intent(ctx, ActionReceiver::class.java).setAction(ActionReceiver.DISMISS).putExtra(ActionReceiver.EXTRA_ID, alarmId),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
 
         val b = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_pit)
@@ -73,6 +89,7 @@ object Notifications {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(open)
+            .setDeleteIntent(swiped)
             // Opening the app from the alert must not clear it: Done / +15 stay until the step is handled
             // (the app's Done acknowledges and cancels it).
             .setAutoCancel(false)
@@ -86,10 +103,10 @@ object Notifications {
         // Google Play can leave off; without it the alert above still rings, heads-up, on the alarm channel.
         if ((critical || overnight()) && canFullScreen(ctx)) b.setFullScreenIntent(open, true)
 
-        return runCatching { NotificationManagerCompat.from(ctx).notify(alarmId.hashCode(), b.build()) }.isSuccess
+        return b.build()
     }
 
-    fun cancel(ctx: Context, alarmId: String) = NotificationManagerCompat.from(ctx).cancel(alarmId.hashCode())
+    fun cancel(ctx: Context, alarmId: String) = NotificationManagerCompat.from(ctx).cancel(idOf(alarmId))
 
     fun canFullScreen(ctx: Context): Boolean =
         Build.VERSION.SDK_INT < 34 || ctx.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()

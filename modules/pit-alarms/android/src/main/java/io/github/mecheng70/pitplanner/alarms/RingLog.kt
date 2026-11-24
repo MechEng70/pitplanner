@@ -19,6 +19,9 @@ import org.json.JSONObject
  * - idle, interactive: PowerManager.isDeviceIdleMode and isInteractive just before the notification was
  *   posted; null when they could not be read.
  * - posted: the notification was handed to the system without an error.
+ * - tone (T-105): the tone the ring service started, `system` (the phone's alarm tone), `bundled` (the app's
+ *   two beeps) or `none` (no tone started, or the service never ran). The receiver logs `none`; the service
+ *   sets it once its tone runs. Null on rings logged before T-105.
  */
 data class Ring(
     val alarmId: String,
@@ -33,6 +36,7 @@ data class Ring(
     val idle: Boolean?,
     val interactive: Boolean?,
     val posted: Boolean,
+    val tone: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("alarmId", alarmId).put("keys", JSONArray(keys))
@@ -40,6 +44,7 @@ data class Ring(
         .put("repeat", repeat).put("last", last).put("source", source).put("test", test)
         .put("idle", idle ?: JSONObject.NULL).put("interactive", interactive ?: JSONObject.NULL)
         .put("posted", posted)
+        .apply { if (tone != null) put("tone", tone) }
 
     companion object {
         const val ALARM = "alarm"
@@ -59,6 +64,7 @@ data class Ring(
             idle = if (o.isNull("idle")) null else o.optBoolean("idle"),
             interactive = if (o.isNull("interactive")) null else o.optBoolean("interactive"),
             posted = o.optBoolean("posted", true),
+            tone = if (o.isNull("tone")) null else o.optString("tone"),
         )
 
         /** How a ring came about: the restore path, a +15 min ring (its id ends in ~snooze), or the alarm's own time. */
@@ -97,6 +103,15 @@ class RingLog(context: Context) {
         @Volatile
         var open: (Context) -> RingLog = ::RingLog
 
+        /** The ring service started `tone` for the ring of `alarmId` logged at `actualAt`. Never throws. */
+        fun tone(ctx: Context, alarmId: String, actualAt: Long, tone: String) {
+            try {
+                open(ctx).setTone(alarmId, actualAt, tone)
+            } catch (t: Throwable) {
+                runCatching { Log.w(TAG, "ring tone not logged", t) }
+            }
+        }
+
         /** Read at the start of a ring, before the notification is posted (it can turn the screen on). Never throws. */
         fun moment(ctx: Context, now: Long): RingMoment {
             val pm = runCatching { ctx.getSystemService(PowerManager::class.java) }.getOrNull()
@@ -125,11 +140,22 @@ class RingLog(context: Context) {
             posted: Boolean,
         ) {
             try {
-                open(ctx).append(Ring(alarmId, keys, plannedAt, m.at, m.elapsed, repeat, last, source, test, m.idle, m.interactive, posted))
+                // No tone yet: the ring service sets it once its tone runs (`tone`), after onReceive returns.
+                open(ctx).append(Ring(alarmId, keys, plannedAt, m.at, m.elapsed, repeat, last, source, test, m.idle, m.interactive, posted, Tone.NONE))
             } catch (t: Throwable) {
                 runCatching { Log.w(TAG, "ring not logged", t) }
             }
         }
+    }
+
+    /** Set the tone of the newest ring of `alarmId` at `actualAt`. False when there is no such ring. */
+    fun setTone(alarmId: String, actualAt: Long, tone: String): Boolean = synchronized(LOCK) {
+        val list = read()
+        val i = list.indexOfLast { it.optString("alarmId") == alarmId && it.optLong("actualAt") == actualAt }
+        if (i < 0) return false
+        list[i].put("tone", tone)
+        write(list)
+        true
     }
 
     /** Add one ring; the oldest go once there are more than CAP. On disk (commit) before it returns. */

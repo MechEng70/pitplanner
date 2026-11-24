@@ -5,16 +5,27 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 
-/** What happens when a step's time comes: notify, tell the app if it is open, start repeating, log the ring. */
+/** What happens when a step's time comes: notify and ring, tell the app if it is open, start repeating, log the ring. */
 object Firing {
     fun fire(ctx: Context, alarm: Alarm, missed: Boolean = false) {
         val now = Clock.now()
         val moment = RingLog.moment(ctx, now)
         val body = if (missed) "Missed while the phone was off. ${alarm.body}" else alarm.body
-        val posted = Notifications.show(ctx, alarm.id, alarm.keys, alarm.title, body, alarm.critical, repeat = 0)
+        val posted = ring(ctx, alarm.id, alarm.keys, alarm.title, body, alarm.critical, 0, moment)
         PitAlarmsModule.emit(PitAlarmsModule.EVENT_FIRED, alarm.id, alarm.keys)
         if (!alarm.test) AlarmScheduler.startNag(ctx, alarm, now)
         RingLog.record(ctx, moment, alarm.id, alarm.keys, alarm.at, 0, false, Ring.sourceOf(alarm.id, missed), alarm.test, posted)
+    }
+
+    /**
+     * Post a step alert and start RingService with it (T-105): the tone and the buzz for 1 minute. Called from
+     * onReceive, inside the alarm's allowance to start a foreground service. True when the alert was posted.
+     */
+    fun ring(ctx: Context, id: String, keys: List<String>, title: String, body: String, critical: Boolean, repeat: Int, m: RingMoment): Boolean {
+        val alert = Notifications.build(ctx, id, keys, title, body, critical, repeat)
+        val posted = Notifications.post(ctx, id, alert)
+        RingService.ring(ctx, id, alert, m.at)
+        return posted
     }
 }
 
@@ -46,12 +57,12 @@ class AlarmReceiver : BroadcastReceiver() {
                 if (!last) {
                     val next = nag.copy(count = count, nextAt = now + AlarmScheduler.NAG_EVERY_MS)
                     store.nags = store.nags.map { if (it.alarmId == id) next else it }
-                    posted = Notifications.show(ctx, id, nag.keys, nag.title, nag.body, critical = true, repeat = count)
+                    posted = Firing.ring(ctx, id, nag.keys, nag.title, nag.body, critical = true, repeat = count, m = moment)
                     AlarmScheduler.scheduleNag(ctx, next)
                 } else {
                     // Six repeats unanswered: one last alert, then stop. Live Cook keeps showing the step overdue.
                     store.nags = store.nags.filterNot { it.alarmId == id }
-                    posted = Notifications.show(ctx, id, nag.keys, "Cook needs you", "${nag.title}: ${nag.body}", critical = true, repeat = count)
+                    posted = Firing.ring(ctx, id, nag.keys, "Cook needs you", "${nag.title}: ${nag.body}", critical = true, repeat = count, m = moment)
                 }
                 // Due at the time this repeat was set for (nextAt), after Quiet or a reboot the time it was moved to.
                 RingLog.record(ctx, moment, id, nag.keys, nag.nextAt, count, last, Ring.sourceOf(id, false), false, posted)
@@ -65,10 +76,15 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 }
 
-/** Done and +15 min from the notification. The app applies them to the plan next time it runs. */
+/**
+ * Done and +15 min from the notification. The app applies them to the plan next time it runs. Both stop the
+ * ring (T-105). The alert swiped away (DISMISS, its delete intent) stops the ring only: the repeats go on.
+ */
 class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val id = intent.getStringExtra(EXTRA_ID) ?: return
+        RingService.stop(id)
+        if (intent.action == DISMISS) return
         val keys = intent.getStringArrayListExtra(EXTRA_KEYS) ?: arrayListOf()
         val now = Clock.now()
         val store = AlarmStore(ctx)
@@ -92,6 +108,7 @@ class ActionReceiver : BroadcastReceiver() {
     companion object {
         const val DONE = "io.github.mecheng70.pitplanner.DONE"
         const val SNOOZE = "io.github.mecheng70.pitplanner.SNOOZE"
+        const val DISMISS = "io.github.mecheng70.pitplanner.DISMISS"
         const val EXTRA_ID = "alarmId"
         const val EXTRA_KEYS = "keys"
         const val EXTRA_TITLE = "title"

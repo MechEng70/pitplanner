@@ -67,6 +67,12 @@ class SettingsScreensTest {
   }
 
   @Test
+  fun soundOpensThePhonesSoundSettings() {
+    // T-105: "Alarm volume is low", Raise. The module adds FLAG_ACTIVITY_NEW_TASK when it opens any screen.
+    assertEquals(Settings.ACTION_SOUND_SETTINGS, SettingsScreens.intent("sound", pkg)!!.action)
+  }
+
+  @Test
   fun anUnknownScreenIsRefused() {
     assertThrows(IllegalArgumentException::class.java) { SettingsScreens.intent("camera", pkg) }
   }

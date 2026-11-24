@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- T-105: RingService rings a step (tone and buzz) for up to 1 minute. systemExempted is allowed for apps
+         holding USE_EXACT_ALARM. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
 
     <application>
         <!-- Not exported: only AlarmManager and our notifications reach them. -->
@@ -25,5 +29,7 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- Runs only while a step rings. Started by the receivers; directBootAware: rings before the first unlock. -->
+        <service android:name="io.github.mecheng70.pitplanner.alarms.RingService" android:exported="false" android:directBootAware="true" android:foregroundServiceType="systemExempted" />
     </application>
 </manifest>

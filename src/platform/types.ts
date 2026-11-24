@@ -73,7 +73,9 @@ export interface AlarmService {
  * when the time is changed. `repeat` is 0 for the first ring, 1 to 6 for "Still waiting", 7 for the last
  * "Cook needs you" (`last`). `source`: the alarm's own time came, the restore after a boot rang it as missed,
  * or a +15 min ring. `idle` and `interactive` (screen on) are null when the phone could not say. `posted`:
- * the notification was handed to the system without an error.
+ * the notification was handed to the system without an error. `tone` (T-105): the tone the ring service
+ * played, the phone's alarm tone (`system`), the app's own two beeps (`bundled`), or `none` when no tone
+ * started or the service never ran; absent on rings logged before T-105.
  */
 export interface AlarmRing {
   alarmId: string;
@@ -88,6 +90,7 @@ export interface AlarmRing {
   idle: boolean | null;
   interactive: boolean | null;
   posted: boolean;
+  tone?: 'system' | 'bundled' | 'none';
 }
 
 /**
@@ -102,10 +105,19 @@ export interface RingLog {
 /** The phone's alarms as the app wires them: the alarm set, the queue of taps and the ring log. */
 export type PhoneAlarms = AlarmService & AlertTapQueue & RingLog;
 
+/** The phone's alarm volume (STREAM_ALARM, the one step alerts ring on, T-105): 0 is muted, `max` the top step. */
+export interface AlarmVolume {
+  volume: number;
+  max: number;
+}
+
 export interface PermissionService {
   status(): Promise<AlarmStatus>;
   requestNotifications(): Promise<AlarmStatus>;
-  openSettings(which: 'exactAlarm' | 'battery' | 'fullScreen' | 'notifications'): Promise<void>;
+  /** `sound` is the phone's sound settings, where the alarm volume is (T-105). */
+  openSettings(which: 'exactAlarm' | 'battery' | 'fullScreen' | 'notifications' | 'sound'): Promise<void>;
+  /** The alarm volume now, for the low-volume check at Start cook (T-105). */
+  alarmVolume(): Promise<AlarmVolume>;
 }
 
 export type SecretKey = 'haRefreshToken';
