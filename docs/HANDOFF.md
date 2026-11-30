@@ -93,7 +93,8 @@ Running agents only, one row each. A row is removed once the agent is done and i
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
 | T-110 | Opus 5.5 | T-110: Pro rules, `isPro`, the store, the dev fake | 2026-11-30 11:38 | | running, in its own worktree | `data/foods.json`, `data/cookers.json`, `src/lib/pro.ts`, `src/platform/types.ts`, `src/platform/pro.ts`, `src/platform/fakes.ts`, `src/db/repos/kv.ts`, `src/lib/store.tsx`, `app/dev/pro.tsx`, `engine/plan.test.ts`, their tests |
-| T-109 | Opus 5.5 | T-109: the Fire smoker tile keeps its time whole | 2026-11-30 11:38 | | running, in its own worktree | `src/components/kit/surfaces.tsx`, `num.tsx`, `src/screens/plan/PlanScreen.tsx`, `src/lib/format.ts`, their tests |
+| T-111 | Fable 5.2 | T-111: `pit-billing`, the native module (Kotlin, Play Billing) | 2026-11-30 11:40 | | running, in its own worktree | `modules/pit-billing/**`, `tools/test-android.sh`, `docs/design/TECH-DESIGN.md`, `package.json` only if the other modules are listed there |
+| T-114 (kit) | Opus 5.5 | T-114: the Pro tag, tagged rows, the column footer, `UpgradeSheet` (no store) | 2026-11-30 11:40 | | running, in its own worktree | `src/components/kit/rows.tsx`, `sheet.tsx`, `index.ts`, `src/screens/shared/UpgradeSheet.tsx`, `app/dev/kit.tsx`, their tests |
 
 
 ## Restart, thirty-second session (written Monday 2026-11-30, afternoon; read this first)

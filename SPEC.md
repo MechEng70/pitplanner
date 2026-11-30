@@ -171,7 +171,7 @@ A change that makes a smoker conflict the plan did not have at Start cook, or a 
 
 - Pit Planner is on Google Play only (Jason, 2026-11-30). Play page: https://play.google.com/store/apps/details?id=io.github.mecheng70.pitplanner. Release steps are in `docs/RELEASING.md`.
 - Google Play updates the app. The app does not check for updates and has no "Update available" row; `src/lib/update.ts` and its Gear row are removed (T-119; Jason, 2026-11-30). The app no longer asks GitHub for anything.
-- Signing keystore created on Jason's machine, never committed (see `.gitignore`), backed up outside GitHub.
+- Signing keystore created on Jason's machine, never committed (see `.gitignore`), backed up outside GitHub. Losing it means every user must uninstall to update.
 - Moving from a GitHub install (0.2.0, 0.3.0 or a test build): install from Play over it. Do not uninstall. It is the same app and the same signing key with a higher version code, so the data stays (`docs/INSTALL.md`).
 - GitHub stays the home of the source. Release tags stay; the APK files come off the releases on launch day (T-122; Jason's yes on the day).
 - Version shown on the Gear screen.
