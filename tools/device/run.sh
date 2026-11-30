@@ -1324,7 +1324,10 @@ test_setup() {
     done
     log "    alerts step: $(grep -oE 'content-desc="Allow [^"]*"' "$dir/setup-3.xml" | sed -E 's/content-desc="Allow |"//g' | paste -sd, - | sed 's/^$/nothing/') left to allow"
     shot "$dir/setup-alerts.png"
-    on_screen "Send a test alert in 10 sec"
+    # With a battery limit left to allow the step is longer than the screen at 115%, and the test alert line
+    # sits behind the pinned Back and Finish setup, where a tap lands on Finish setup: scroll to the end first.
+    scroll_bottom | tee -a "$REPORT"
+    on_screen "Send a test alert in 10 sec" UP
     tap_stays "$dir/setup-test" "Send a test alert in 10 sec" || plan_miss "nothing moving when the test alert line appears"
     look "$dir/setup-test-after.xml" && says "$dir/setup-test-after.xml" "Test alert set for" || plan_miss "Test alert set for ... after the tap"
     shot "$dir/setup-alerts-sent.png"
@@ -1429,6 +1432,9 @@ test_cook_finished() {
     if [ "$n" -ge $((SCREEN_W * 8 / 10)) ]; then log "    Save to history is full width without the support link ($n of $SCREEN_W px)"
     else plan_miss "Save to history full width without the support link (it is $n of $SCREEN_W px wide)"; fi
     shot "$dir/cook-finished-rate.png"
+    # At 130% the rate card's choices sit behind the pinned Save to history until the page is scrolled.
+    scroll_bottom | tee -a "$REPORT"
+    on_screen "Keep 0.75" UP
     tap_stays "$dir/finish-keep" "Keep 0.75" || plan_miss "nothing moving when Keep is chosen"
     grep -qE 'content-desc="Keep 0.75"[^>]*(checked|selected)="true"' "$dir/finish-keep-after.xml" || plan_miss "Keep 0.75 chosen after the tap"
     shot "$dir/cook-finished-keep.png"
@@ -1462,13 +1468,14 @@ test_gear() {
   tap "Gear" 1 | tee -a "$REPORT"
   if look "$dir/gear.xml" && on_tab "$dir/gear.xml" "Gear"; then
     for want in "Cookers" "Pit Boss Sportsman 850" "Pellet smoker, 21 lb hopper" "Griddle" "36 in, 4 burners" "Oven" "Holding at 170F" \
-      "Your numbers" "Cook rates" "Export my data" "Restore from a file" "App" "Alerts"; do
+      "Your numbers" "Cook rates" "Export my data" "Restore from a file" "App"; do
       says "$dir/gear.xml" "$want" || plan_miss "$want (Gear)"
     done
-    # Since T-036's two rows, Units is below the first screen at 115%: scroll to it for its own check.
+    # Since T-036's two rows, Units is below the first screen at 115%, and Alerts at 130%: scroll to them
+    # for their own check.
     on_screen "Units"
     if look "$dir/gear-low.xml"; then
-      for want in "Units" "Fahrenheit, pounds"; do
+      for want in "Alerts" "Units" "Fahrenheit, pounds"; do
         says "$dir/gear-low.xml" "$want" || plan_miss "$want (Gear, scrolled to Units)"
       done
     else plan_miss "Gear scrolled to Units"; fi
@@ -1481,6 +1488,9 @@ test_gear() {
       for want in "Home Assistant" "Coming later" "Pit Planner Pro"; do
         says "$dir/gear-end.xml" "$want" || plan_miss "$want (Gear, scrolled to the end)"
       done
+      # T-113: this test runs on an empty database, which is what a clean install is: not Pro.
+      says "$dir/gear-end.xml" "All foods and every smoker" || plan_miss "a clean install is not Pro (the Pro row's free line)"
+      says "$dir/gear-end.xml" "On. " && plan_miss "a clean install is not Pro (the Pro row says On)"
       grep -qE 'Pit Planner [0-9]+\.[0-9]+\.[0-9]+' "$dir/gear-end.xml.txt" || plan_miss "the version line"
       shot "$dir/gear-end.png"
     fi
@@ -2260,6 +2270,16 @@ test_pro() {
 
   open_route "dev/pro?state=reset"
   db_done "$dir"
+  # T-113, for the record (not a pass or fail: it depends on the emulator's history): the dev build's own
+  # database. If it held a cooker before the first Pro build opened it, its Pro row reads "On. You had Pit
+  # Planner before Pro. Thank you."
+  open_route "gear"
+  scroll_bottom | tee -a "$REPORT"
+  if look "$dir/pro-own-data.xml"; then
+    log "    the dev build's own database, Pro row: \"$(grep -oE 'text="(On\.[^"]*|All foods and every smoker[^"]*)"' "$dir/pro-own-data.xml.txt" | head -n 1 | sed -E 's/^text="|"$//g')\""
+    shot "$dir/pro-own-data.png"
+  fi
+  open_route "plan"
   if [ $ok = 1 ]; then result "PASS  pro $s"; else result "FAIL  pro $s"; fi
 }
 
