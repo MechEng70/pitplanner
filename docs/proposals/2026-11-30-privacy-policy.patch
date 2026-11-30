@@ -1,0 +1,32 @@
+--- a/privacy/index.html	2026-11-30 15:09:34.299721195 -0500
++++ b/privacy/index.html	2026-11-30 15:09:44.137191595 -0500
+@@ -11,9 +11,9 @@
+ <main>
+   <p><a href="../">&larr; Pit Planner</a></p>
+   <h1>Privacy policy</h1>
+-  <p class="note">Effective November 20, 2026</p>
++  <p class="note">Effective November 30, 2026</p>
+ 
+-  <p>Pit Planner is a free Android app published on Google Play by Jason Glithero (developer name MechEng70). This policy explains what the app does and does not do with your information. The short version: Pit Planner doesn't collect, sell, or share your data.</p>
++  <p>Pit Planner is an Android app published on Google Play by Jason Glithero (developer name MechEng70). It is free to use, with one optional purchase, Pit Planner Pro. This policy explains what the app does and does not do with your information. The short version: the app sends nothing to us, and we don't sell or share your data. Buying Pit Planner Pro goes through Google Play, under Google's privacy policy.</p>
+ 
+   <h2>What the app stores</h2>
+   <p>Your cook plans, settings, and cook history are saved only on your phone, in the app's private storage. They are never sent to us or to anyone else.</p>
+@@ -21,7 +21,7 @@
+   <h2>What the app does not do</h2>
+   <ul>
+     <li>No account or sign-in.</li>
+-    <li>No analytics, crash reporting, or tracking of any kind.</li>
++    <li>No analytics, crash reporting, or tracking of our own.</li>
+     <li>No ads or advertising IDs.</li>
+     <li>No location, contacts, camera, microphone, or photo access.</li>
+     <li>No data sold or shared with third parties.</li>
+@@ -32,7 +32,7 @@
+     <li><strong>Sharing a plan.</strong> When you tap Share, the app hands the plan to Android's share sheet and you pick where it goes (text, email, and so on). Whatever app you choose handles it under its own privacy policy.</li>
+     <li><strong>Importing a plan.</strong> When you open a plan file, the app reads only the file you pick.</li>
+     <li><strong>Android backup.</strong> If backup is turned on in your phone's settings, Android may include Pit Planner's data in your own Google backup. That backup is controlled by your Google account and Google's privacy policy; we can't see it.</li>
+-    <li><strong>"Buy me a bag of pellets."</strong> This link opens Buy Me a Coffee in your browser. Anything you do there is between you and Buy Me a Coffee and is covered by their privacy policy. The app doesn't send them anything.</li>
++    <li><strong>Buying Pit Planner Pro.</strong> Pro is a one-time purchase made through Google Play. Google handles the payment and keeps the record of the purchase under <a href="https://policies.google.com/privacy">Google's privacy policy</a>. To do this the app includes Google's Play Billing software, which talks to Google Play to show the price, make the purchase, and check that your Google account owns it. We never see your name, your card, or your Google account, and the app sends nothing to us. The app keeps one note on your phone that Pro is on.</li>
+   </ul>
+ 
+   <h2>Future features</h2>

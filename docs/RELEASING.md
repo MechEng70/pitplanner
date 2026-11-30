@@ -300,12 +300,16 @@ A real purchase is tested on the closed track only.
   - Name: `Pit Planner Pro`
   - Description: `All foods and every smoker in the picker. One payment, no subscription.`
   - Price: $4.99. Country: United States.
+  - A "backwards compatible" purchase option on the product. The app reads the price and the offer from
+    it; without one the app sees no price and Get Pro answers "Can't reach Google Play."
 - [ ] Settings, License testing: the Google accounts that test are listed. Their purchases are free test
       purchases.
 - [ ] Promo codes for `pitplanner_pro`: one per tester (Play allows 500 a quarter), sent by Jason.
 - [ ] The store listing, the privacy policy and Data safety carry the Pro text
-      (`docs/proposals/2026-11-30-pro-plan.md`, "Play Console: what Jason does"). The listing does not say
-      the app has no internet access (Jason, 2026-11-30).
+      (`docs/proposals/2026-11-30-pro-plan.md`, "Play Console: what Jason does"; the policy change is
+      `docs/proposals/2026-11-30-privacy-policy.patch` for the site repo). Data safety (Jason, 2026-11-30):
+      Financial info, Purchase history: collected, not shared, required, for App functionality. The listing
+      does not say the app has no internet access.
 
 **Before every release that touches Pro or billing, on the closed-track build, on a real phone (about 20
 minutes; Jason's hands, each step listed for him first):**

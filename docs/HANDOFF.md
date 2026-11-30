@@ -20,22 +20,9 @@ Only what blocks 0.3.1 (beta.3 and production) and needs Jason (Jason, 2026-11-3
 dashboard shows the first five and folds the rest. Remove an item when it is settled. Anything for 0.4.0 or
 later goes in "Later" below. Anything with nothing for Jason to do goes under Today or the Next line.
 
-- **Close Chrome for about 30 minutes so the dev build can compile (first thing next session).** The Pro
-  pictures need a new dev build (the billing module is native code). Today's build was stopped by the memory
-  watch at 3.9 GB available with Chrome at 9.3 GB (Jason, 2026-11-30: stop, pictures later). Then
-  `npm run device -- --only pro` takes every Pro state at 115% and 130% for your look.
-- **The privacy policy and Data safety, with what the billing library does (T-120).** Google's billing
-  library brings `INTERNET` and `ACCESS_NETWORK_STATE` into the release and carries Google's own reporting;
-  what it sends was not examined. Draft lines are in `docs/proposals/2026-11-30-pro-plan.md`; they say "no
-  analytics" of the app's own code only. Your call on the wording, checked against the live form.
 - **Play Console for Pro, after the 0.3.1-beta.3 bundle is uploaded (T-120):** product `pitplanner_pro`
   (name "Pit Planner Pro", $4.99, United States, with a "backwards compatible" purchase option, or the app
   sees no price), license testers, one promo code per tester. Steps: `docs/RELEASING.md` 7b.
-- **A push when you want it:** local `main` is ahead of `origin/main` (`55ae275`) by the whole Pro build.
-- **Your look at the T-108 chart pictures (about 5 minutes).** On
-  https://claude.ai/artifact/V76Mzq9AYMUHP4UA3ipYRz, the last section: no tick labels touch, no label is
-  cut, every food keeps its row, the line above the chart reads right. (The Pro questions on that page are
-  answered: yes to all recommended, with three changes, 2026-11-30.)
 - **Google's review of 0.3.1-beta.2 (closed track, submitted 2026-11-30 about 10:35 AM).** Tell Claude what
   Google says. The foreground service declaration was not asked for at upload; if Google asks, the text is
   in `docs/RELEASING.md` section 3c and the video link is https://photos.app.goo.gl/msd35YuJ2VkoJu1K6.

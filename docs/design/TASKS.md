@@ -4674,7 +4674,8 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   (T-097): at 2:40 PM the chart still runs from the brisket's 6:40 AM start, so wings, breasts and tri-tip
   sit in a sliver at the right. Not in 0.3.1-beta.2 (T-104 and T-105 only).
 - **Status:** done, merged Mon 2026-11-30 (`5d24553`, at-merge work `015e775`); in 0.3.1-beta.3. The gate
-  passed. Waiting on Jason's look at the pictures (115% and 130%, on the Pro review page). Label, final
+  passed. **Jason looked at all the pictures (115% and 130%) on the review page and approved them,
+  2026-11-30.** Label, final
   (Jason, 2026-11-30): "{day}, {start} to {end}" when the window ends before serve, "{day}, {start} to
   serve" otherwise: as built.
 - **At merge, done 2026-11-30:** SPEC section 3 has the rule. The "wrappe" label: `Lanes.tsx` lays each
