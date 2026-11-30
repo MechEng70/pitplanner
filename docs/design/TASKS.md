@@ -4,6 +4,11 @@
 
 - **0.3.0:** the Expo rebuild, parity with 0.2.0. Its tasks are WBS phases 1 to 10.
 - **0.3.x:** reserved for bug fixes.
+- **0.3.1-beta.3 (Jason, 2026-11-30): the launch build.** The final 0.3.1 goes to production on Google Play
+  from it. Pro and billing (T-110 to T-115, T-117, T-118, T-120, T-121), T-089 and T-108, T-109, the T-099
+  wording and the docs moved to Play (T-116), the update check off GitHub (T-119), the APKs off GitHub at
+  launch (T-122). Plan: `docs/proposals/2026-11-30-pro-plan.md`.
+- **0.3.2 (Jason, 2026-11-30): right after launch.** T-084, T-085, T-088 and the 130% footer layout.
 - **0.4.0:** Home Assistant phase 1, T-042 to T-050 (mockups, the client_id page, sign-in, the WebSocket
   client, discovery, Gear, a probe per food, live probe temps).
 - **0.5.0:** fish (T-071), the receiver picks cookers (T-070), Chef iQ probes direct over Bluetooth (T-080;
@@ -4050,7 +4055,7 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   the edited plan starts now). Updating the running cook itself (add or remove a food, change the smoker
   temp mid-cook) is T-107, 0.5.0. The pop-up's own wording is drafted by Claude for his OK.
 
-- **Status:** todo, 0.3.1. Decided by Jason 2026-11-23 (below); the screen tests first, then a picture for his look.
+- **Status:** todo, 0.3.2 (moved from 0.3.1 by Jason, 2026-11-30: right after launch). Decided by Jason 2026-11-23 (below); the screen tests first, then a picture for his look.
 - **Found by Jason on his phone, 2026-11-18 (0.3.0-beta.2):** with a cook running at 250F he changed the plan
   to 225F. The running cook did not change and the app said nothing. He ended and discarded the cook and
   started again.
@@ -4126,7 +4131,7 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   app has to read the ring log there or keep the ring time with the cook; whether the times shown are
   the two taps or the minutes; what "fix" edits (the tap time, or minutes on heat as History does); and
   whether an early tap is flagged too.
-- **Status:** todo, 0.3.x: a mockup and his wording next, then build. Design approved by Jason 2026-11-23.
+- **Status:** todo, 0.3.2 (moved by Jason, 2026-11-30: right after launch): a mockup and his wording next, then build. Design approved by Jason 2026-11-23.
 
 ### T-086 Rig tests on the emulator for Not yet, Back up to temp with Move serve, and the Adjust tap
 - **Jason (Wed 2026-11-18): 0.3.1 backlog.** From the T-037 rehearsal's list of what was not tested
@@ -4188,7 +4193,7 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Jason (Mon 2026-11-23): the banner offers both fixes:** pull the first food early into its hold, or
   turn the smoker up later. Mockup first, with Claude's draft wording.
 - **Jason (Thu 2026-11-19): 0.3.1 backlog. Wording comes later.**
-- **Status:** todo, 0.3.1: a mockup for Jason next (both fixes), then build.
+- **Status:** todo, 0.3.2 (moved from 0.3.1 by Jason, 2026-11-30: right after launch): a mockup for Jason next (both fixes), then build.
 - **What was seen** (the emulator Not yet check after merge 1, 2026-11-19, the mockup cook): "Not yet, check
   again in 30 min" on Check the brisket moved the brisket's pull from 12:55 to 1:25 PM, past the wings'
   Turn the smoker up to 400F at 1:20 PM. Live cook showed "Smoker conflict: brisket at 225F and chicken
@@ -4211,8 +4216,8 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   `app/dev/plan.tsx` and `tools/device/locked-reboot.sh` (kept in `tools/device/upgrade020.sh`: that line
   writes 0.2.0's own data, where the option was real, so the upgrade test still loads a plan with a brine
   choice); `docs/mockups/README.md` says mockup 10's Prep row is gone from the app (a new PNG is Jason's
-  call); the release notes line is in the draft `docs/release-notes/0.3.1-beta.3.md`. Not yet seen on a
-  device: the rig's `food-details` check runs with T-108's pictures.
+  call); the release notes line is in the draft `docs/release-notes/0.3.1-beta.3.md`. Seen on the
+  emulator 2026-11-30: the rig's `food-details` passes at 115% and 130%.
 - **Built (2026-11-23):** the `brine` and `drybrine` options are gone from `foods.json`, with a choice's `prep`
   (`RuleChoice.prep`). The method-level `prep` stays: brisket, tri-tip, ribs, pork butt, breasts and turkey
   still use it (silent "Prep the ..." entries). Old data: a draft, a shared file, a running cook and a saved
@@ -4668,8 +4673,22 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Jason (Mon 2026-11-23): 0.3.x.** From his look at `tools/device/out/checks-2026-11-17/t075-lanes-climb.png`
   (T-097): at 2:40 PM the chart still runs from the brisket's 6:40 AM start, so wings, breasts and tri-tip
   sit in a sliver at the right. Not in 0.3.1-beta.2 (T-104 and T-105 only).
-- **Status:** built, parked on branch `worktree-agent-abf30bfb2a8411379` (`41418c1`; Opus agent, 2026-11-23);
-  merged after 0.3.1-beta.2 is built. Then pictures at 115% and 130% for Jason's look.
+- **Status:** done, merged Mon 2026-11-30 (`5d24553`, at-merge work `015e775`); in 0.3.1-beta.3. The gate
+  passed. Waiting on Jason's look at the pictures (115% and 130%, on the Pro review page). Label, final
+  (Jason, 2026-11-30): "{day}, {start} to {end}" when the window ends before serve, "{day}, {start} to
+  serve" otherwise: as built.
+- **At merge, done 2026-11-30:** SPEC section 3 has the rule. The "wrappe" label: `Lanes.tsx` lays each
+  phase label out with room to spare and shows it only when its own width fits its segment (hidden until
+  both are measured), regression tests failing first in `Lanes.test.tsx`. `engine/cookview.test.ts` still
+  asserted the old window and two tick lists and failed the gate's step 4: the branch was built without the
+  engine suite (worktree agents run Jest only). It now states the T-108 rule: the whole cook without a time;
+  10:23 AM gives 10 AM to 4 PM; ticks 10a 12p 2p 5p (4p would touch 5p at 130%); half hours in a window of
+  2 hours or less. **Device, 2026-11-30 (emulator, dev build):** the rig's `cook`, `live-warnings` and
+  `food-details` pass at 115% and 130%. Seen: "Today, 10:45 AM to 4:45 PM" early in the test cook (ticks
+  10:45a 1p 4:45p), "Today, 11 AM to serve" in the conflict cook's last hour; at 130% "wrapped" is whole
+  and the narrow "smoke" label is left out. Pictures: `tools/device/out/t108-2026-11-30/` and the review
+  page (https://claude.ai/artifact/V76Mzq9AYMUHP4UA3ipYRz). **For the next agent brief: `npm run test:engine` in the worktree when `src/lib/cookView.ts`
+  changes.**
 - **Built (2026-11-23):** `laneWindow(plan, now)` starts at 15 min before now, down to the quarter hour, never
   before the hour of the first step (early in a cook it looks as today) and never later than an hour before
   serve (the agent's addition, so the last hour and after serve stay readable; not the 3 hour minimum Jason
@@ -4718,7 +4737,7 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 
 ### T-109 Plan tab: the Fire smoker tile must not split its time ("11:10 P" / "M" at 115%)
 - **Jason (Mon 2026-11-30): 0.3.1-beta.3.** The time must not split; check 130% too.
-- **Status:** todo, 0.3.1-beta.3.
+- **Status:** todo, 0.3.1-beta.3 (the launch build).
 - **Seen:** 2026-11-30 on the emulator (Android 16, 115%, the 0.3.1-beta.2 release build), Plan tab, the
   three tiles under Add food: with a time of four digits the Fire smoker tile shows "11:10 P" and "M" on a
   second line (`tools/device/out/seen-2026-11-30/plan-fire-tile-115.png`, git-ignored). "9:53 AM" fits on
@@ -4731,3 +4750,218 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   the hour and "PM" kept together) is shown to Jason in pictures at 115% and 130% before it is merged.
 - **Device check:** Plan at 115% and 130% with a fire time of "11:10 PM"; the three tiles side by side, no
   time split, nothing cut.
+
+**Pro, 0.3.1-beta.3 (the launch build; Jason, 2026-11-30): T-110 to T-122.** Plan, decisions, draft words and the question list: `docs/proposals/2026-11-30-pro-plan.md`. Mockups:
+`docs/proposals/2026-11-30-pro-plan/` (nine states at 115% and 130%). No Pro code before Jason has answered
+the plan's questions. Order: T-110; then T-111 beside T-114, T-115, T-117, T-118 (one after another: they
+share the kit and the sheet); then T-112, T-113, T-119, T-116; T-120 and T-121 with Jason; T-122 at launch.
+Every task: tests failing first, the gate after the merge, pictures at 115% and 130% of each new state for
+Jason before it counts as done. No UI element beyond the approved mockups.
+
+### T-110 Pro rules and the entitlement check: one `isPro` behind `src/platform/`
+- **Jason (Mon 2026-11-30): 0.3.1-beta.3.** Free: Brisket and Chicken wings, the Pit Boss models in the
+  picker, "Enter it yourself", griddle, oven, history, learned rates. Pro: the other six foods and the other
+  makes in the picker.
+- **Status:** todo, 0.3.1-beta.3. Blocked on: his answers to questions 3 to 6 of the plan.
+- **The task:** (1) data: `"pro": true` on the six foods in `data/foods.json` and on the fifteen
+  non-Pit Boss smokers in `data/cookers.json`; the engine ignores the flag. (2) `src/lib/pro.ts`, pure:
+  `isProFood`, `isProCooker`, `planNeedsPro(items)` (the Pro foods on a plan, in plan order),
+  `entitled({ grandfathered, purchased })`, and the saved state's shape. (3) `src/platform/types.ts`: a
+  `ProService` (`isPro`, `subscribe`, `price`, `buy`, `restore`, `redeem`) and a `BillingService` the
+  native module will fill; `src/platform/pro.ts` joins the billing service and the `kv` state; a fake in
+  `src/platform/fakes.ts`. (4) the store (`src/lib/store.tsx`) holds `pro` and loads it at start; the `kv`
+  repo gets the four keys (`pro.grandfathered`, `pro.checked`, `pro.purchased`, `pro.verifiedAt`). (5) a
+  dev link, `pitplanner://dev/pro?state=free|pro|pending|offline` (dev builds only), for the device rig.
+- **Files:** `data/foods.json`, `data/cookers.json`, `src/lib/pro.ts` and test, `src/platform/types.ts`,
+  `src/platform/pro.ts` and test, `src/platform/fakes.ts` and `fakes.test.ts`, `src/db/repos/kv.ts` and
+  `repos.test.ts`, `src/lib/store.tsx`, `app/dev/pro.tsx`, an engine test that the flag changes no plan
+  (`engine/plan.test.ts`). No migration: `kv` exists.
+- **Tests first:** the six and the two by name; the fifteen and the three by brand; a plan with tri-tip and
+  pork butt needs Pro and names them; entitled when grandfathered or purchased, not otherwise; the state
+  survives a restart (repo test); a build of every food still times the same with the flag present (engine).
+- **Size and who:** M, an Opus agent.
+
+### T-111 `pit-billing`: Google Play Billing in our own Expo module
+- **Jason (Mon 2026-11-30): 0.3.1-beta.3.** Proposed: Google Play Billing directly, Play Billing Library 8
+  or later, no third-party service. His decision (question 1).
+- **Status:** todo, 0.3.1-beta.3. Blocked on: his answers to questions 1 and 2.
+- **The task:** a new Expo module, Kotlin, behind the `BillingService` interface of T-110 (iOS later, same
+  interface). Connect to Play (with reconnection), read the product `pitplanner_pro` (its formatted price),
+  launch the purchase from the current activity, acknowledge a bought purchase at once and any
+  unacknowledged one seen at start (Play refunds after three days without it), list owned purchases, and
+  send an event when a purchase changes (bought, pending, canceled, error with Play's code). Pending
+  purchases enabled. No network code of our own, no server, nothing logged but the state and Play's code
+  (never the token) in the debug file. Read the current minimum library version and its migration notes on
+  developer.android.com on the day; write the version and the date into TECH-DESIGN.
+- **Files:** `modules/pit-billing/**` (new: `expo-module.config.json`, `android/build.gradle`,
+  `android/src/main/**`, `android/src/test/**`, `src/index.ts`), `package.json` and `package-lock.json`
+  (the local module), `src/platform/billing.ts` (binds the module to `BillingService`),
+  `tools/manifest.test.mjs` (the billing permission comes from the module; nothing blocks it),
+  `tools/release.sh` only if its permission list needs the new line, `docs/design/TECH-DESIGN.md` (section
+  4, platform services; section 10, security), `docs/design/SECURITY-EXCEPTIONS.md` only if a scanner
+  finding needs an entry, `tools/test-android.sh` (the new module's unit tests join the gate).
+- **Tests first:** JUnit with a fake billing client: a bought purchase is acknowledged once; an
+  unacknowledged one is acknowledged at start; pending is not acknowledged and not reported as owned;
+  canceled and each error code map to their result; a lost connection reconnects; the product missing
+  gives "not available", not a crash. Jest: `billing.ts` maps the module's results to the interface.
+- **Device:** only with T-121 (license testing needs the product in Play Console).
+- **Size and who:** L. Native and security-sensitive: a Fable agent, or Opus with the main session's review
+  of every line that touches a purchase.
+
+### T-112 Buy, restore, redeem, pending, offline and refund, wired to the module
+- **Status:** todo, 0.3.1-beta.3. Blocked on: T-110, T-111, his answers to questions 5 and 6.
+- **The task:** `src/platform/pro.ts` on the real billing service. Buy: Play's sheet; bought turns Pro on
+  and saves it; pending shows "Payment pending. Pro turns on when Google Play finishes it."; canceled
+  changes nothing. Restore: found, not found, no answer, each with its line. Redeem a code: opens
+  `https://play.google.com/redeem`; the purchase is picked up when the app comes back to the front. On
+  launch and on resume: ask Play what is owned; a clear "not owned" turns a purchase off (a refund), an
+  error or no network changes nothing; a running cook is never stopped. Offline: `isPro` from the saved
+  state. Grandfathered installs never ask Play for anything unless the user taps Restore or Get Pro.
+- **Files:** `src/platform/pro.ts` and test, `src/lib/pro.ts` and test (the state transitions as a pure
+  function: event in, state out), `src/lib/proWiring.ts` (launch and resume, like `updateWiring.ts` was),
+  `src/platform/resume.ts` if it needs a hook, `src/lib/debugReport.ts` and test (the debug file says
+  free, bought or grandfathered, never the token).
+- **Tests first:** every transition of the table in the plan ("How it works", Billing): bought, pending
+  then bought, canceled, error, restore found, restore none, restore offline, refund seen, refund not
+  believed on an error, offline start with Pro saved, a second device (owned at first query).
+- **Size and who:** M, the main session (it joins two agents' work).
+
+### T-113 Everyone with the app before Pro gets Pro
+- **Jason (Mon 2026-11-30):** existing installs by the data they already have; testers by promo code.
+- **Status:** todo, 0.3.1-beta.3. Blocked on: T-110, his answers to questions 3 and 4.
+- **The task:** on the first open of a Pro build (`pro.checked` not set), after the 0.2.0 import has run:
+  `pro.grandfathered` is set when the database holds a cooker, a past cook or imported 0.2.0 data; then
+  `pro.checked` is set either way. Never asked again. Restore from a file does not set it. Export my data
+  does not carry it. The pure rule lives in `src/lib/pro.ts`; the read of the facts in the repos.
+- **Files:** `src/lib/pro.ts` and test, `src/lib/proWiring.ts`, `src/db/repos/kv.ts`,
+  `src/db/legacyImport.ts` only to order the check after the import (its test says so),
+  `src/db/export.ts` and `restore.ts` tests (the mark is not exported, a restore does not set it),
+  `tools/device/upgrade020.sh` (the upgrade from 0.2.0 ends with Pro on).
+- **Tests first:** an install with a cooker: Pro; with only a past cook: Pro; fresh: free, and still free
+  after Setup, after a restore from a file and after a restart; a 0.2.0 import: Pro; the check runs once.
+- **Device:** the emulator's upgrade from 0.3.1-beta.2 (data kept, Pro on, no tag anywhere) and a fresh
+  install (free).
+- **Size and who:** S, an Opus agent.
+
+### T-114 The upgrade sheet and the locks in Add food
+- **Status:** todo, 0.3.1-beta.3. Blocked on: T-110, Jason's OK of mockups 01, 02, 08, 09 and the words.
+- **The task:** kit: a trailing tag on `ListRow` (the small outline chip of the mockup), a column footer in
+  `Sheet` (three stacked buttons and the small print). `UpgradeSheet` (title, the first line for the thing
+  tapped, three lines, Get Pro with Play's price, Restore purchase, Redeem a code, the small print; the
+  notes for pending, restore none and no Play). `FoodPick`: Pro foods dimmed with the tag, `wrap` on their
+  rows, a tap opens the sheet; with Pro on, the list is as today.
+- **Files:** `src/components/kit/rows.tsx` and test, `src/components/kit/sheet.tsx` and test,
+  `src/screens/shared/UpgradeSheet.tsx` and test (new), `src/screens/plan/FoodPick.tsx` and test,
+  `app/dev/kit.tsx` (the tag in the gallery), `tools/device/run.sh` and `targets.tsv` (a `pro` check).
+- **Tests first:** free: six rows carry the tag and open the sheet, two open Food details; Pro: no tag, all
+  eight open Food details; the sheet's words for a food; each note; Get Pro calls `buy` once on a double
+  tap; no price shown when Play gave none; nothing is cut at 130% (the row wraps words, never the tag).
+- **Size and who:** M, an Opus agent.
+
+### T-115 The locks in the smoker picker (Setup and Gear)
+- **Status:** todo, 0.3.1-beta.3. Blocked on: T-114, Jason's OK of mockup 03.
+- **The task:** `PickRow` gets the trailing tag. `SmokerPicker`: Pit Boss rows as today; other makes dimmed
+  with the tag, a tap opens `UpgradeSheet` with "<model> is a Pro smoker."; "Not listed? Enter it yourself"
+  as today. In Setup the sheet closes back to the picker. A saved smoker of another make keeps working and
+  is not tagged in Gear (question 9).
+- **Files:** `src/components/kit/rows.tsx` and test, `src/screens/setup/SmokerPicker.tsx` and test,
+  `src/screens/setup/Setup.test.tsx`, `src/screens/gear/CookerSheets.test.tsx`, `tools/device/run.sh`.
+- **Tests first:** free: fifteen rows tagged and opening the sheet, three picking as today, search and the
+  type chips still filter both kinds; Pro: no tag; Setup can be finished free with a Pit Boss and with
+  Enter it yourself.
+- **Size and who:** M, an Opus agent, after T-114.
+
+### T-116 INSTALL, README, the guide's section 9 and SPEC move from GitHub to Play; the T-099 wording
+- **Jason (Mon 2026-11-30): 0.3.1-beta.3.** With his final T-099 wording.
+- **Status:** todo, 0.3.1-beta.3. Blocked on: T-119 (what the app does about updates), the Play link.
+- **The task:** `docs/INSTALL.md` rewritten for Google Play (find it, install, updates come from Play,
+  moving from a GitHub install: install from Play over it, the data stays), with the Setup line "turn on
+  Griddle, and Oven for holding food, if you have them". `README.md`: where to get it, the Privacy section
+  (no GitHub request; Pro is bought through Google Play). `docs/USER-GUIDE.md` section 9 (Updates) and any
+  line that says GitHub; a short Pro section (what is free, what Pro adds, Restore, Redeem a code) with
+  pictures from the built screens. `SPEC.md`: section 10 (distribution and updates), section 12's GitHub
+  item, a Pro section (the rules of T-110 to T-118). In the app: End cook's subtitle becomes "Save or
+  discard this cook" (`src/screens/cook/CookOptions.tsx`), a screen test failing first.
+- **Files:** `docs/INSTALL.md`, `README.md`, `docs/USER-GUIDE.md`, `docs/guide/*.png` (new pictures),
+  `SPEC.md`, `src/screens/cook/CookOptions.tsx`, `CookOptions.test.tsx`, `tools/device/run.sh` if it
+  quotes the subtitle.
+- **Size and who:** M, a Sonnet agent for the text, the main session for the pictures and the review.
+
+### T-117 A shared plan with Pro foods: Start cook asks for Pro
+- **Jason (Mon 2026-11-30):** a free user sees all of it; Start cook asks for Pro.
+- **Status:** todo, 0.3.1-beta.3. Blocked on: T-114, Jason's OK of mockups 04 and 05, questions 7 and 8.
+- **The task:** Plan's food card shows the tag beside a Pro food's name for a free user (the name and the
+  tag wrap as a pair; at 130% "Chicken breasts" puts the tag on its own line). Start cook with a Pro food
+  on the plan and no Pro: the sheet "This plan has Pro foods" naming them, with Get Pro, Restore purchase
+  and Not now, before the usual start check; after a purchase the start goes on. Opening a shared plan,
+  Food details and the times are not locked. "Cook this again" from history goes through the same gate.
+- **Files:** `src/screens/plan/PlanScreen.tsx` and test, `src/screens/plan/PlanTab.tsx` and
+  `StartCook.test.tsx`, `src/screens/shared/UpgradeSheet.tsx` (the Start cook wording), `SharedPlanSheet`
+  and `OpenedPlan` tests (nothing locked there), `tools/device/run.sh` (`shared`).
+- **Tests first:** free, a shared plan with tri-tip and pork butt: all rows and times show, the two carry
+  the tag, Start cook opens the sheet and sets no alarm; Not now leaves the plan as it is; with Pro the
+  usual start check comes; a plan of brisket and wings starts free; a double tap opens one sheet.
+- **Size and who:** M, an Opus agent, after T-114.
+
+### T-118 Gear's Pro row; "Buy me a bag of pellets" comes out
+- **Jason (Mon 2026-11-30):** the pellets link comes out.
+- **Status:** todo, 0.3.1-beta.3. Blocked on: T-114, Jason's OK of mockups 06 and 07, questions 12 and 13.
+- **The task:** Gear's App group: the pellets row becomes "Pit Planner Pro" (free: "All foods and every
+  smoker, $4.99" with Play's price, opens the sheet; Pro: "On. Thank you."; grandfathered: his wording).
+  The gold avatar tone. Cook finished loses its pellets link. `SUPPORT_URL` goes from both files.
+- **Files:** `src/screens/gear/GearScreen.tsx` and test, `src/screens/cook/FinishScreen.tsx` and test,
+  `src/components/kit/surfaces.tsx` or `icons.tsx` (the avatar tone) and test, `tools/device/run.sh`
+  (`gear`, `cook-finished`), `docs/USER-GUIDE.md` lines that name the pellets row (with T-116).
+- **Tests first:** the three states of the row; no "Buy me a bag of pellets" anywhere; the price wraps
+  whole at 130%.
+- **Size and who:** S, an Opus agent, after T-114.
+
+### T-119 The in-app update check moves off GitHub releases
+- **Jason (Mon 2026-11-30): 0.3.1-beta.3.**
+- **Status:** todo, 0.3.1-beta.3. Blocked on: his answers to questions 10 and 11.
+- **The task (as recommended):** remove the GitHub check: `src/lib/update.ts`, `updateWiring.ts`, the
+  "Update available" row in Gear, `state.update` in the store and its saved value, `src/platform/http.ts`
+  if nothing else uses it. Remove `android.permission.INTERNET` from the release (blocked like the storage
+  permissions; the dev build keeps it for Metro). Google Play updates the app.
+- **Files:** `src/lib/update.ts`, `updateLink.test.ts`, `updateWiring.ts`, `src/lib/store.tsx`,
+  `src/screens/gear/GearScreen.tsx` and test, `src/platform/http.ts` and test, `app.config.ts`
+  (`blockedPermissions`), `tools/manifest.test.mjs` (today it asserts the release keeps INTERNET: that test
+  is changed first, to assert it is gone and VIBRATE stays), `tools/device/run.sh` (`gear`),
+  `docs/design/TECH-DESIGN.md` (the permission table), `docs/design/SECURITY-EXCEPTIONS.md` if an entry
+  named the request.
+- **Tests first:** the manifest test; Gear has no update row in any state; nothing imports `http.ts`; the
+  bundle's `--verify` permission list has no INTERNET and has Play's billing permission.
+- **Size and who:** S, an Opus agent.
+
+### T-120 Play Console: the product, the store listing, the privacy policy and Data safety
+- **Jason (Mon 2026-11-30):** one-time $4.99, personal Play account, United States only.
+- **Status:** todo, 0.3.1-beta.3; Jason's hands, Claude's text. Blocked on: a build with billing uploaded to
+  the closed track (Play offers products only after it has seen the billing permission), question 14.
+- **The task:** the steps and the texts in the plan ("Play Console: what Jason does"): payments profile;
+  the product `pitplanner_pro` (name, description, price, country), activated; the store listing lines;
+  the privacy policy lines; the Data safety answers, checked against the live form. Recorded in
+  `docs/RELEASING.md` (a Pro section: what must be true in Play Console before a release).
+- **Files:** `docs/RELEASING.md`, `docs/proposals/2026-11-30-pro-plan.md` (the texts as finally used).
+- **Size and who:** Jason about 30 min in Play Console; the main session for the docs.
+
+### T-121 License testing on the closed track, promo codes, the release steps
+- **Status:** todo, 0.3.1-beta.3. Blocked on: T-112, T-120.
+- **The task:** Jason adds the testing Google accounts under License testing and makes one promo code per
+  tester. On the closed-track build, on his phone, about 20 min, each step listed for him first: buy with
+  the test card (Pro on, the six foods open), close and reopen (still on), airplane mode (still on),
+  refund the test purchase in Play Console (Pro off at the next start with network, a running cook not
+  stopped), Restore purchase (found; then on an account without it: "No purchase found"), a slow test card
+  (pending, then on), redeem a promo code on a fresh install. `docs/RELEASING.md`: the Pro checks join the
+  release steps; the emulator cannot buy (no Play account), so it covers the fake states only.
+- **Files:** `docs/RELEASING.md`, `docs/alarm-testing.md` is not touched; results in TASKS and HANDOFF.
+- **Size and who:** M, the main session and Jason.
+
+### T-122 GitHub at launch: the APKs come off the releases
+- **Jason (Mon 2026-11-30):** no APKs on GitHub; the removal is on his yes, at launch.
+- **Status:** todo, launch day. Blocked on: 0.3.1 in production on Play, and Jason's explicit yes that day.
+- **The task (as recommended, question 15):** delete the APK files from every GitHub release (0.1.0 to
+  0.3.1-beta.1), or the releases themselves if he says so; the tags stay. Before deleting: the list of what
+  will go, shown to him; the local copies in `release/` are kept. After: README and INSTALL say Play only
+  (T-116). This is destructive and outward-facing: nothing is touched before his yes naming it.
+- **Files:** none in the repo beyond a line in `docs/RELEASING.md` and HANDOFF.
+- **Size and who:** S, the main session.

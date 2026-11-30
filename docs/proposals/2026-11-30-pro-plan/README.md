@@ -99,7 +99,7 @@ Where text wraps it wraps between words. Numbers at 130%:
 6. Gear's avatar text (`AvatarText` in `GearScreen.tsx`) is green and 17 bold ("hr", "new"). The "pro" avatar
    needs the gold tone, and it is drawn at 14 so it stays inside the 40 pt circle at 130%. At 17 x 1.3 it would
    touch the edge.
-7. The version line reads "Pit Planner 0.4.0" as a placeholder. Which release brings Pro is not set.
+7. The version line reads "Pit Planner 0.3.1": Pro ships in 0.3.1 (Jason, 2026-11-30; the main session changed it from a placeholder and rendered the four Gear pictures again).
 
 ## Open questions for Jason
 

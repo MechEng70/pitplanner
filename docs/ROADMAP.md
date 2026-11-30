@@ -105,34 +105,48 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
 - **No task.** Lane chart label (Jason, 2026-11-17; 0.3.1, cosmetic): a short bar shows a cut label, for
   example the tri-tip's smoke bar reads only "s". Drop a label that does not fit, or shorten it. Why: it
   reads as a glitch. Blocked on: nothing.
-- **No task.** Buttons hidden under the pinned footer at 130% (Jason, 2026-11-18; 0.3.1): change the layout
-  so Setup's "Send a test alert in 10 sec" and Cook finished's Use / Keep buttons are not under the pinned
-  buttons when the screen opens (`tools/device/out/1.3/setup-alerts.png`, `cook-finished-rate.png`). On Cook
-  finished the cook can be saved today without the rate choice being seen. The parked sheet-buttons branch
-  (`a8c0f87e3e0ab96ed`) covers neither screen. Why: a button the user cannot see. Blocked on: the new layout
-  shown to Jason first.
 - **No task.** A failed start says so (Jason, 2026-11-18; 0.3.1): "Couldn't start the cook. Try again."
   Why: today nothing is shown. The other half is not 0.3.1: after a failed start the double-tap guard stays
   set and Start cook does nothing until the app is restarted; that fix (and the "cook started" log line
   written only after the save) goes into 0.3.0 in Sunday's fix window with the share guard (Jason,
   2026-11-18; `docs/after-readout-checklist.md`, "A start that fails shows nothing"). Blocked on: nothing
   after that fix; the words are his.
+- **0.3.1-beta.3 is the launch build (Jason, 2026-11-30):** the final 0.3.1 goes to production on Google
+  Play from it. In it: Pro and billing (T-110 to T-115, T-117, T-118, T-120, T-121; plan:
+  `docs/proposals/2026-11-30-pro-plan.md`), T-089 and T-108 (merged 2026-11-30), T-109, the T-099 wording
+  and the docs moved to Play (T-116), the update check off GitHub (T-119), and at launch the APKs off GitHub
+  (T-122). T-084, T-085, T-088 and the 130% footer layout are 0.3.2.
+- **T-110** Pro rules and the entitlement check, `isPro` behind `src/platform/` (Jason, 2026-11-30;
+  0.3.1-beta.3). Why: one place decides what is free. Blocked on: his answers to the plan's questions.
+- **T-111** `pit-billing`: Google Play Billing in our own Expo module (0.3.1-beta.3). Why: no third-party
+  service, so nothing but Play is involved. Blocked on: his yes to the library and the product ID.
+- **T-112** Buy, restore, redeem a code, pending, offline and refund, wired to the module (0.3.1-beta.3).
+  Blocked on: T-110, T-111.
+- **T-113** Everyone with the app before Pro gets Pro, by the data the install already has (0.3.1-beta.3).
+  Blocked on: T-110, his answer on the rule.
+- **T-114** The upgrade sheet and the locks in Add food (0.3.1-beta.3). Blocked on: T-110, his OK of the
+  mockups and words.
+- **T-115** The locks in the smoker picker, in Setup and in Gear (0.3.1-beta.3). Blocked on: T-114.
+- **T-116** INSTALL, README, guide section 9 and SPEC move from GitHub installs to Play, with the T-099
+  wording (0.3.1-beta.3). Blocked on: T-119.
+- **T-117** A shared plan with Pro foods: Start cook asks for Pro (0.3.1-beta.3). Blocked on: T-114.
+- **T-118** Gear's Pro row; "Buy me a bag of pellets" comes out of Gear and Cook finished (0.3.1-beta.3).
+  Blocked on: T-114.
+- **T-119** The in-app update check moves off GitHub releases (0.3.1-beta.3). Why: no more GitHub releases.
+  Blocked on: his answers on the check and the internet permission.
+- **T-120** Play Console: the product, the store listing, the privacy policy and Data safety (0.3.1-beta.3;
+  Jason, with Claude's text). Blocked on: a build with billing uploaded to the closed track.
+- **T-121** License testing on the closed track, promo codes for the testers, the release steps
+  (0.3.1-beta.3). Blocked on: T-112, T-120.
+- **T-122** GitHub at launch: the APKs come off the releases (0.3.1; on Jason's yes that day). Why: no APKs
+  on GitHub, and an old APK is the one way around the Pro rule. Blocked on: launch day and his yes.
 - **T-109** Plan tab: the Fire smoker tile must not split its time (Jason, 2026-11-30; 0.3.1-beta.3). At 115%
   "11:10 PM" shows as "11:10 P" and "M". Why: numbers are never cut or split at any font size. Blocked on:
   nothing; pictures at 115% and 130% for him before the merge.
-- **T-108** Cook tab lanes start at now, not at the cook's first step (Jason, 2026-11-23; 0.3.x): about 15 min
-  before now to serve, past steps drop off. Why: late in a long cook what is left is a sliver at the right
-  (his look at the T-075 lanes picture). Blocked on: nothing; a picture for him after the build.
-- **T-084** Plan edited while a cook runs (Jason, 2026-11-18; 0.3.1): the running cook does not change and
-  nothing says so. Decided (Jason, 2026-11-23): a fixed line on Plan while a cook runs, and on the first
-  change a pop-up with Continue or Start over (discards the running cook and starts the edited plan).
-  Updating the running cook itself is T-107 (0.5.0). Why: he changed the smoker temp on Plan and expected
-  the cook to follow. Blocked on: nothing; screen tests first, then a picture for him.
-- **T-085** Done records the tap, not when the step happened (Jason, 2026-11-18; 0.3.1 or later): a late
-  tap on "on the smoker" or on the pull skews the learned rate. Proposal: Cook finished shows the times the
-  rate is based on, flags a rate-feeding step tapped more than about 15 min after it rang, and lets the user
-  fix the time or Keep the old rate; early taps not flagged (approved by Jason, 2026-11-23). Why: the rate
-  should come from what happened. Blocked on: a mockup and his wording.
+- **T-108** Cook tab lanes start at now, not at the cook's first step: **merged 2026-11-30, in
+  0.3.1-beta.3** (Jason, 2026-11-23): about 15 min before now to serve or 6 hours on, past steps drop off; a
+  label is shown whole or not at all. Why: late in a long cook what is left is a sliver at the right.
+  Blocked on: his look at the pictures (115% and 130%).
 - **T-078** Lock-screen taps re-plan with the app closed (headless JS).
   Why: other alarms keep old times until the app opens (T-076 limit).
   Blocked on: a half-day spike on the emulator, then a report to Jason before any build. Also his answer on
@@ -140,7 +154,7 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
 - **T-086** Rig tests on the emulator for Not yet, Back up to temp with Move serve, and the Adjust tap
   (Jason, 2026-11-18; 0.3.1). Why: the rehearsal did not tap them and only Jest covers them. Blocked on: the
   rig fixes of the 2026-11-17 full pass.
-- **T-089** Remove the brine options that change nothing (Jason, 2026-11-19; 0.3.1). Why: "Dry brine
+- **T-089** Remove the brine options that change nothing: **merged 2026-11-30, in 0.3.1-beta.3** (Jason, 2026-11-19). Why: "Dry brine
   ahead" and "Wet brine 1-2 hr" add no time, step or alert, and no brine or prep reminders are planned (prep
   stays out of the app); the 0.3.0 notes say they will be removed in the next update. Decided (Jason,
   2026-11-23): the engine's prep entries go too; old plans, files and cooks still load and the choice is
@@ -154,9 +168,6 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
 - **T-093** The gate counts console.error lines and shows the count with the totals (Jason, 2026-11-19;
   0.3.1; tooling). Why: a captured gate log holds no console output from passing suites, so such warnings
   are never read. A count, not a failure; in the terminal and in a captured log alike.
-- **T-088** A smoker conflict made mid-cook by Not yet: the banner offers a fix, pull early into the hold
-  or turn up later (Jason, 2026-11-19; 0.3.1; both fixes, Jason, 2026-11-23). Why: the banner names the
-  conflict and offers only OK. Blocked on: a mockup with Claude's draft wording, then his OK.
 - **T-031** (the two-phone part) Share a plan between two real phones, both ways (Jason, 2026-11-18; moved
   from 0.3.0 to 0.3.1: no other phones were tested for 0.3.0). Blocked on: which second phone; his wife's
   phone is not part of any test (Jason, 2026-11-19).
@@ -167,6 +178,34 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   reserved for system apps; alarm apps are allowed it). A different type means a new build.
 - **Risk:** nothing here has a date. 0.3.x is for fixes; Home Assistant (0.4.0) starts after it by Jason's rule.
 - **Risk:** half of the items wait on Jason's wording or look, so the order depends on when he has time.
+
+## 0.3.2
+
+Right after launch (Jason, 2026-11-30).
+
+**Goal:** the fixes and looks that were moved out of the launch build.
+
+- **T-084** Plan edited while a cook runs (Jason, 2026-11-18; 0.3.2 since 2026-11-30): the running cook does not change and
+  nothing says so. Decided (Jason, 2026-11-23): a fixed line on Plan while a cook runs, and on the first
+  change a pop-up with Continue or Start over (discards the running cook and starts the edited plan).
+  Updating the running cook itself is T-107 (0.5.0). Why: he changed the smoker temp on Plan and expected
+  the cook to follow. Blocked on: nothing; screen tests first, then a picture for him.
+- **T-085** Done records the tap, not when the step happened (Jason, 2026-11-18; 0.3.2 since 2026-11-30): a late
+  tap on "on the smoker" or on the pull skews the learned rate. Proposal: Cook finished shows the times the
+  rate is based on, flags a rate-feeding step tapped more than about 15 min after it rang, and lets the user
+  fix the time or Keep the old rate; early taps not flagged (approved by Jason, 2026-11-23). Why: the rate
+  should come from what happened. Blocked on: a mockup and his wording.
+- **T-088** A smoker conflict made mid-cook by Not yet: the banner offers a fix, pull early into the hold
+  or turn up later (Jason, 2026-11-19; both fixes, Jason, 2026-11-23; 0.3.2 since 2026-11-30). Why: the banner names the
+  conflict and offers only OK. Blocked on: a mockup with Claude's draft wording, then his OK.
+- **No task.** Buttons hidden under the pinned footer at 130% (Jason, 2026-11-18; 0.3.2 since 2026-11-30): change the layout
+  so Setup's "Send a test alert in 10 sec" and Cook finished's Use / Keep buttons are not under the pinned
+  buttons when the screen opens (`tools/device/out/1.3/setup-alerts.png`, `cook-finished-rate.png`). On Cook
+  finished the cook can be saved today without the rate choice being seen. The parked sheet-buttons branch
+  (`a8c0f87e3e0ab96ed`) covers neither screen. Why: a button the user cannot see. Blocked on: the new layout
+  shown to Jason first.
+- **Risk:** each of these waits on a mockup or Jason's wording, so none can start the day after launch
+  without his time.
 
 ## 0.4.0
 
@@ -267,8 +306,8 @@ No task, no version. Nothing here is scheduled.
 - **No task.** Pit Planner Pro (Jason, 2026-11-23): a paid tier to cover the store fees; beta testers get Pro
   forever; the first Play Store version has some limits; Pro hidden from GitHub, which publishes the free app
   only. Why: Apple's $99 a year and Google's $25. Decided (Jason, 2026-11-30): Pro goes in 0.3.1-beta.3,
-  which becomes the production release. No Pro work before its planning, which comes after 0.3.1-beta.2 is
-  released (notes so far: `docs/proposals/2026-11-23-pro-version.md`).
+  the launch build. It has tasks now (T-110 to T-122, above under 0.3.x) and a plan with his open questions:
+  `docs/proposals/2026-11-30-pro-plan.md` (the first notes: `docs/proposals/2026-11-23-pro-version.md`).
 
 - **No task.** Dial smokers with fixed presets and "pick by controller". Why: presets work in the engine but
   not in the picker's catalog. First case is Jason's own Pit Boss Sportsman 820 with Wi-Fi (PB0820SPW) with a

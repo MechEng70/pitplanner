@@ -26,6 +26,10 @@ the first table and the "Time and tokens" section.
 | 0.3.1-beta.2 build and checks | Fable 5.2 | main | 2026-11-30 09:19 | 2026-11-30 10:20 | L | 3 | n/a | 4 | n/a | wide open (4% vs 100% budget, day 7) | APK and bundle, verify, upgrade from beta.1, test alert, locked reboot, lock-screen picture (re-shot 10:33), Play video; no GitHub release (Jason) |
 | Cleanup inventory and step 2 | Fable 5.2 | main | 2026-11-30 10:10 | 2026-11-30 10:38 | M | n/a | 16 | n/a | 6 | wide open | Inventory, Jason's approval, 528.7 MB freed, 53 tracked files removed, emulator leftovers; phone check recorded; no agents |
 | Jason's answers, T-109, dashboard Later fold | Fable 5.2 | main | 2026-11-30 10:43 | 2026-11-30 10:55 | M | 18 | n/a | 6 | n/a | wide open (6% vs 100% budget, day 7; 5-hour under 70%) | Two release folders deleted, emulator cook discarded, guide line, T-109, Play upload recorded, Waiting cut to 0.3.1 with Later folded (test first), tag and push |
+| T-089 merge | Fable 5.2 | main | 2026-11-30 10:56 | 2026-11-30 11:01 | S | 21 | n/a | 7 | n/a | wide open (7% vs 100% budget, day 7; 5-hour under 70%) | Merge, at-merge tidy-ups, gate, push |
+| T-108 merge | Fable 5.2 | main | 2026-11-30 11:01 | 2026-11-30 11:12 | M | n/a | n/a | n/a | n/a | wide open | Merge, label fit fix test first, SPEC, engine suite's window test, gate twice, push, rig pictures |
+| Pro mockups | Opus 5.5 | agent | 2026-11-30 10:55 | 2026-11-30 11:04 | M | 21 | n/a | 7 | n/a | wide open | Nine states at 115% and 130%, HTML and PNG; 202k tokens; merged 18cd75e |
+| Pro plan (E) | Fable 5.2 | main | 2026-11-30 11:04 | 2026-11-30 11:20 | M | n/a | n/a | n/a | n/a | wide open | Plan, 21 questions, T-110 to T-122, ROADMAP 0.3.2, review page; docs only |
 
 ## Time and tokens (counted 2026-11-18; carried from the old dashboard, not recounted)
 

@@ -1,11 +1,11 @@
-# Handoff (2026-11-30: 0.3.1-beta.2 is on Play's closed track, in Google's review; tagged and pushed; no GitHub releases from now on; next the T-089 and T-108 merges, then the Pro and beta.3 planning; cleanup done; T-039 held)
+# Handoff (2026-11-30, afternoon: 0.3.1-beta.2 is in Google's review; T-089 and T-108 are merged and pushed; the Pro plan for 0.3.1-beta.3, the launch build, is written and waits for Jason's answers; no Pro code yet; no GitHub releases; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** merge T-089, then T-108 with its pictures; then the Pro plan for 0.3.1-beta.3, the launch build (Jason's decisions of 2026-11-30, afternoon); snyk monitor on 2026-12-01.
+- **Next:** Jason's answers to the Pro plan's questions (review page), then T-110, the first Pro task; snyk monitor on 2026-12-01; T-109 can start any time.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -20,6 +20,11 @@ Only what blocks 0.3.1 (beta.3 and production) and needs Jason (Jason, 2026-11-3
 dashboard shows the first five and folds the rest. Remove an item when it is settled. Anything for 0.4.0 or
 later goes in "Later" below. Anything with nothing for Jason to do goes under Today or the Next line.
 
+- **The Pro plan's questions, the mockups and the T-108 pictures: one review page.** https://claude.ai/artifact/V76Mzq9AYMUHP4UA3ipYRz
+  (private). 21 questions, each with a recommended answer ("yes to all recommended" is a full answer); nine
+  mockup states at 115% and 130% with their draft words; the lane chart pictures after T-108 (about 5
+  minutes: no tick labels touch, no label cut, every food keeps its row, the label wording). The plan:
+  `docs/proposals/2026-11-30-pro-plan.md`. No Pro code is written before your answers.
 - **Google's review of 0.3.1-beta.2 (closed track, submitted 2026-11-30 about 10:35 AM).** Tell Claude what
   Google says. The foreground service declaration was not asked for at upload; if Google asks, the text is
   in `docs/RELEASING.md` section 3c and the video link is https://photos.app.goo.gl/msd35YuJ2VkoJu1K6.
@@ -71,10 +76,14 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] Jason's five answers: the two `release/` folders deleted, the emulator's test cook discarded, the guide line added, T-109 added, `v0.3.1-beta.2` tagged on `6e27280`, `main` and the tag pushed (Claude)
 - [x] Waiting on Jason cut to what blocks 0.3.1; "Later (0.4.0 and up)" folded on the dashboard, with a test (Claude)
 - [x] Docs and the restart section; dashboard timer stopped (Claude)
-- [ ] Next: merge T-089, then T-108, the gate after each; T-108's pictures at 115% and 130%, its chart label ("Today, 6 AM to 12 PM") and the "wrappe" label for Jason's look (Claude)
+- [x] Afternoon decisions recorded: Waiting cut to 0.3.1, T-090 to Later, the bug card removed, the T-099 wording final, 0.3.1-beta.3 is the launch build, T-084, T-085, T-088 and the 130% layout to 0.3.2 (Claude)
+- [x] T-089 merged, gate passed, pushed (`f955b78`); its worktree and branch removed (Claude)
+- [x] T-108 merged with its "At merge" items (SPEC, the label shown whole or not at all, the engine suite's window test), gate passed, pushed (`015e775`); pictures at 115% and 130% on the review page (Claude)
+- [x] Pro mockups: nine states at 115% and 130% (Opus agent, 10:55 to 11:04; merged `18cd75e`) (Claude)
+- [x] The Pro plan (`docs/proposals/2026-11-30-pro-plan.md`), tasks T-110 to T-122, the review page (Claude)
+- [ ] Jason's answers to the plan's 21 questions and his look at the mockups and the T-108 pictures (Jason)
 - [ ] 2026-12-01, not before: `npm run snyk:monitor`, once (Claude)
-- [ ] Pro and 0.3.1-beta.3 planning: Jason sends the prompt; no Pro work before it. For that planning: the app's update check and the docs still point at GitHub releases (Claude, on his prompt)
-- [ ] Drafts for Jason's OK (0.3.1), when made: T-084's pop-up wording; mockups for T-085, T-088 and T-090; the new 130% layout (Cook finished Use / Keep, Setup's test alert) (Claude)
+- [ ] After his answers: T-110, then T-111 beside T-114, T-115, T-117, T-118; T-109 any time (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
@@ -83,11 +92,50 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
-| T-108 | Opus 5.5 | T-108: Cook tab lanes start at now, 6 hour cap (added 20:31); parked until beta.2 is built | 2026-11-23 19:56 | 2026-11-23 20:33 | done, parked (`3af747b`): `worktree-agent-abf30bfb2a8411379` (`41418c1`) | `src/lib/cookView.ts`, `src/components/kit/Lanes.tsx`, their tests, `CookScreen.test.tsx` |
-| Pro mockups | Opus 5.5 | Mockups for the Pro plan (nine states at 115% and 130%), docs only | 2026-11-30 10:55 | | running, in its own worktree | `docs/proposals/2026-11-30-pro-plan/**` (new) |
 
 
-## Restart, thirty-first session (written Monday 2026-11-30; read this first)
+## Restart, thirty-second session (written Monday 2026-11-30, afternoon; read this first)
+
+**Where things stand.** 0.3.1-beta.2 is on Play's closed track, in Google's review (section below).
+**0.3.1-beta.3 is the launch build (Jason, 2026-11-30): the final 0.3.1 goes to production from it.** Its
+scope: Pro and billing; T-089 and T-108 (both merged today); T-109 (the Fire smoker tile); the T-099 wording;
+the update check off GitHub; INSTALL, README, guide section 9 and SPEC moved to Play; the APKs off GitHub at
+launch. T-084, T-085, T-088 and the 130% footer layout moved to 0.3.2, right after launch.
+
+**Merged and pushed today (`origin/main` at `015e775`; the Pro docs after it are local until Jason says push):**
+- **T-089** (`4e08f3f`, at-merge `f955b78`): the brine options are gone. Gate: engine 257, gate self-test
+  170, Jest 1027, Kotlin 167.
+- **T-108** (`5d24553`, at-merge `015e775`): the Cook tab's chart starts about 15 min before now and ends at
+  serve or 6 hours on. At merge: SPEC section 3; a phase label is shown whole or not at all (it is measured:
+  `Lanes.tsx`, `Segment`); `engine/cookview.test.ts` updated to the T-108 rule. Gate: engine 257, gate
+  self-test 170, Jest 1055, Kotlin 167. Device (emulator, dev build, 115% and 130%): the rig's `cook`,
+  `live-warnings` and `food-details` pass at both sizes; pictures in `tools/device/out/t108-2026-11-30/`
+  and on the review page. At 130% "wrapped" is whole and the narrow "smoke" label is left out, not cut.
+- Both worktrees and branches are removed. No agent is running.
+
+**The Pro plan (docs only; no Pro code).** `docs/proposals/2026-11-30-pro-plan.md`: Jason's decisions, how
+it works (one `isPro` behind `src/platform/`, our own `pit-billing` module on Google Play Billing,
+grandfathering by the data an install already has, the locks, Gear's row), the draft words, the Play
+Console steps and texts, the risks, and **21 questions for Jason at the top, each with a recommended
+answer**. Mockups: `docs/proposals/2026-11-30-pro-plan/` (nine states at 115% and 130%, HTML beside each
+PNG). Review page with the questions, the mockups and the T-108 pictures: https://claude.ai/artifact/V76Mzq9AYMUHP4UA3ipYRz. Tasks: T-110
+to T-122 in TASKS ("Pro, 0.3.1-beta.3"), with files, tests first and order. **T-109 is the Fire smoker
+tile, so the Pro tasks start at T-110.**
+
+**What happens next:** Jason answers the questions (Waiting on Jason). Then T-110 (rules and `isPro`), then
+T-111 (the native module) beside the screens T-114, T-115, T-117, T-118 (one after another: they share the
+kit and the sheet), then T-112, T-113, T-119, T-116, and T-120 and T-121 with Jason in Play Console. T-109
+needs nothing and can run any time. `npm run snyk:monitor` on 2026-12-01, once.
+
+**Traps found today:**
+- A worktree agent that runs only Jest misses `engine/cookview.test.ts`, which tests `src/lib/cookView.ts`
+  from the engine suite. Brief agents to run `npm run test:engine` too when that file changes.
+- The rig and the emulator: the dev build on `pitplanner` had a cook from 2026-11-23 that posted alerts over
+  the release build's; the rig ends its own cooks, hand tests should too.
+- `adb shell` reads the script's stdin: every adb call in a here-document needs `</dev/null`, or the rest of
+  the script is swallowed (it happened twice today).
+
+## Restart, thirty-first session (written Monday 2026-11-30, morning; superseded where the section above differs)
 
 **Where things stand.** 0.3.1-beta.2 (T-104 and T-105 only, version code 301302) is built, checked and
 **on Play's closed track, in Google's review (Jason uploaded it 2026-11-30, about 10:35 AM).** Play counted
