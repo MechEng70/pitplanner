@@ -4335,6 +4335,12 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Jason (Mon 2026-11-23): Claude drafts all the fixes** (the T-066 findings, the ring log in section 11,
   the permission count "a few" in the guide and mockup 03's source text, the repeated "Not listed?" line,
   and the T-084 line once built); he reviews one diff.
+- **Jason (Mon 2026-11-30, afternoon): the three open questions, final.** (1) End cook's subtitle in the
+  app becomes "Save or discard this cook" (today: "Save to history or discard. Turns off all alerts.",
+  `src/screens/cook/CookOptions.tsx`; a screen test failing first; in 0.3.1-beta.3, with T-116). (2)
+  INSTALL's Setup line becomes "turn on Griddle, and Oven for holding food, if you have them", written in
+  the Play rewrite of INSTALL (T-116). (3) Guide section 6's Smoker line becomes "Smoker: your model (opens
+  the picker from Setup) and your temp step. Save smoker.": done 2026-11-30.
 - **Jason (Mon 2026-11-23, on the review page):** (1) "The alert on your lock screen" picture
   (`docs/guide/lock-screen-alert.png`, shot 2026-11-18, a 1080x992 crop) is old: re-shoot it from the
   0.3.1-beta.2 build (the T-105 alert) on the emulator, full screen like the others, status bar cropped. (2)

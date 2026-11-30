@@ -316,7 +316,7 @@ Gear is the third tab. It holds your cookers and settings.
 - Oven: the lowest oven setting (never below 140F, the safe holding minimum), where you hold food (Oven,
   Towel-lined cooler or Ask each time) and whether you have a warming drawer. Save oven, or Remove oven.
   Remove oven shows only while you also have a smoker or a griddle.
-- Smoker: opens the picker from Setup.
+- Smoker: your model (opens the picker from Setup) and your temp step. Save smoker.
 - Add a cooker: shows when you are missing one kind of cooker.
 
 **Your numbers.**

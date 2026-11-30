@@ -5,7 +5,7 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** merge T-089, then T-108 (0.3.1-beta.2 is in Google's review since 2026-11-30); snyk monitor on 2026-12-01; then the Pro and beta.3 planning on Jason's prompt.
+- **Next:** merge T-089, then T-108 with its pictures; then the Pro plan for 0.3.1-beta.3, the launch build (Jason's decisions of 2026-11-30, afternoon); snyk monitor on 2026-12-01.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -23,9 +23,6 @@ later goes in "Later" below. Anything with nothing for Jason to do goes under To
 - **Google's review of 0.3.1-beta.2 (closed track, submitted 2026-11-30 about 10:35 AM).** Tell Claude what
   Google says. The foreground service declaration was not asked for at upload; if Google asks, the text is
   in `docs/RELEASING.md` section 3c and the video link is https://photos.app.goo.gl/msd35YuJ2VkoJu1K6.
-- **Three small questions from the guide review (T-099).** On https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf:
-  End cook's subtitle in the app ("Turns off all alerts" is not true; drop it?), the INSTALL line about Oven
-  for holding, and guide section 6's Smoker line. The 23 guide changes are merged (your OK, 2026-11-23).
 
 ### Later (0.4.0 and up)
 
@@ -43,7 +40,7 @@ Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here
   small release.
 - **Your testers' exact smoker models for the catalog.**
 - **iOS: MacBook model and macOS version.**
-- **The bug report card in Claude Code: review it and send it.** Not tied to a release.
+- **T-090 (0.5.0): "Send this model to the developer", its mockup and wording.**
 
 ### Testing needed from you
 
@@ -88,6 +85,7 @@ Running agents only, one row each. A row is removed once the agent is done and i
 |---|---|---|---|---|---|---|
 | T-089 | Opus 5.5 | T-089: remove the brine options; parked until beta.2 is built | 2026-11-23 19:56 | 2026-11-23 20:04 | done, parked: `worktree-agent-a9722352f6e84020b` (`7cbefe3`) | `data/foods.json`, `engine/**`, `src/screens/plan/FoodEdit.tsx`, brine fixtures and tests |
 | T-108 | Opus 5.5 | T-108: Cook tab lanes start at now, 6 hour cap (added 20:31); parked until beta.2 is built | 2026-11-23 19:56 | 2026-11-23 20:33 | done, parked (`3af747b`): `worktree-agent-abf30bfb2a8411379` (`41418c1`) | `src/lib/cookView.ts`, `src/components/kit/Lanes.tsx`, their tests, `CookScreen.test.tsx` |
+| Pro mockups | Opus 5.5 | Mockups for the Pro plan (nine states at 115% and 130%), docs only | 2026-11-30 10:55 | | running, in its own worktree | `docs/proposals/2026-11-30-pro-plan/**` (new) |
 
 
 ## Restart, thirty-first session (written Monday 2026-11-30; read this first)
