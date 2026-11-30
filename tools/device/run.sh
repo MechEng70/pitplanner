@@ -870,7 +870,7 @@ test_food_details() {
   launch "dev/plan?seed=empty&add=breasts" || { result "FAIL  food-details $s: app did not open (chicken)"; return; }
   sleep 1
   if dump >"$dir/food-chicken.xml"; then
-    for want in "Chicken breasts" "How many" "Cook on" "Thickness" "Prep"; do has_text "$dir/food-chicken.xml" "$want" || plan_miss "$want (chicken)"; done
+    for want in "Chicken breasts" "How many" "Cook on" "Thickness"; do has_text "$dir/food-chicken.xml" "$want" || plan_miss "$want (chicken)"; done
     for want in "Griddle" "Add to plan"; do has_label "$dir/food-chicken.xml" "$want" || plan_miss "$want (chicken)"; done
     shot "$dir/food-chicken.png"
   else plan_miss "food details for chicken breasts"; fi

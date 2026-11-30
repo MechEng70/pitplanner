@@ -55,7 +55,7 @@ const MENU = MOCKUP_MENU;
 
 /** The smoker cannot hold 225F and 350F at once: the Conflicts tile reads 1 (T-018 device test). */
 const CLASH: ItemInput[] = [
-  { id: 'w1', foodId: 'wings', methodId: 'smokeCrisp', quantity: 2, options: { drybrine: 'yes' }, restMin: 5 },
+  { id: 'w1', foodId: 'wings', methodId: 'smokeCrisp', quantity: 2, options: {}, restMin: 5 },
   {
     id: 'w2',
     foodId: 'wings',

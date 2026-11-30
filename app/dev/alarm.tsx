@@ -32,9 +32,7 @@ function testCook(minutes: number, now: number): PlanInput {
     at: Math.ceil((now + minutes * MIN) / MIN) * MIN,
     cookers: { smoker: { ...saturday.cookers.smoker!, preheatMin: 3 } },
     rateOverrides: {},
-    items: [
-      { id: 'w', foodId: 'wings', methodId: 'smokeCrisp', quantity: 2, options: { drybrine: 'yes' }, restMin: 5 },
-    ],
+    items: [{ id: 'w', foodId: 'wings', methodId: 'smokeCrisp', quantity: 2, options: {}, restMin: 5 }],
   };
 }
 

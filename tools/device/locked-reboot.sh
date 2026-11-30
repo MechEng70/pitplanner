@@ -145,7 +145,7 @@ node -e '
   const [, serveAt, out] = process.argv;
   const plan = { app: "pit-planner", version: 1, serveAt: new Date(Number(serveAt)).toISOString(), pitTempF: 225,
     items: [{ id: "c", foodId: "breasts", methodId: "griddle", quantity: 4,
-      options: { thickness: "pounded", brine: "none" }, restMin: 18 }] };
+      options: { thickness: "pounded" }, restMin: 18 }] };
   require("fs").writeFileSync(out, JSON.stringify(plan, null, 2));
 ' "$SERVE_MS" "$OUT/$PLAN_FILE"
 A push "$OUT/$PLAN_FILE" "/sdcard/Download/$PLAN_FILE" >/dev/null || die "could not push the plan file"

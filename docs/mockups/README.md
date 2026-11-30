@@ -7,3 +7,7 @@ The canvas is the live, editable version. These PNGs are a snapshot for the repo
 `source/` holds the canvas artboard files (.dc.html) and layout (canvas.json) as of this export. They need the canvas runtime to render; open the canvas link to view or edit them.
 
 Numbered in flow order: first launch (01-03), Plan (04-11), Cook (12-15), Gear (16-20).
+
+Where the app has moved on from a picture here (the picture is not redrawn):
+
+- `10-chicken-details.png`: the Prep row (the brine options) is gone from Food details (T-089, 2026-11-30).

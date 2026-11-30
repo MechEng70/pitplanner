@@ -4205,8 +4205,14 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   says "Brine options don't change the plan. They'll be removed in the next update."**
 - **Corrected by Jason the same morning: no brine or prep reminders are planned. Prep stays out of the app.**
   (This task first read "prep and brine reminders"; that was wrong.)
-- **Status:** built, parked on branch `worktree-agent-a9722352f6e84020b` (`7cbefe3`; Opus agent, 2026-11-23);
-  merged after 0.3.1-beta.2 is built (beta.2 is T-104 and T-105 only).
+- **Status:** done, merged Mon 2026-11-30 (`4e08f3f`; built by an Opus agent on 2026-11-23, `7cbefe3`); in
+  0.3.1-beta.3. The gate passed after the merge. At merge: `tools/device/run.sh` no longer expects "Prep" on
+  chicken Food details; the stale `drybrine` and `brine` keys are out of `app/dev/alarm.tsx`,
+  `app/dev/plan.tsx` and `tools/device/locked-reboot.sh` (kept in `tools/device/upgrade020.sh`: that line
+  writes 0.2.0's own data, where the option was real, so the upgrade test still loads a plan with a brine
+  choice); `docs/mockups/README.md` says mockup 10's Prep row is gone from the app (a new PNG is Jason's
+  call); the release notes line is in the draft `docs/release-notes/0.3.1-beta.3.md`. Not yet seen on a
+  device: the rig's `food-details` check runs with T-108's pictures.
 - **Built (2026-11-23):** the `brine` and `drybrine` options are gone from `foods.json`, with a choice's `prep`
   (`RuleChoice.prep`). The method-level `prep` stays: brisket, tri-tip, ribs, pork butt, breasts and turkey
   still use it (silent "Prep the ..." entries). Old data: a draft, a shared file, a running cook and a saved
