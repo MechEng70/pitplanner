@@ -4,7 +4,7 @@
 //
 // expo-constants writes that file during the Gradle build, not at prebuild: its Gradle task evaluates
 // app.config.ts again with the environment Gradle runs in. `Constants.expoConfig` reads it at run time: Gear's
-// version line, the update check (a prerelease install is offered later prereleases), Export my data and
+// version line, Export my data and
 // Send to developer. 0.3.0-alpha.5 was built with APP_VARIANT and APP_VERSION on the prebuild only, so its
 // manifest said 0.3.0-alpha.5 while this file said 0.2.0, build 200999, variant development.
 import { readFileSync } from 'node:fs';

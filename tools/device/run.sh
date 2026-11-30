@@ -1372,7 +1372,7 @@ test_cook_finished() {
   if look "$dir/finish.xml" && says "$dir/finish.xml" "Cook finished"; then
     for want in "Brisket" "Planned 9 hr, actual 8 hr 35 min" "25 min ahead" "Chicken wings" "Planned 1 hr 40 min, actual 1 hr 40 min" \
       "On plan" "Chicken breasts" "Planned 12 min, actual 15 min" "3 min behind" "Your brisket rate stays" \
-      "1 of 3 logged cooks before it adjusts" "Notes for next time" "Save to history" "Discard this cook" "Buy me a bag of pellets"; do
+      "1 of 3 logged cooks before it adjusts" "Notes for next time" "Save to history" "Discard this cook"; do
       says "$dir/finish.xml" "$want" || plan_miss "$want (Cook finished)"
     done
     grep -qE 'Served at [0-9:]+ [AP]M, on time\.' "$dir/finish.xml.txt" || plan_miss "Served at ..., on time. (is \"$(grep -oE 'Served at[^"]*|Ended at[^"]*' "$dir/finish.xml.txt" | head -n 1)\")"
@@ -1408,7 +1408,7 @@ test_cook_finished() {
     for want in "Brisket finished early" "Next time the plan uses 0.74 hr/lb instead of 0.75." "Use 0.74" "Keep 0.75" "1 hr ahead"; do
       says "$dir/finish-blend.xml" "$want" || plan_miss "$want (Cook finished, the rate moves)"
     done
-    says "$dir/finish-blend.xml" "Buy me a bag of pellets" && plan_miss "no support link on a second cook"
+    says "$dir/finish-blend.xml" "Buy me a bag of pellets" && plan_miss "no pellets link on Cook finished (T-118)"
     # Regression (2026-11-15): with no support link under it, Save to history was only as wide as Discard this cook.
     n=$(node check.mjs bounds "$dir/finish-blend.xml" "Save to history") && set -- $n && n=$(($3 - $1)) || n=0
     if [ "$n" -ge $((SCREEN_W * 8 / 10)) ]; then log "    Save to history is full width without the support link ($n of $SCREEN_W px)"
@@ -1463,7 +1463,7 @@ test_gear() {
     shot "$dir/gear.png"
     scroll_bottom | tee -a "$REPORT"
     if look "$dir/gear-end.xml"; then
-      for want in "Home Assistant" "Coming later" "Buy me a bag of pellets" "If the app saved your brisket"; do
+      for want in "Home Assistant" "Coming later" "Pit Planner Pro"; do
         says "$dir/gear-end.xml" "$want" || plan_miss "$want (Gear, scrolled to the end)"
       done
       grep -qE 'Pit Planner [0-9]+\.[0-9]+\.[0-9]+' "$dir/gear-end.xml.txt" || plan_miss "the version line"

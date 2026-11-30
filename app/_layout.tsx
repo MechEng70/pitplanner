@@ -19,6 +19,7 @@ import { useAlarmWiring } from '@/lib/alarmWiring';
 import { useEventLogWiring } from '@/lib/eventLogWiring';
 import { StoreProvider } from '@/lib/store';
 import { alarmService } from '@/platform/alarms';
+import { playBilling } from '@/platform/billing';
 import { onUncaughtError } from '@/platform/errors';
 import { legacyStore } from '@/platform/legacy';
 import { onResume } from '@/platform/resume';
@@ -91,7 +92,7 @@ export default function RootLayout() {
     <ThemeProvider value={navTheme}>
       <StatusBar style="light" />
       {data ? (
-        <StoreProvider repos={data} alarms={alarmService}>
+        <StoreProvider repos={data} alarms={alarmService} billing={playBilling}>
           <AlarmWiring />
           <EventLogWiring />
           <OpenedPlans>

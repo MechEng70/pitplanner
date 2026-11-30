@@ -57,7 +57,10 @@ test('regression (finding 6): "Display over other apps" is removed from the rele
   assert.notEqual(permissions(manifests.development).SYSTEM_ALERT_WINDOW?.['tools:node'], 'remove');
 });
 
-test('the release keeps what it uses: INTERNET (update check) and VIBRATE (alerts)', () => {
+// INTERNET: the app's own update check is gone (T-119), but the Play Billing Library's dependency
+// (transport-backend-cct) declares INTERNET and ACCESS_NETWORK_STATE, so removing ours would not take it out of
+// the release. Jason, 2026-11-30: remove it only if the merged manifest is then free of it; otherwise keep it.
+test('the release keeps INTERNET (the billing library declares it too) and VIBRATE (alerts)', () => {
   const p = permissions(manifests.production);
   for (const name of ['INTERNET', 'VIBRATE']) {
     assert.ok(p[name], name);
