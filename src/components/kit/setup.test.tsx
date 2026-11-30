@@ -85,6 +85,25 @@ test('PickRow is an option, selected or not, and reports a press', async () => {
   expect(screen.getByRole('option', { name: 'Pit Boss 820' })).toBeSelected();
 });
 
+// T-114 (kit) / T-115, mockup 03-picker-locked: a smoker of another make for a free user.
+test('PickRow pro and dimmed: the tag at its end, the name tertiary, still an option that reports a press', async () => {
+  const onPress = jest.fn();
+  await render(
+    <>
+      <PickRow label="Pit Boss 820" onPress={() => {}} />
+      <PickRow label="Traeger Pro 780" onPress={onPress} pro dimmed />
+    </>,
+  );
+  expect(screen.getAllByText('Pro')).toHaveLength(1);
+  expect(screen.getByText('Traeger Pro 780').props.className).toContain('text-ink-3');
+  expect(screen.getByText('Pit Boss 820').props.className).not.toContain('text-ink-3');
+  // The name wraps beside the tag, it is never cut.
+  expect(screen.getByText('Traeger Pro 780').props.numberOfLines).toBeUndefined();
+  expect(screen.getByText('Pro').props.className).toContain('text-ink-1');
+  await fireEvent.press(screen.getByRole('option', { name: 'Traeger Pro 780' }));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
 test('GroupLabel shows its note next to the heading', async () => {
   await render(<GroupLabel label="Pellet" note="Hopper alerts" />);
   expect(screen.getByRole('heading', { name: 'Pellet' })).toBeOnTheScreen();

@@ -4,6 +4,7 @@
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ProTag } from '@/components/kit/controls';
 import { Check } from '@/components/kit/icons';
 import { FooterScroll } from '@/components/kit/sheet';
 import { Button } from '@/components/ui/button';
@@ -192,8 +193,24 @@ export function DashedButton({ label, onPress }: { label: string; onPress: () =>
   );
 }
 
-/** Plain picker row: a name, with a tint and an accent check when it is the chosen one (smoker picker). */
-export function PickRow({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
+/**
+ * Plain picker row: a name, with a tint and an accent check when it is the chosen one (smoker picker).
+ * `pro` puts the "Pro" tag at its end (T-115, mockup 03); `dimmed` draws the name in the tertiary tone, the
+ * tag at full strength. A dimmed row stays pressable (a locked smoker opens the upgrade sheet).
+ */
+export function PickRow({
+  label,
+  selected,
+  onPress,
+  pro,
+  dimmed,
+}: {
+  label: string;
+  selected?: boolean;
+  onPress: () => void;
+  pro?: boolean;
+  dimmed?: boolean;
+}) {
   return (
     <Pressable
       role="option"
@@ -204,8 +221,11 @@ export function PickRow({ label, selected, onPress }: { label: string; selected?
       className={cn('min-h-[48px] w-full flex-row items-center gap-3 px-5 py-2', selected && 'bg-ember-soft')}
     >
       <View className="min-w-0 flex-1 basis-0">
-        <Text variant="bodyL">{label}</Text>
+        <Text variant="bodyL" tone={dimmed ? 'tertiary' : undefined}>
+          {label}
+        </Text>
       </View>
+      {pro ? <ProTag /> : null}
       {selected ? <Check size={22} color={colors.accent} /> : null}
     </Pressable>
   );

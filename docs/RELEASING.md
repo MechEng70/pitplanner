@@ -283,13 +283,56 @@ What this leaves open (for Jason; nothing is changed in the app yet):
 - `docs/INSTALL.md`, the user guide's section 9 (Updates), the README and SPEC still describe installing
   and updating from GitHub.
 
+## 7b. Pit Planner Pro: Play Console and the purchase checks (from 0.3.1-beta.3; T-120, T-121)
+
+Pro is one in-app product, bought through Google Play Billing in our own module (`modules/pit-billing`). The
+emulator has no Play account and cannot buy: it covers the screens through the dev link
+(`pitplanner://dev/pro?state=free|pro|grandfathered|pending|offline|restore-none|reset`, dev builds only).
+A real purchase is tested on the closed track only.
+
+**Once, in Play Console (Jason):**
+
+- [ ] The payments profile is set up (Settings, Developer account). The full address showing on the listing
+      is fine (Jason, 2026-11-30).
+- [ ] A build that has the billing library is uploaded to the closed track. Play offers in-app products only
+      after it has seen the billing permission in an upload.
+- [ ] Monetize, Products, One-time products: the product is created and active.
+  - Product ID: `pitplanner_pro` (it can never be changed or used again)
+  - Name: `Pit Planner Pro`
+  - Description: `All foods and every smoker in the picker. One payment, no subscription.`
+  - Price: $4.99. Country: United States.
+- [ ] Settings, License testing: the Google accounts that test are listed. Their purchases are free test
+      purchases.
+- [ ] Promo codes for `pitplanner_pro`: one per tester (Play allows 500 a quarter), sent by Jason.
+- [ ] The store listing, the privacy policy and Data safety carry the Pro text
+      (`docs/proposals/2026-11-30-pro-plan.md`, "Play Console: what Jason does"). The listing does not say
+      the app has no internet access (Jason, 2026-11-30).
+
+**Before every release that touches Pro or billing, on the closed-track build, on a real phone (about 20
+minutes; Jason's hands, each step listed for him first):**
+
+- [ ] Buy with the test card: Pro turns on, the six foods and the other makes open.
+- [ ] Close the app and open it again: still on. Airplane mode: still on.
+- [ ] Refund the test purchase in Play Console: Pro is off at the next start with a network. A cook that is
+      running is not stopped.
+- [ ] Restore purchase on an account that owns it: "Pro is back on." On one that does not: "No purchase
+      found on this Google account."
+- [ ] A slow test card: "Payment pending.", then Pro on when Play finishes it.
+- [ ] Redeem a promo code on a fresh install: Pro on when the app comes back to the front.
+- [ ] An install that had data before the Pro build (the upgrade from 0.3.1-beta.2): Pro is on, no tag
+      anywhere, and Play was never asked.
+
+**In the bundle's `--verify` output:** `com.android.vending.BILLING` is among the `permission:` lines. Whether
+`android.permission.INTERNET` is there is recorded in TASKS T-119: it is removed only if nothing in the
+merged manifest brings it back.
+
 ## 8. After the release
 
 - [ ] `npm run snyk:monitor` (it runs `snyk monitor --all-projects --exclude=reference,release,legacy,docs,modules`).
       Run it after a release or a push to `main`, never per task. It is not part of `npm run check`.
       **Paused until 2026-12-01:** do not run it before then. Run it once on the first push in December.
-- [ ] The phone on the Play track shows the new version in Gear after Play delivers it. (The "Update
-      available" row reads GitHub and no longer applies: section 7.)
+- [ ] The phone on the Play track shows the new version in Gear after Play delivers it. (From
+      0.3.1-beta.3 the app has no update check of its own: T-119.)
 - [ ] Update `docs/HANDOFF.md` and the task's status line in `docs/design/TASKS.md`.
 
 ## If something fails
