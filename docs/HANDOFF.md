@@ -20,6 +20,18 @@ Only what blocks 0.3.1 (beta.3 and production) and needs Jason (Jason, 2026-11-3
 dashboard shows the first five and folds the rest. Remove an item when it is settled. Anything for 0.4.0 or
 later goes in "Later" below. Anything with nothing for Jason to do goes under Today or the Next line.
 
+- **Close Chrome for about 30 minutes so the dev build can compile (first thing next session).** The Pro
+  pictures need a new dev build (the billing module is native code). Today's build was stopped by the memory
+  watch at 3.9 GB available with Chrome at 9.3 GB (Jason, 2026-11-30: stop, pictures later). Then
+  `npm run device -- --only pro` takes every Pro state at 115% and 130% for your look.
+- **The privacy policy and Data safety, with what the billing library does (T-120).** Google's billing
+  library brings `INTERNET` and `ACCESS_NETWORK_STATE` into the release and carries Google's own reporting;
+  what it sends was not examined. Draft lines are in `docs/proposals/2026-11-30-pro-plan.md`; they say "no
+  analytics" of the app's own code only. Your call on the wording, checked against the live form.
+- **Play Console for Pro, after the 0.3.1-beta.3 bundle is uploaded (T-120):** product `pitplanner_pro`
+  (name "Pit Planner Pro", $4.99, United States, with a "backwards compatible" purchase option, or the app
+  sees no price), license testers, one promo code per tester. Steps: `docs/RELEASING.md` 7b.
+- **A push when you want it:** local `main` is ahead of `origin/main` (`55ae275`) by the whole Pro build.
 - **Your look at the T-108 chart pictures (about 5 minutes).** On
   https://claude.ai/artifact/V76Mzq9AYMUHP4UA3ipYRz, the last section: no tick labels touch, no label is
   cut, every food keeps its row, the line above the chart reads right. (The Pro questions on that page are
@@ -82,7 +94,9 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] The Pro plan (`docs/proposals/2026-11-30-pro-plan.md`), tasks T-110 to T-122, the review page (Claude)
 - [x] Jason's answers to the plan's 21 questions: yes to all recommended, with three changes (INTERNET only if the merged manifest is free of it; the address question settled; "Every food: ...") (Jason)
 - [ ] Jason's look at the T-108 pictures on the review page (Jason)
-- [ ] Build 0.3.1-beta.3: T-109 to T-119, tests first, one merge at a time, the gate after each; pictures of every Pro state at 115% and 130% (Claude)
+- [x] Built 0.3.1-beta.3's tasks: T-109 to T-119 merged one at a time, the gate after each (ten agents in two waves, five at once; T-112 and T-113 by the main session); gate green on main (Claude)
+- [x] Jason's yes to deleting `engine/update.test.ts` (an agent's delete had been denied in its session) (Jason)
+- [ ] Pictures of every Pro state at 115% and 130%: the dev build stopped at 3.9 GB available; Jason: stop here, pictures later (Claude, after Chrome is closed)
 - [ ] 2026-12-01, not before: `npm run snyk:monitor`, once (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
@@ -94,7 +108,65 @@ Running agents only, one row each. A row is removed once the agent is done and i
 |---|---|---|---|---|---|---|
 
 
-## Restart, thirty-second session (written Monday 2026-11-30, afternoon; read this first)
+## Restart, thirty-third session (written Monday 2026-11-30, evening; read this first)
+
+**Where things stand.** Pit Planner Pro is built and merged on local `main` for 0.3.1-beta.3, the launch
+build: T-109 to T-119, each merged with a passing gate. The last gate on `main`: engine 248, gate self-test
+171, Jest 1234, Kotlin 220 (pit-billing 53), Semgrep and Snyk clean. **Nothing is released and no release
+build was made** (Jason: real purchases are tested later on the closed track, after his upload). `origin/main`
+is at `55ae275`; everything after it is local.
+
+**First thing next session: the emulator pictures.** They were not taken. The dev build has to be rebuilt
+(new native module); the build was stopped by the memory watch at 3.9 GB available (Chrome 9.3 GB) and Jason
+said stop, pictures later. When Chrome is closed (about 14 GB available): `npm run device -- --only pro`
+(builds, then runs the new `pro` rig check at 115% and 130%). **That rig check has never run on a device:**
+expect to fix a tap or a wait in `test_pro` (`tools/device/run.sh`). Its pictures land in
+`tools/device/out/1.15/` and `1.3/` as `pro-*.png` (ten states). Then also run `plan,plan-sheets,gear,setup,
+cook,cook-finished,food-details` (today's changes touch them), and take the T-109 picture (Plan with a fire
+time of 11:10 PM at 115% and 130%: three tiles, the time whole, widths now unequal). Put all of it on one
+review page for Jason, with the three guide pictures the new guide section 7 needs (`pro-add-food`,
+`pro-upgrade-sheet`, `pro-gear-row`: slots are comments in `docs/USER-GUIDE.md`).
+
+**What was built (plan: `docs/proposals/2026-11-30-pro-plan.md`, with an "As built" section; TASKS T-109 to
+T-119 have the details):**
+- `src/lib/pro.ts` (rules, `reducePro`), the store's `pro`, `buyPro`, `restorePro`, `redeemPro`,
+  `recheckPro`; one saved `kv` row, `pro`; `"pro": true` flags in `data/foods.json` and `data/cookers.json`.
+- `modules/pit-billing` (Kotlin, Play Billing 9.1.0) behind `src/platform/billing.ts` (`playBilling`).
+- `ProTag`, tagged and dimmed `ListRow` and `PickRow`, `Sheet` with `footerColumn`, `UpgradeSheet`,
+  `ProUpgrade` (the one sheet on the store).
+- The locks: Add food (`FoodPick`), the smoker picker (`SmokerPicker`, Setup and Gear), Start cook
+  (`PlanTab`), the tag on Plan's card; Gear's Pro row; the pellets link out; the update check out.
+- Who had the app before Pro: decided at the first open (`loadPro` in the store). **On the emulators this
+  means the dev build's real database is Pro (it has data) and a fresh database is free.**
+- The dev link `pitplanner://dev/pro?state=free|pro|grandfathered|pending|offline|restore-none|reset`.
+- Docs: INSTALL, README, the guide (new section 7; later sections moved by one) and SPEC are Play only;
+  RELEASING 7b has the Play Console steps and the purchase checks.
+
+**Found on the way, for Jason (Waiting on Jason has them):** the billing library brings `INTERNET` and
+`ACCESS_NETWORK_STATE` into the release, so `INTERNET` stays by his rule; the library reports to Google by
+itself; the Play product needs a "backwards compatible" purchase option.
+
+**Left for 0.3.1-beta.3, in order:** the pictures and Jason's look; then the release build (RELEASING: memory
+check, `--version 0.3.1-beta.3`, `--bundle`, `--verify`: `INTERNET`, `ACCESS_NETWORK_STATE` and
+`com.android.vending.BILLING` in the permission lines; the emulator upgrade from beta.2, which must come up
+with Pro on; the locked-reboot test, whose plan is now chicken wings on the griddle and has not run since
+the change); Jason's upload; T-120 (Play Console); T-121 (license testing on his phone, each step listed
+first); T-122 at launch. `npm run snyk:monitor` on 2026-12-01, once. The release notes draft
+(`docs/release-notes/0.3.1-beta.3.md`) has only the brine line so far.
+
+**Traps found today:**
+- A new agent worktree starts from `origin/main`, not local `main`. Push first, or tell the agent to run
+  `git merge --ff-only main` before it starts (today's agents noticed and did it themselves).
+- An agent whose delete or other action is denied in its session asks the main session to do it. Do not do
+  it for the agent: ask Jason (today: `engine/update.test.ts`, his yes).
+- Free test stores with saved cookers must save `{ ...NO_PRO, checked: true }`, or the first-open check makes
+  them Pro.
+- Worktree `tsc` needs `expo-env.d.ts` copied from the main checkout (git-ignored), or it reports a false
+  error about `global.css`.
+- The memory watch (`rig.sh` in the session scratchpad, the same loop as for the release build) stopped the
+  dev build cleanly; keep running builds under it.
+
+## Restart, thirty-second session (written Monday 2026-11-30, afternoon; superseded where the section above differs)
 
 **Where things stand.** 0.3.1-beta.2 is on Play's closed track, in Google's review (section below).
 **0.3.1-beta.3 is the launch build (Jason, 2026-11-30): the final 0.3.1 goes to production from it.** Its

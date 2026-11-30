@@ -111,28 +111,29 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   written only after the save) goes into 0.3.0 in Sunday's fix window with the share guard (Jason,
   2026-11-18; `docs/after-readout-checklist.md`, "A start that fails shows nothing"). Blocked on: nothing
   after that fix; the words are his.
-- **0.3.1-beta.3 is the launch build (Jason, 2026-11-30):** the final 0.3.1 goes to production on Google
+- **0.3.1-beta.3 is the launch build (Jason, 2026-11-30). Built and merged the same day (T-109 to T-119), gate
+  green on main; not released. Left: his look at the pictures, the release build, T-120, T-121, T-122.** the final 0.3.1 goes to production on Google
   Play from it. In it: Pro and billing (T-110 to T-115, T-117, T-118, T-120, T-121; plan:
   `docs/proposals/2026-11-30-pro-plan.md`), T-089 and T-108 (merged 2026-11-30), T-109, the T-099 wording
   and the docs moved to Play (T-116), the update check off GitHub (T-119), and at launch the APKs off GitHub
   (T-122). T-084, T-085, T-088 and the 130% footer layout are 0.3.2.
-- **T-110** Pro rules and the entitlement check, `isPro` behind `src/platform/` (Jason, 2026-11-30;
+- **T-110** **Done 2026-11-30, in 0.3.1-beta.3.** Pro rules and the entitlement check, `isPro` behind `src/platform/` (Jason, 2026-11-30;
   0.3.1-beta.3). Why: one place decides what is free. Blocked on: his answers to the plan's questions.
-- **T-111** `pit-billing`: Google Play Billing in our own Expo module (0.3.1-beta.3). Why: no third-party
+- **T-111** **Done 2026-11-30, in 0.3.1-beta.3.** `pit-billing`: Google Play Billing in our own Expo module (0.3.1-beta.3). Why: no third-party
   service, so nothing but Play is involved. Blocked on: his yes to the library and the product ID.
-- **T-112** Buy, restore, redeem a code, pending, offline and refund, wired to the module (0.3.1-beta.3).
+- **T-112** **Done 2026-11-30, in 0.3.1-beta.3.** Buy, restore, redeem a code, pending, offline and refund, wired to the module (0.3.1-beta.3).
   Blocked on: T-110, T-111.
-- **T-113** Everyone with the app before Pro gets Pro, by the data the install already has (0.3.1-beta.3).
+- **T-113** **Done 2026-11-30, in 0.3.1-beta.3.** Everyone with the app before Pro gets Pro, by the data the install already has (0.3.1-beta.3).
   Blocked on: T-110, his answer on the rule.
-- **T-114** The upgrade sheet and the locks in Add food (0.3.1-beta.3). Blocked on: T-110, his OK of the
+- **T-114** **Done 2026-11-30, in 0.3.1-beta.3.** The upgrade sheet and the locks in Add food (0.3.1-beta.3). Blocked on: T-110, his OK of the
   mockups and words.
-- **T-115** The locks in the smoker picker, in Setup and in Gear (0.3.1-beta.3). Blocked on: T-114.
-- **T-116** INSTALL, README, guide section 9 and SPEC move from GitHub installs to Play, with the T-099
+- **T-115** **Done 2026-11-30, in 0.3.1-beta.3.** The locks in the smoker picker, in Setup and in Gear (0.3.1-beta.3). Blocked on: T-114.
+- **T-116** **Done 2026-11-30, in 0.3.1-beta.3.** INSTALL, README, guide section 9 and SPEC move from GitHub installs to Play, with the T-099
   wording (0.3.1-beta.3). Blocked on: T-119.
-- **T-117** A shared plan with Pro foods: Start cook asks for Pro (0.3.1-beta.3). Blocked on: T-114.
-- **T-118** Gear's Pro row; "Buy me a bag of pellets" comes out of Gear and Cook finished (0.3.1-beta.3).
+- **T-117** **Done 2026-11-30, in 0.3.1-beta.3.** A shared plan with Pro foods: Start cook asks for Pro (0.3.1-beta.3). Blocked on: T-114.
+- **T-118** **Done 2026-11-30, in 0.3.1-beta.3.** Gear's Pro row; "Buy me a bag of pellets" comes out of Gear and Cook finished (0.3.1-beta.3).
   Blocked on: T-114.
-- **T-119** The in-app update check moves off GitHub releases (0.3.1-beta.3). Why: no more GitHub releases.
+- **T-119** **Done 2026-11-30, in 0.3.1-beta.3.** The in-app update check moves off GitHub releases (0.3.1-beta.3). Why: no more GitHub releases.
   Blocked on: his answers on the check and the internet permission.
 - **T-120** Play Console: the product, the store listing, the privacy policy and Data safety (0.3.1-beta.3;
   Jason, with Claude's text). Blocked on: a build with billing uploaded to the closed track.
@@ -140,7 +141,7 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   (0.3.1-beta.3). Blocked on: T-112, T-120.
 - **T-122** GitHub at launch: the APKs come off the releases (0.3.1; on Jason's yes that day). Why: no APKs
   on GitHub, and an old APK is the one way around the Pro rule. Blocked on: launch day and his yes.
-- **T-109** Plan tab: the Fire smoker tile must not split its time (Jason, 2026-11-30; 0.3.1-beta.3). At 115%
+- **T-109** **Done 2026-11-30, in 0.3.1-beta.3.** Plan tab: the Fire smoker tile must not split its time (Jason, 2026-11-30; 0.3.1-beta.3). At 115%
   "11:10 PM" shows as "11:10 P" and "M". Why: numbers are never cut or split at any font size. Blocked on:
   nothing; pictures at 115% and 130% for him before the merge.
 - **T-108** Cook tab lanes start at now, not at the cook's first step: **merged 2026-11-30, in
