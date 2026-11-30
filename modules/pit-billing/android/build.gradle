@@ -1,0 +1,30 @@
+// pit-billing: Google Play Billing for the one-time product pitplanner_pro (T-111; TECH-DESIGN section 4).
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.mecheng70.pitplanner'
+version = '0.0.0'
+
+android {
+  namespace "io.github.mecheng70.pitplanner.billing"
+  defaultConfig {
+    versionCode 1
+    versionName '0.0.0'
+  }
+}
+
+dependencies {
+  // Google Play Billing Library 9.1.0 (released 2026-06-18): the newest stable version on 2026-11-30, read
+  // that day from https://developer.android.com/google/play/billing/release-notes and
+  // https://developer.android.com/google/play/billing/integrate (Jason, 2026-11-30: version 8 or later).
+  // The plain Java artifact, not billing-ktx: the module uses the listeners, no coroutines.
+  // Its manifest adds com.android.vending.BILLING; its dependency transport-backend-cct 3.1.8 adds INTERNET
+  // and ACCESS_NETWORK_STATE (TECH-DESIGN section 10). Before raising the version, read the release notes
+  // and run PlayCodeTest: it holds Billing.kt's response codes to the library's.
+  implementation 'com.android.billingclient:billing:9.1.0'
+
+  // Plain JUnit: the rules (Billing.kt) run against a fake Google Play, no Android class involved.
+  testImplementation 'junit:junit:4.13.2'
+}
