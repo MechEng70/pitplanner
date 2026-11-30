@@ -28,6 +28,7 @@ import {
   ListRow,
   MoreVert,
   Num,
+  ProTag,
   ResultCard,
   Row,
   Segmented,
@@ -79,7 +80,7 @@ function Gallery() {
   const [oven, setOven] = useState(false);
   // `pitplanner://dev/kit?sheet=form` opens the form sheet directly (T-006 device test sheet-keyboard).
   const { sheet: start } = useLocalSearchParams<{ sheet?: string }>();
-  const [sheet, setSheet] = useState<null | 'one' | 'two' | 'form'>(start === 'form' ? 'form' : null);
+  const [sheet, setSheet] = useState<null | 'one' | 'two' | 'form' | 'column'>(start === 'form' ? 'form' : null);
   const [name, setName] = useState('');
   const [weight, setWeight] = useState('');
 
@@ -312,6 +313,32 @@ function Gallery() {
             <ListRow title="Add a cooker" tone="accent" onPress={() => {}} />
             <ListRow title="Version 0.3.0" subtitle="Plain row, no chevron" wrap />
           </GroupCard>
+          {/* T-114, mockup 01: a Pro food for a free user, dimmed with the tag where the chevron was. */}
+          <ProTag />
+          <GroupCard>
+            <ListRow
+              leading={<Avatar kind="smoker" />}
+              title="Brisket"
+              subtitle="Smoker, by weight"
+              onPress={() => {}}
+            />
+            <ListRow
+              leading={<Avatar kind="smoker" />}
+              title="Tri-tip"
+              subtitle="Smoke and sear, or brisket-style"
+              onPress={() => {}}
+              pro
+              dimmed
+            />
+            <ListRow
+              leading={<Avatar kind="griddle" />}
+              title="Chicken breasts"
+              subtitle="Smoker or griddle"
+              onPress={() => {}}
+              pro
+              dimmed
+            />
+          </GroupCard>
           <Divider />
         </Section>
 
@@ -321,6 +348,9 @@ function Gallery() {
           </Button>
           <Button kind="outline" onPress={() => setSheet('form')}>
             <Text>Open form sheet</Text>
+          </Button>
+          <Button kind="outline" onPress={() => setSheet('column')}>
+            <Text>Open column footer sheet</Text>
           </Button>
           <Card col>
             <EmptyState icon={<Flame size={48} />} title="Nothing planned" body="Add food to plan a cook.">
@@ -332,7 +362,37 @@ function Gallery() {
         </Section>
       </ScrollView>
 
-      {sheet && (
+      {sheet === 'column' && (
+        // T-114, mockup 02: the footer stacked, buttons full width, then the small print.
+        <Sheet
+          title="Pit Planner Pro"
+          onClose={() => setSheet(null)}
+          footerColumn
+          footer={
+            <>
+              <Button block>
+                <Text>
+                  Get Pro, <Num>$4.99</Num>
+                </Text>
+              </Button>
+              <Button kind="outline" block>
+                <Text>Restore purchase</Text>
+              </Button>
+              <Button kind="text" block>
+                <Text>Redeem a code</Text>
+              </Button>
+              <Text variant="caption" tone="secondary" relaxed center>
+                One payment through Google Play. No subscription.
+              </Text>
+            </>
+          }
+        >
+          <Text variant="bodyM" tone="secondary" relaxed>
+            Tri-tip is a Pro food.
+          </Text>
+        </Sheet>
+      )}
+      {sheet && sheet !== 'column' && (
         <Sheet title="Alerts" onClose={() => setSheet(null)} footer={<SheetSave />}>
           <Text variant="bodyM" tone="secondary">
             Back closes the top sheet first.

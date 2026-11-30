@@ -7,6 +7,7 @@ export {
   ChoiceCards,
   Field,
   IconButton,
+  ProTag,
   Segmented,
   SelectField,
   Stepper,

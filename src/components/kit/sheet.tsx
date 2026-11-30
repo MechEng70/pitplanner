@@ -108,6 +108,7 @@ export function FooterScroll({
   fadeTo,
   fill,
   tall,
+  footerColumn,
   contentClassName,
   children,
 }: {
@@ -119,6 +120,8 @@ export function FooterScroll({
   fill?: boolean;
   /** A sheet that keeps its full height (Sheet `tall`): the scroll area takes all the height there is. */
   tall?: boolean;
+  /** The footer's parts one under another, full width (Sheet `footerColumn`); otherwise they share a row. */
+  footerColumn?: boolean;
   contentClassName?: string;
   children: React.ReactNode;
 }) {
@@ -177,7 +180,15 @@ export function FooterScroll({
               <Fade color={to.color} height={FOOT_FADE.height} solidFrom={FOOT_FADE.solidFrom} />
             </View>
             {/* ui.css: .sheet-foot, and for a screen .screen-foot (16 dp above the button, fade included; 12 below). */}
-            <View className={cn('flex-row items-center gap-2 px-4', fill ? 'pb-3 pt-0.5' : 'pb-4 pt-2.5', to.bg)}>
+            <View
+              testID="footer-body"
+              className={cn(
+                footerColumn ? 'flex-col items-stretch' : 'flex-row items-center',
+                'gap-2 px-4',
+                fill ? 'pb-3 pt-0.5' : 'pb-4 pt-2.5',
+                to.bg,
+              )}
+            >
               {footer}
             </View>
           </View>
@@ -196,6 +207,7 @@ export function Sheet({
   title,
   onClose,
   footer,
+  footerColumn,
   flush,
   tall,
   children,
@@ -203,6 +215,9 @@ export function Sheet({
   title: string;
   onClose: () => void;
   footer?: React.ReactNode;
+  /** Stack the footer: its buttons full width, one under another, then any small print (T-114, the upgrade
+   *  sheet). Without it the footer is a row, as on every other sheet. */
+  footerColumn?: boolean;
   flush?: boolean;
   /** Always the full sheet height, whatever the content: a sheet only as tall as its content moves every
    *  control when the content's height changes (T-017 PR-3; Food details, T-019). */
@@ -307,6 +322,7 @@ export function Sheet({
               </View>
               <FooterScroll
                 footer={footer}
+                footerColumn={footerColumn}
                 fadeTo="surface"
                 tall={tall}
                 contentClassName={cn(flush ? 'gap-0' : 'gap-4 px-4 pt-1')}

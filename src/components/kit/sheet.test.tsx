@@ -91,6 +91,44 @@ test('the footer and body both render; a flush sheet still has its title', async
   expect(screen.getByRole('button', { name: 'Start cook' })).toBeOnTheScreen();
 });
 
+// T-114, mockups 02-upgrade-sheet and 05-start-cook-asks-pro: three buttons and small print, one under another.
+test('footerColumn stacks the footer full width; the row footer of other sheets is unchanged', async () => {
+  const footer = (
+    <>
+      <Button block>
+        <Text>Get Pro</Text>
+      </Button>
+      <Button kind="outline" block>
+        <Text>Restore purchase</Text>
+      </Button>
+    </>
+  );
+  const row = await render(
+    <Sheet title="Alerts" onClose={() => {}} footer={footer}>
+      <Text>Body</Text>
+    </Sheet>,
+  );
+  const rowClass = screen.getByTestId('footer-body').props.className as string;
+  expect(rowClass).toContain('flex-row');
+  expect(rowClass).toContain('items-center');
+  await row.unmount();
+  await render(
+    <Sheet title="Pit Planner Pro" onClose={() => {}} footer={footer} footerColumn>
+      <Text>Body</Text>
+    </Sheet>,
+  );
+  const colClass = screen.getByTestId('footer-body').props.className as string;
+  expect(colClass).toContain('flex-col');
+  expect(colClass).toContain('items-stretch');
+  expect(colClass).not.toContain('flex-row');
+  // The same spacing as the row footer: 16 dp sides, 8 dp between, 16 dp under the last.
+  expect(colClass).toContain('gap-2');
+  expect(colClass).toContain('px-4');
+  expect(colClass).toContain('pb-4');
+  expect(screen.getByRole('button', { name: 'Get Pro' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Restore purchase' })).toBeOnTheScreen();
+});
+
 // Regression (T-006 device test sheet-keyboard): edge-to-edge, the Modal window does not resize for the
 // keyboard, so a focused field low in the sheet and the pinned footer ended up under it.
 test('the open keyboard lifts the sheet and shortens it by the keyboard height', async () => {

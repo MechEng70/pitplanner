@@ -2,6 +2,7 @@
 // GroupCard or on a sheet; the whole row is the touch target.
 import * as React from 'react';
 import { Linking, Pressable, View } from 'react-native';
+import { ProTag } from '@/components/kit/controls';
 import { Check, ChevronRight, IconColor } from '@/components/kit/icons';
 import { Text, TextContext, type TextTone } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
@@ -10,26 +11,35 @@ import { colors } from '@/theme/tokens';
 
 const RIPPLE = { color: withAlpha(colors.text, 0.12) };
 
+/** A dimmed row's avatar (proposal 2026-11-30: 45%); its title and line go to the tertiary tone. */
+const DIM = { opacity: 0.45 };
+
 function TitleBlock({
   title,
   subtitle,
   strong,
   accent,
+  dim,
   wrap = true,
 }: {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   strong?: boolean;
   accent?: boolean;
+  dim?: boolean;
   wrap?: boolean;
 }) {
   return (
     <View className="min-w-0 flex-1 basis-0 gap-0.5">
-      <Text variant="bodyL" weight={strong || accent ? '500' : undefined} tone={accent ? 'accent' : undefined}>
+      <Text
+        variant="bodyL"
+        weight={strong || accent ? '500' : undefined}
+        tone={dim ? 'tertiary' : accent ? 'accent' : undefined}
+      >
         {title}
       </Text>
       {subtitle != null ? (
-        <Text variant="label" tone="secondary" relaxed={wrap} clamp={!wrap}>
+        <Text variant="label" tone={dim ? 'tertiary' : 'secondary'} relaxed={wrap} clamp={!wrap}>
           {subtitle}
         </Text>
       ) : null}
@@ -59,6 +69,9 @@ export function GroupLabel({ label, note }: { label: string; note?: string }) {
 /**
  * Leading avatar, title, secondary line, chevron. `href` opens an outside page in the browser; with neither
  * `onPress` nor `href` it is a plain row with no chevron. The subtitle is one line unless `wrap`.
+ * `pro` puts the "Pro" tag where the chevron was, and the subtitle wraps beside it (T-114: at 130% Tri-tip's
+ * line takes two lines). `dimmed` draws the title and line in the tertiary tone and the avatar at 45%; the
+ * tag stays at full strength and the row stays pressable (a locked food opens the upgrade sheet).
  */
 export function ListRow({
   leading,
@@ -69,6 +82,8 @@ export function ListRow({
   trailing,
   tone,
   wrap,
+  pro,
+  dimmed,
 }: {
   leading?: React.ReactNode;
   title: React.ReactNode;
@@ -78,14 +93,30 @@ export function ListRow({
   trailing?: React.ReactNode;
   tone?: 'accent';
   wrap?: boolean;
+  pro?: boolean;
+  dimmed?: boolean;
 }) {
   const tappable = !!(onPress || href);
   const className = 'min-h-[60px] w-full flex-row items-center gap-3.5 px-5 py-2';
+  const end =
+    trailing !== undefined ? (
+      trailing
+    ) : pro ? (
+      <ProTag />
+    ) : tappable ? (
+      <ChevronRight testID="row-chevron" color={colors.text2} />
+    ) : null;
   const body = (
     <>
-      {leading}
-      <TitleBlock title={title} subtitle={subtitle} accent={tone === 'accent'} wrap={!!wrap} />
-      {trailing !== undefined ? trailing : tappable ? <ChevronRight color={colors.text2} /> : null}
+      {dimmed && leading != null ? (
+        <View testID="row-leading" style={DIM}>
+          {leading}
+        </View>
+      ) : (
+        leading
+      )}
+      <TitleBlock title={title} subtitle={subtitle} accent={tone === 'accent'} dim={dimmed} wrap={!!wrap || !!pro} />
+      {end}
     </>
   );
   if (!tappable) return <View className={className}>{body}</View>;
