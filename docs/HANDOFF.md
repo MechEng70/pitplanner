@@ -1,11 +1,11 @@
-# Handoff (2026-11-23, 8:30 PM: T-105 built and checked on the emulator; T-104 and the 0.3.1-beta.2 release on Tuesday; T-089 and T-108 built and parked; Pro and T-039 on Friday)
+# Handoff (2026-11-30: T-104 done; the 0.3.1-beta.2 release build is next; T-089 and T-108 built and parked; Pro decided for beta.3; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** T-104 (Tuesday 2026-11-24), then the 0.3.1-beta.2 release (see "Restart, thirtieth session").
+- **Next:** the 0.3.1-beta.2 release build and its emulator checks (T-104 done 2026-11-30), then Jason's yes for the GitHub prerelease.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -81,34 +81,21 @@ text), `- **Not yours:**`, each with sub-bullets.
 - **Not yours:** the log reads (`dumpsys audio`, the vibrator log) are Claude's, only after your yes to the
   list (`PHONE-BLOCKED` holds); the locked restart check is on the emulator.
 
-### Today (2026-11-23)
+### Today (2026-11-30)
 
-In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing for today.
+In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing for today. Nothing ran from
+2026-11-23 8:30 PM to today: Tuesday's T-104 and release and Friday's T-039 and Pro discussion did not happen.
 
-- [x] T-105 into 0.3.1-beta.2: Play's 14-day test and foreground service rules checked (Claude)
-- [x] T-105 alarm volume (B): TASKS, ROADMAP, SPEC 6, USER-GUIDE 10, T-106 (Claude)
-- [x] The 0.3.1-beta.2 plan written (Claude)
-- [x] Jason's go-ahead and answers on the beta.2 plan (Jason)
-- [x] T-105: shortService checked; systemExempted kept (Claude)
-- [x] T-105a: the ring service, native (Opus agent; merged `bbdf694`)
-- [x] T-105b: the low-volume snackbar (Claude; `ed17e31`)
-- [x] The gate on main: passed (Claude)
-- [x] Emulator checks on the dev build: rig `alarm`, `gear`, `cook` pass at 115%; ring service starts, stops at 1 min, `steps_v2`; snackbar pictures (Claude)
-- [x] T-089 and T-108 built by agents, parked on branches until beta.2 is built (Jason's yes, 2026-11-23)
-- [x] T-039 queued for Friday; Pro discussion moved to Friday; Pro notes written (Claude)
-- [ ] T-104: Tuesday 2026-11-24 (Claude)
+- [x] Usage check: 5-hour 1%, weekly 3% (budget 100%, day 7): wide open (Claude)
+- [x] Dashboard timer started (Claude)
+- [x] Jason's news recorded: beta.1 approved and live on Play; snackbar pictures fine; Pro decided for beta.3; T-039 held; "wrappe" at 130% added to T-108's "At merge" (Claude)
+- [x] T-104: the portrait plugin, tests failing first; the gate passed (`70dfbeb`) (Claude)
+- [x] Release notes drafted; release dry run clean; emulator `pitplanner` holds beta.1 (301301) for the upgrade check (Claude)
+- [ ] Memory for the release build: 10.5 GB available at 9:20 AM, about 14 GB needed (Jason closes apps, or runs the build)
+- [ ] 0.3.1-beta.2 (301302): the APK, the bundle, `--verify` on both (Claude)
+- [ ] Emulator, release APK: upgrade from beta.1, locked reboot, the new lock-screen guide picture (Claude)
+- [ ] Jason's yes, then the tag, the push and the GitHub prerelease (Jason)
 - [ ] Docs and the restart prompt; dashboard timer stopped (Claude)
-- [x] Jason answered T-084, T-085, T-088, T-089, T-090, T-091, T-096, T-097, T-099; T-107 added (Jason)
-- [x] T-099 guide fixes drafted: https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf (23 changes, 3 questions; merged after Jason's OK)
-- [x] T-096 and T-097 review page: https://claude.ai/artifact/YbkxRrZVbhfpj4SBDq5qW7 (private; Claude)
-- [x] T-096 and T-097 looked at by Jason: fine, except the lanes picture: T-108 added (0.3.x) (Jason)
-- [x] DASH-1: map the old dashboard to the new layout (Claude)
-- [x] DASH-2: the shared status line (Claude)
-- [x] DASH-3: the generator, `scripts/dashboard.py` (Claude)
-- [x] DASH-4: the dashboard timer (Claude)
-- [x] DASH-5: the usage log, `docs/design/USAGE.md` (Claude)
-- [x] DASH-6: CLAUDE.md, HANDOFF and DEVELOPING (Claude)
-- [x] DASH-7: generate, check, stop the timer (Claude)
 
 ### Agents
 
