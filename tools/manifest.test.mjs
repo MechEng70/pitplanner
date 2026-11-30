@@ -97,3 +97,11 @@ test('regression (T-104): portrait is not a required feature in either variant, 
     assert.equal(main?.$['android:screenOrientation'], 'portrait', variant);
   }
 });
+
+test('T-111: nothing blocks the billing permission (it comes from the Play Billing Library manifest)', () => {
+  // Gradle merges the library's manifest later; here: no variant removes com.android.vending.BILLING.
+  for (const [variant, m] of Object.entries(manifests)) {
+    const billing = (m['uses-permission'] ?? []).find(p => p.$['android:name'] === 'com.android.vending.BILLING');
+    assert.notEqual(billing?.$['tools:node'], 'remove', variant);
+  }
+});
