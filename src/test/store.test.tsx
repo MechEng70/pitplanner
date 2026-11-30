@@ -49,7 +49,6 @@ test('a new install: first run, default units, an empty Saturday 5 PM draft, not
     rates: {},
     totalHours: {},
     rateLocks: {},
-    update: null,
     history: [],
     records: [],
     cook: null,
@@ -70,7 +69,6 @@ test('every change is in the database at once: a fresh start loads the same stat
     store().setTotalHours('ribs', 5.5);
     store().setRateLock('brisket', true);
     store().setFlags({ rateHintShown: true });
-    store().setUpdate({ checkedAt: NOW, latest: 'v0.3.0', url: null });
     store().setCook(cook);
     store().addRecord(record('a'));
     store().addRecord(record('b'));
@@ -90,6 +88,25 @@ test('every change is in the database at once: a fresh start loads the same stat
   expect(s.records.map(r => r.id)).toEqual(['a', 'b']);
   expect(s.history).toHaveLength(2);
   expect(reopened(db)).toEqual(s);
+});
+
+// T-119 (Jason, 2026-11-30): Google Play updates the app; the store has no update check. An install from before
+// still holds the check's saved row (no migration): it loads with that row ignored, readable or not.
+test.each([
+  [
+    'a found release',
+    { checkedAt: NOW, latest: 'v0.4.0', url: 'https://github.com/MechEng70/pitplanner/releases/tag/v0.4.0' },
+  ],
+  ['an unreadable value', 'soon'],
+])('a database that still holds an old saved update check (%s) loads cleanly', async (_name, old) => {
+  const r = testRepos();
+  r.repos.cookers.save(gear, NOW);
+  r.repos.kv.set('update', old, NOW);
+  const { store } = await mount(r);
+  expect(store().state).toMatchObject({ firstRun: false, gear, units: { temp: 'F', weight: 'lb' } });
+  expect(store().state).not.toHaveProperty('update');
+  expect(store()).not.toHaveProperty('setUpdate');
+  expect(r.repos.quarantined()).toEqual([]);
 });
 
 test('each single change survives a restart on its own', async () => {

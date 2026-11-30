@@ -9,7 +9,6 @@ import { parseDraft } from '../lib/draft.ts';
 import { fmtTemp, type Units } from '../lib/format.ts';
 import { OVEN_HOLD_MIN_F, withSafeHold } from '../lib/gear.ts';
 import type { CookRecord } from '../lib/history.ts';
-import { releaseLink } from '../lib/update.ts';
 import type { LegacyStore } from '../platform/types.ts';
 import type { Db } from './db.ts';
 import { looksLikeCook } from './repos/activeCook.ts';
@@ -17,7 +16,7 @@ import { KINDS, readable } from './repos/cookers.ts';
 import { repos } from './repos/index.ts';
 import { isNum, isObj, isStr, isStrMap, opt, parseJson } from './repos/json.ts';
 import { quarantine } from './repos/quarantine.ts';
-import { parseFlags, parseUnits, parseUpdate } from './repos/settings.ts';
+import { parseFlags, parseUnits } from './repos/settings.ts';
 
 export const IMPORT_KEY = 'legacy_import';
 
@@ -217,9 +216,7 @@ export function importLegacy(db: Db, legacy: LegacyStore, now: number): ImportRe
       // Small things nobody would miss: imported when readable, quarantined when not, never reported.
       const flags = read('flags', null, parseFlags);
       if (flags) r.settings.setFlags(flags, now);
-      const update = read('update', null, parseUpdate);
-      // Gear opens the saved link: only one of Pit Planner's own GitHub release links (T-035, finding 8).
-      if (update) r.settings.setUpdate({ ...update, url: releaseLink(update.url) }, now);
+      // 0.2.0's saved update check is left behind (T-119: the app has none): not read, not quarantined.
 
       if (historyText !== null) {
         const json = parseJson(historyText);

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { fakeAlarms, fakeBilling } from './fakes';
 import type { AlarmRing } from './types';
 
@@ -107,4 +109,23 @@ describe('fakeBilling (T-110)', () => {
     expect(b).toHaveBeenCalledTimes(2);
     expect(billing.listeners()).toBe(1);
   });
+});
+
+// T-119 (Jason, 2026-11-30): the GitHub update check is gone with its HTTP service. Nothing in src/ or app/ may
+// still import them or name their parts (this file excepted, for the names below).
+test('nothing in src/ or app/ uses the removed update check or its HTTP service', () => {
+  const root = join(__dirname, '..', '..');
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap(name => {
+      const p = join(dir, name);
+      return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(name) ? [p] : [];
+    });
+  const gone = [/lib\/update['.]/, /updateWiring/, /platform\/http['.]/, /\.\/http['.]/, /\bfakeHttp\b/, /\bGetJson\b/];
+  const hits = [...files(join(root, 'src')), ...files(join(root, 'app'))]
+    .filter(f => f !== __filename)
+    .flatMap(f => {
+      const text = readFileSync(f, 'utf8');
+      return gone.filter(re => re.test(text)).map(re => `${relative(root, f)}: ${re.source}`);
+    });
+  expect(hits).toEqual([]);
 });

@@ -2,7 +2,6 @@
 // of legacy/src/lib/store.tsx; the write is synchronous, so a change is on disk before the screen redraws.
 // Alarms (T-015): after every change to the running cook the phone's alarm set is replaced as a whole
 // (`syncAlarms`: cancel all, schedule the new set, never a patch), one sync at a time and in order.
-// The update check (T-032) runs from src/lib/updateWiring.ts and saves its result with `setUpdate`.
 // The event log (T-065): cook changes, alarm syncs, alert taps and errors are noted in a capped kv row
 // (src/lib/eventLog.ts) for "Send to developer". Noting one never throws and never changes `state`.
 // Pit Planner Pro (T-110): `pro` is the saved state (kv `pro`, src/lib/pro.ts), Play's price and the note the
@@ -24,7 +23,6 @@ import type { Units } from './format.ts';
 import { logsOf, type CookRecord } from './history.ts';
 import { entitled, reducePro, type OwnedAnswer, type ProEvent, type ProNote, type ProState } from './pro.ts';
 import type { UiState } from './uiState.ts';
-import type { UpdateInfo } from './update.ts';
 
 export type { Draft } from './draft.ts';
 
@@ -35,7 +33,6 @@ export interface AppState {
   rates: Record<string, number>; // foodId -> hr/lb at 225F set by the user
   totalHours: Record<string, number>; // foodId -> saved default total hours on heat
   rateLocks: Record<string, boolean>; // foodId -> saved rate never blends with logged cooks
-  update: UpdateInfo | null; // last update check (SPEC section 10)
   history: CookLog[]; // learned-from logs, derived from records
   records: CookRecord[];
   cook: ActiveCook | null; // running cook, written on every change (reboot restore reads it)
@@ -89,7 +86,6 @@ export function loadState(repos: Repos, now: number): AppState {
     draft: draft.value ?? defaultDraft(now),
     draftLost: draft.corrupt,
     ...repos.rates.load(),
-    update: repos.settings.update(),
     history: logsOf(records),
     records,
     cook: repos.activeCook.load(),
@@ -138,7 +134,6 @@ export interface Store {
   setRate: (foodId: string, hrPerLb: number | null) => void;
   setTotalHours: (foodId: string, hours: number | null) => void;
   setRateLock: (foodId: string, locked: boolean) => void;
-  setUpdate: (u: UpdateInfo) => void;
   /**
    * Apply the Done and +15 min taps made on notifications to the running cook, each once (T-079): read them
    * from the phone without removing them, save the cook with them applied and their ids noted, then tell the
@@ -358,10 +353,6 @@ export function StoreProvider({ repos, clock = Date.now, alarms, billing = NO_BI
       setRateLock(foodId, locked) {
         repos.rates.setLock(foodId, locked, clock());
         commit(repos.rates.load());
-      },
-      setUpdate(update) {
-        repos.settings.setUpdate(update, clock());
-        commit({ update });
       },
       logEvent,
       debugData: () => repos.dump(clock()),

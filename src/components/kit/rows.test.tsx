@@ -155,12 +155,12 @@ test('LinkButton is a link that opens the browser, with a 48 dp target', async (
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await render(
     <LinkButton href="https://example.org/support">
-      <Text>Buy me a bag of pellets</Text>
+      <Text>Open the guide</Text>
     </LinkButton>,
   );
-  const link = screen.getByRole('link', { name: 'Buy me a bag of pellets' });
+  const link = screen.getByRole('link', { name: 'Open the guide' });
   expect(link.props.className).toContain('min-h-[48px]');
-  expect(screen.getByText('Buy me a bag of pellets').props.className).toContain('text-ember-hi');
+  expect(screen.getByText('Open the guide').props.className).toContain('text-ember-hi');
   await fireEvent.press(link);
   expect(open).toHaveBeenCalledWith('https://example.org/support');
   open.mockRestore();

@@ -1,6 +1,6 @@
 // Cook finished (mockup 15), a port of legacy/src/screens/cook/FinishScreen.tsx: planned vs actual per food,
-// what the cook does to each food's rate, notes, Save to history or Discard, and the support link the first
-// time this screen is ever reached. Save writes one history record; Discard writes nothing. Neither touches
+// what the cook does to each food's rate, notes, Save to history or Discard ("Buy me a bag of pellets" came
+// out in T-118). Save writes one history record; Discard writes nothing. Neither touches
 // a record that is already saved (T-064: only Remove on Cook history removes one). `onClose` runs after
 // either; the caller ends the cook and goes to Plan. "Back to the cook" (T-063; not in the mockup, approved by
 // Jason, 2026-11-15) shows only while a Done on Serve can still be taken back; `onBack` does it.
@@ -14,7 +14,6 @@ import {
   Fill,
   GroupCard,
   InfoRow,
-  LinkButton,
   Num,
   Nums,
   Row,
@@ -29,7 +28,6 @@ import { fmtDuration, fmtRate, type Units } from '@/lib/format';
 import { rules } from '@/lib/rules';
 import { useStore } from '@/lib/store';
 
-export const SUPPORT_URL = 'https://buymeacoffee.com/PitPlanner';
 const dateFmt = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
 
 export function FinishScreen({
@@ -44,7 +42,7 @@ export function FinishScreen({
   /** Serve was marked Done by mistake: the caller takes that Done back and shows Live cook again. */
   onBack: () => void;
 }) {
-  const { state, addRecord, setFlags } = useStore();
+  const { state, addRecord } = useStore();
   // Read once: the summary does not move while the notes are typed.
   const [summary] = useState(() => summarize(rules, cook, now()));
   const [notes, setNotes] = useState('');
@@ -58,14 +56,10 @@ export function FinishScreen({
       else next.delete(itemId);
       return next;
     });
-  // Shown once, ever: on the first cook that reaches this screen.
-  const [support] = useState(!state.flags.supportShown);
-
   const finish = (keep: boolean) => {
     if (busy) return;
     setBusy(true);
     if (keep) addRecord(toRecord(summary, cook, notes, String(cook.startedAt), keepRate));
-    if (support) setFlags({ ...state.flags, supportShown: true });
     onClose();
   };
 
@@ -76,7 +70,7 @@ export function FinishScreen({
       subtitle={<Nums text={summary.served} />}
       footer={
         // Fill: the footer is a row, so without it the column is only as wide as its widest line, and Save to
-        // history shrank to the width of Discard this cook on every cook after the first (no support link).
+        // history shrank to the width of Discard this cook.
         <Fill>
           <Stack gap={4}>
             <Button block disabled={busy} onPress={() => finish(true)}>
@@ -86,11 +80,6 @@ export function FinishScreen({
               <Button kind="text" tone="danger" disabled={busy} onPress={() => finish(false)}>
                 <Text>Discard this cook</Text>
               </Button>
-              {support ? (
-                <LinkButton href={SUPPORT_URL}>
-                  <Text>Buy me a bag of pellets</Text>
-                </LinkButton>
-              ) : null}
             </Row>
             {/* Always on its own line, so the row above never wraps because of it (Jason, 2026-11-15). */}
             {serveUndoable(cook) ? (

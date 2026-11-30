@@ -1,15 +1,13 @@
 // Cook finished (mockup 15) and the way to it (T-023), on the cook of mockup 12 over a real database with the
 // fake phone alarms: End cook in Cook options, Done on the Serve step, Save to history, Discard, the notes
-// and the support link that shows once.
+// and no "Buy me a bag of pellets" link (T-118, Jason, 2026-11-30).
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { Linking } from 'react-native';
 import { SHEET_OUT_MS } from '@/components/kit/sheet';
 import { doneStep, dueAt, pending, type ActiveCook } from '@/lib/cook';
 import { fakeAlarms, fakeResume } from '@/platform/fakes';
 import { AT_1023, MIN, cookAt, cookGear, cookMenu } from '@/test/cook';
 import { storeWrapper, testRepos } from '@/test/store';
 import { CookFlow } from './CookFlow';
-import { SUPPORT_URL } from './FinishScreen';
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
@@ -87,7 +85,7 @@ describe('the way to Cook finished', () => {
 });
 
 describe('Cook finished (mockup 15)', () => {
-  test('planned vs actual per food, the rate update, the notes box and the three actions', async () => {
+  test('planned vs actual per food, the rate update, the notes box and the two actions', async () => {
     await show(doneOnTime(cookAt(AT_1023)), SERVE);
     await endCook();
     expect(screen.getByText('Served at 5:00 PM, on time.')).toBeOnTheScreen();
@@ -111,7 +109,7 @@ describe('Cook finished (mockup 15)', () => {
     expect(screen.getByLabelText('Notes for next time').props.placeholder).toBe('Wind, wood, what you would change');
     expect(button('Save to history')).toBeEnabled();
     expect(button('Discard this cook')).toBeEnabled();
-    expect(screen.getByRole('link', { name: 'Buy me a bag of pellets' })).toBeOnTheScreen();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 
   // Jason, 2026-11-17: a food name keeps its own capitals mid-sentence ("st. louis ribs" was wrong). No food
@@ -265,32 +263,28 @@ describe('Back to the cook', () => {
   });
 });
 
-describe('the support link', () => {
-  test('opens the support page in the browser', async () => {
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    await show(cookAt(AT_1023), AT_1023);
+// T-118 (Jason, 2026-11-30): "Buy me a bag of pellets" is gone, on the first cook as on every other.
+describe('no pellets link', () => {
+  test.each([
+    ['the first cook to reach it', {}],
+    ['a later cook', { supportShown: true, rateHintShown: true }],
+  ])('%s: no "Buy me a bag of pellets" and no link; Discard this cook is where it was', async (_, flags) => {
+    await show(cookAt(AT_1023), AT_1023, flags);
     await endCook();
-    await fireEvent.press(screen.getByRole('link', { name: 'Buy me a bag of pellets' }));
-    expect(open).toHaveBeenCalledWith(SUPPORT_URL);
-    expect(SUPPORT_URL).toBe('https://buymeacoffee.com/PitPlanner');
-    open.mockRestore();
+    expect(screen.queryByText(/Buy me a bag of pellets/)).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
+    // Discard sits in the footer row under Save to history, as before.
+    const discard = button('Discard this cook');
+    const footerRow = discard.parent!;
+    expect(within(footerRow).getByRole('button', { name: 'Discard this cook' })).toBe(discard);
+    expect(within(footerRow).queryByRole('button', { name: 'Save to history' })).toBeNull();
   });
 
-  test.each(['Save to history', 'Discard this cook'])('is marked as shown after %s', async name => {
-    const { repos } = await show(cookAt(AT_1023), AT_1023);
+  test.each(['Save to history', 'Discard this cook'])('%s leaves the saved flags as they were', async name => {
+    const { repos } = await show(cookAt(AT_1023), AT_1023, { rateHintShown: true });
     await endCook();
     await fireEvent.press(button(name));
     await act(async () => {});
-    expect(repos.settings.flags()).toEqual({ supportShown: true });
-  });
-
-  test('is not shown again once it has been shown, and the other flags are kept', async () => {
-    const { repos } = await show(cookAt(AT_1023), AT_1023, { supportShown: true, rateHintShown: true });
-    await endCook();
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(button('Discard this cook')).toBeOnTheScreen();
-    await fireEvent.press(button('Discard this cook'));
-    await act(async () => {});
-    expect(repos.settings.flags()).toEqual({ supportShown: true, rateHintShown: true });
+    expect(repos.settings.flags()).toEqual({ rateHintShown: true });
   });
 });

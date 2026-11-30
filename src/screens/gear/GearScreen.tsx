@@ -2,19 +2,20 @@
 // version. The Units row and the Home Assistant row without a chevron are the 0.2.0 screen's (Jason approved
 // both). A cooker's sheet (`onCooker`, T-027) comes in as a prop the route does not pass yet; until then
 // those rows do nothing. Cook rates opens Cook history (`onHistory`, T-028; HistoryScreen.tsx).
-// The "Update available" row shows what the last update check saved (`state.update`); the check is T-032.
+// No "Update available" row: Google Play updates the app (T-119; Jason, 2026-11-30).
 // Export my data and Restore from a file (T-036; Jason, 2026-11-16, mockup 16): the data file
 // (src/lib/dataFile.ts) through the share sheet, and back through the system file picker, a confirm sheet and
 // the store's restore. Refusals, a failed share and the restored counts show in a sheet with OK
 // (ImportNotice), as Plan shows "Couldn't share" and "This file is not a Pit Planner plan.".
-import { useRef, useState } from 'react';
+// Pit Planner Pro (T-118, mockups 06 and 07): the last row of the App card, where "Buy me a bag of pellets"
+// was. Free, it opens the upgrade sheet (ProUpgrade); with Pro on it says so and is not tappable.
+import { useRef, useState, type ReactNode } from 'react';
 import type { Cookers } from '../../../engine/types';
 import { lbToKg } from '../../../engine/units';
 import {
   Avatar,
   Bell,
   Button,
-  Cup,
   Download,
   Field,
   FootLine,
@@ -41,8 +42,7 @@ import { hasHopper, smokerTypeInfo } from '@/lib/gear';
 import { rateRows, ratesSummary } from '@/lib/historyView';
 import { confirmText, leftOutText, refusalText, restoredText, type Refusal } from '@/lib/restoreText';
 import { rules } from '@/lib/rules';
-import { useStore } from '@/lib/store';
-import { availableUpdate, RELEASES_PAGE } from '@/lib/update';
+import { useStore, type ProView } from '@/lib/store';
 import {
   allGranted,
   type AlarmService,
@@ -55,11 +55,13 @@ import {
 import { AddCooker, type CookerKind } from '@/screens/shared/AddCooker';
 import { AlertChecks, BatteryNote, TestAlertButton, useAlarmStatus } from '@/screens/shared/AlertChecks';
 import { ImportNotice } from '@/screens/shared/ImportNotice';
+import { ProUpgrade } from '@/screens/shared/ProUpgrade';
+import type { UpgradeReason } from '@/screens/shared/UpgradeSheet';
 
-export const SUPPORT_URL = 'https://buymeacoffee.com/PitPlanner';
 /** Taps on the version that open the hidden test screen. */
 export const DEBUG_TAPS = 5;
 const KINDS: CookerKind[] = ['smoker', 'griddle', 'oven'];
+const GEAR_REASON: UpgradeReason = { kind: 'gear' };
 
 /** A failed Export my data (Jason, 2026-11-16; as "Couldn't share" on Plan). */
 export const EXPORT_FAILED = { title: "Couldn't export", body: 'Your data was not shared. Try again.' };
@@ -71,6 +73,7 @@ type Open =
   | 'add'
   | 'alerts'
   | 'units'
+  | 'pro'
   | { kind: 'confirm'; check: Checked }
   | { kind: 'notice'; title: string; body: string }
   | null;
@@ -106,7 +109,7 @@ export function GearScreen({
   /** The export's time and the reader's "now"; tests pass a fixed one. */
   now?: () => number;
 }) {
-  const { state, setUnits, restoreData, logEvent } = useStore();
+  const { state, pro, setUnits, restoreData, logEvent } = useStore();
   const { gear, units } = state;
   const [open, setOpen] = useState<Open>(null);
   const [status, refresh] = useAlarmStatus(permissions, onResume);
@@ -114,7 +117,6 @@ export function GearScreen({
   const close = () => setOpen(null);
   const missing = KINDS.filter(k => !gear[k]);
 
-  const update = availableUpdate(state.update, version);
   const rateLine = ratesSummary(
     rateRows(rules, state.history, gear.smoker?.id ?? 'none', state.rates, state.totalHours, state.rateLocks),
     units,
@@ -271,19 +273,6 @@ export function GearScreen({
       <Stack gap={8}>
         <Heading label="App" />
         <GroupCard>
-          {update ? (
-            <ListRow
-              leading={
-                <IconAvatar tone="ok">
-                  <AvatarText text="new" />
-                </IconAvatar>
-              }
-              title="Update available"
-              wrap
-              subtitle={`Version ${update}. Download it in your browser, then open it to install.`}
-              href={state.update?.url ?? RELEASES_PAGE}
-            />
-          ) : null}
           <ListRow
             leading={
               <IconAvatar tone={!status || allGranted(status) ? 'ok' : 'warn'}>
@@ -318,13 +307,13 @@ export function GearScreen({
           <ListRow
             leading={
               <IconAvatar tone="gold">
-                <Cup />
+                <AvatarText text="pro" tone="gold" />
               </IconAvatar>
             }
-            title="Buy me a bag of pellets"
+            title="Pit Planner Pro"
             wrap
-            subtitle="If the app saved your brisket"
-            href={SUPPORT_URL}
+            subtitle={proLine(pro)}
+            onPress={pro.isPro ? undefined : () => setOpen('pro')}
           />
         </GroupCard>
       </Stack>
@@ -346,6 +335,7 @@ export function GearScreen({
       {typeof open === 'object' && open?.kind === 'confirm' ? (
         <ReplaceSheet check={open.check} onReplace={() => replace(open.check)} onClose={close} />
       ) : null}
+      <ProUpgrade reason={open === 'pro' ? GEAR_REASON : null} onClose={close} />
       {typeof open === 'object' && open?.kind === 'notice' ? (
         <ImportNotice title={open.title} body={open.body} onClose={close} />
       ) : null}
@@ -361,16 +351,34 @@ function Heading({ label }: { label: string }) {
   );
 }
 
+const AVATAR_TEXT = {
+  ok: { variant: 'tile', tone: 'ok' },
+  // "pro" (mockups 06 and 07): gold on the gold disc, at 14 so it stays inside the 40 pt circle at 130%.
+  gold: { variant: 'body', tone: 'warn' },
+} as const;
+
 /**
- * Letters in place of an icon in an IconAvatar ("hr", "new"; ui.css .avatar-text). Decoration, like an icon:
- * hidden from TalkBack, so the row reads as its title and line.
+ * Letters in place of an icon in an IconAvatar ("hr", "pro"; ui.css .avatar-text). Decoration, like an
+ * icon: hidden from TalkBack, so the row reads as its title and line.
  */
-function AvatarText({ text }: { text: string }) {
+function AvatarText({ text, tone = 'ok' }: { text: string; tone?: keyof typeof AVATAR_TEXT }) {
+  const t = AVATAR_TEXT[tone];
   return (
-    <Text variant="tile" weight="700" tone="ok" aria-hidden>
+    <Text variant={t.variant} weight="700" tone={t.tone} aria-hidden>
       {text}
     </Text>
   );
+}
+
+/**
+ * The Pro row's line (Jason, 2026-11-30). Free: what Pro gives and Play's price, as one Num so it is never cut
+ * or split (at 130% the line wraps before it). Pro on: a thank-you, worded for someone who had the app first.
+ */
+function proLine(pro: ProView): ReactNode {
+  if (pro.state.grandfathered) return 'On. You had Pit Planner before Pro. Thank you.';
+  if (pro.isPro) return 'On. Thank you.';
+  if (!pro.price) return 'All foods and every smoker';
+  return ['All foods and every smoker, ', <Num key="price">{pro.price}</Num>];
 }
 
 /** A temp, weight, size or rate with its unit, as the format helpers write them. */

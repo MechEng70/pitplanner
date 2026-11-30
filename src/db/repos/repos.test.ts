@@ -64,23 +64,19 @@ describe('settings (kv)', () => {
   test('defaults when nothing is saved', () => {
     expect(r.settings.units()).toEqual({ temp: 'F', weight: 'lb' });
     expect(r.settings.flags()).toEqual({});
-    expect(r.settings.update()).toBeNull();
     expect(r.settings.draft()).toBeNull();
   });
 
-  test('units, flags, update and draft round-trip; a second save replaces the first', () => {
+  test('units, flags and draft round-trip; a second save replaces the first', () => {
     r.settings.setUnits({ temp: 'C', weight: 'kg' }, NOW);
     r.settings.setFlags({ rateHintShown: true }, NOW);
-    const url = 'https://github.com/MechEng70/pitplanner/releases/tag/v0.3.0';
-    r.settings.setUpdate({ checkedAt: NOW, latest: 'v0.3.0', url }, NOW);
     const draft: Draft = { mode: 'readyBy', at: saturday.at, pitTempF: 225, items: saturday.items };
     r.settings.setDraft(draft, NOW);
     r.settings.setDraft({ ...draft, pitTempF: 250 }, NOW + 1);
     expect(r.settings.units()).toEqual({ temp: 'C', weight: 'kg' });
     expect(r.settings.flags()).toEqual({ rateHintShown: true });
-    expect(r.settings.update()).toEqual({ checkedAt: NOW, latest: 'v0.3.0', url });
     expect(r.settings.draft()).toEqual({ ...draft, pitTempF: 250 });
-    expect(db.all('SELECT key FROM kv')).toHaveLength(4);
+    expect(db.all('SELECT key FROM kv')).toHaveLength(3);
   });
 
   test.each([
@@ -89,21 +85,28 @@ describe('settings (kv)', () => {
     ['not an object', '[1,2]'],
     ['null', 'null'],
   ])('corrupt values read as the default: %s', (_name, value) => {
-    for (const key of ['units', 'flags', 'update', 'draft']) r.kv.set(key, 'x', NOW);
+    for (const key of ['units', 'flags', 'draft']) r.kv.set(key, 'x', NOW);
     corrupt('UPDATE kv SET value = ?', [value]);
     expect(r.settings.units()).toEqual({ temp: 'F', weight: 'lb' });
     expect(r.settings.flags()).toEqual({});
-    expect(r.settings.update()).toBeNull();
     expect(r.settings.draft()).toBeNull();
   });
 
-  // T-035: a link saved before the save-time check (an alpha) is checked again on read, by the same rule.
-  test('a stored update link that is not a Pit Planner release link reads back as no link', () => {
-    const good = 'https://github.com/MechEng70/pitplanner/releases/download/v0.3.0/pitplanner.apk';
-    r.kv.set('update', { checkedAt: NOW, latest: 'v0.3.0', url: 'https://example.com/r' }, NOW);
-    expect(r.settings.update()).toEqual({ checkedAt: NOW, latest: 'v0.3.0', url: null });
-    r.kv.set('update', { checkedAt: NOW, latest: 'v0.3.0', url: good }, NOW + 1);
-    expect(r.settings.update()).toEqual({ checkedAt: NOW, latest: 'v0.3.0', url: good });
+  // T-119 (Jason, 2026-11-30): the update check is gone. An install from before keeps its saved "update" row;
+  // nothing reads it, so it changes nothing and breaks nothing. No migration (migrations are frozen).
+  test.each([
+    [
+      'a found release',
+      { checkedAt: NOW, latest: 'v0.4.0', url: 'https://github.com/MechEng70/pitplanner/releases/tag/v0.4.0' },
+    ],
+    ['an unreadable value', 'soon'],
+  ])('an old saved update check (%s) is ignored', (_name, old) => {
+    r.kv.set('update', old, NOW);
+    expect(r.settings.units()).toEqual({ temp: 'F', weight: 'lb' });
+    expect(r.settings.flags()).toEqual({});
+    expect(r.settings.draft()).toBeNull();
+    expect(Object.keys(r.settings).filter(k => /update/i.test(k))).toEqual([]);
+    expect(r.quarantined()).toEqual([]);
   });
 
   test('a draft with one bad item is dropped whole, not half-loaded', () => {

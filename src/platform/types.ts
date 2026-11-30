@@ -185,12 +185,6 @@ export interface BillingService {
   onChange(fn: () => void): Unsubscribe;
 }
 
-/**
- * An anonymous GET that reads JSON (the update check): no cookies or credentials, only the headers given.
- * Rejects when there is no answer (offline, timeout); `json` is null when the answer is not ok.
- */
-export type GetJson = (url: string, headers: Record<string, string>) => Promise<{ ok: boolean; json: unknown }>;
-
 /** What "Send to developer" says about the app and the phone (T-065). Nothing that names the person. */
 export interface DeviceFacts {
   appVersion: string;
