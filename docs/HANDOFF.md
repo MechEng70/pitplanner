@@ -1,11 +1,11 @@
-# Handoff (2026-11-30, evening: Pro is built and merged for 0.3.1-beta.3, T-109 to T-119, gate green on main; not released; next Jason's look at the pictures, the release build, Play Console and license testing; 0.3.1-beta.2 is in Google's review; no GitHub releases; T-039 held)
+# Handoff (2026-11-30, 6:55 PM: 0.3.1-beta.3 (301303) is built, verified and checked on the emulators, with Pro; not uploaded; next Jason's look at the review page, his upload to the closed track, Play Console for Pro, Data safety and the privacy policy, then license testing; 0.3.1-beta.2 is in Google's review; no GitHub releases; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** Jason's look at the Pro screens (pictures), then the 0.3.1-beta.3 release build, his upload and the Play Console steps (T-120), license testing (T-121); snyk monitor on 2026-12-01.
+- **Next:** Jason: look at the Pro screens on the review page, upload the 0.3.1-beta.3 bundle to the closed track, Play Console for Pro, Data safety and the privacy policy (T-120); then license testing (T-121); snyk monitor on 2026-12-01.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -20,6 +20,18 @@ Only what blocks 0.3.1 (beta.3 and production) and needs Jason (Jason, 2026-11-3
 dashboard shows the first five and folds the rest. Remove an item when it is settled. Anything for 0.4.0 or
 later goes in "Later" below. Anything with nothing for Jason to do goes under Today or the Next line.
 
+- **Look at the built Pro screens, about 5 minutes:** https://claude.ai/artifact/V76Mzq9AYMUHP4UA3ipYRz,
+  "Built: the real screens" (every Pro state at 115% and 130%, and T-109's tile) and "The release build".
+  Judge: each matches its mockup, nothing cut or split, the words read right.
+- **Upload 0.3.1-beta.3 to Play's closed track:** `release/pitplanner-0.3.1-beta.3.aab` (version code
+  301303, SHA-256 `13c940b376e95002c69af9b86ed2519f241b9625af36dc694469e524d8400c52`). The Play text (421
+  characters) is in `docs/release-notes/0.3.1-beta.3.md`. Play will show two new permissions:
+  `com.android.vending.BILLING` and `ACCESS_NETWORK_STATE`.
+- **Data safety and the privacy policy:** the Data safety answers are in
+  `docs/proposals/2026-11-30-pro-plan.md` ("Data safety form"); one line there is worth your look before
+  you submit (the billing library's own reporting to Google). The privacy policy change is
+  `docs/proposals/2026-11-30-privacy-policy.patch`, for `MechEng70/pitplanner-site`: not applied. Say the
+  word and Claude applies and pushes it there, or apply it yourself (`git apply -p1`).
 - **Play Console for Pro, after the 0.3.1-beta.3 bundle is uploaded (T-120):** product `pitplanner_pro`
   (name "Pit Planner Pro", $4.99, United States, with a "backwards compatible" purchase option, or the app
   sees no price), license testers, one promo code per tester. Steps: `docs/RELEASING.md` 7b.
@@ -51,7 +63,27 @@ Every hands-on test Jason owes, kept current; remove a test when he reports it. 
 `- **Minutes:**`, `- **When:**`, and `- **Do:**`, `- **Judge:**` (what he judges, against which picture or
 text), `- **Not yours:**`, each with sub-bullets.
 
-Nothing owed today. T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done").
+T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done").
+
+#### License testing of Pro on the closed track (T-121)
+
+- **Minutes:** about 20, on your phone. Claude lists each step first.
+- **When:** after 0.3.1-beta.3 is live on the closed track and the product `pitplanner_pro` is active
+  (T-120), with your Google account under License testing.
+- **Do:**
+  - Buy Pro with the test card; close and reopen the app; turn on airplane mode and reopen.
+  - Refund the test purchase in Play Console, then open the app with network on.
+  - Restore purchase, on the buying account and on one without it.
+  - Buy with the slow test card. Redeem a promo code on a fresh install.
+- **Judge:**
+  - After buying: "Pro is on. Thank you.", the six foods open, Gear's row reads "On. Thank you."; still on
+    after a restart and in airplane mode.
+  - After the refund: Pro is off at the next start with network; a running cook is not stopped.
+  - Restore: "Pro is back on." or "No purchase found on this Google account."
+  - The slow card: "Payment pending. Pro turns on when Google Play finishes it.", then on.
+  - Your own phone, which had the app before: "On. You had Pit Planner before Pro. Thank you." without buying.
+- **Not yours:** the fake states, the upgrade from beta.2, a clean install and the locked reboot: done on
+  the emulators, all pass.
 
 ### Today (2026-11-30)
 
@@ -80,10 +112,16 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] Pro mockups: nine states at 115% and 130% (Opus agent, 10:55 to 11:04; merged `18cd75e`) (Claude)
 - [x] The Pro plan (`docs/proposals/2026-11-30-pro-plan.md`), tasks T-110 to T-122, the review page (Claude)
 - [x] Jason's answers to the plan's 21 questions: yes to all recommended, with three changes (INTERNET only if the merged manifest is free of it; the address question settled; "Every food: ...") (Jason)
-- [ ] Jason's look at the T-108 pictures on the review page (Jason)
+- [x] Jason's look at the T-108 pictures on the review page: approved, T-108 done (Jason)
 - [x] Built 0.3.1-beta.3's tasks: T-109 to T-119 merged one at a time, the gate after each (ten agents in two waves, five at once; T-112 and T-113 by the main session); gate green on main (Claude)
 - [x] Jason's yes to deleting `engine/update.test.ts` (an agent's delete had been denied in its session) (Jason)
-- [ ] Pictures of every Pro state at 115% and 130%: the dev build stopped at 3.9 GB available; Jason: stop here, pictures later (Claude, after Chrome is closed)
+- [x] Jason's answers: push main; Internet stays; Data safety declares Purchase history; the privacy policy patch drafted for the site repo, not applied (Claude)
+- [x] Step 1: the dev build rebuilt; the `pro` and `plan` rig checks pass at 115% and 130%; every Pro state pictured; T-109's tile holds "11:10 PM" on one line (`8686b8c`) (Claude)
+- [x] Step 2: an install with data is Pro, a clean install is free, on the dev build and on the release build; three rig taps fixed (they landed on pinned buttons); setup, gear, cook-finished, plan-sheets, cook and food-details pass at both sizes (`70e1aab`) (Claude)
+- [x] Step 4: the guide's three Pro pictures and a new Gear picture; the 0.3.1-beta.3 release notes, Play text 421 characters (`73f82eb`) (Claude)
+- [x] Step 5: 0.3.1-beta.3 (301303) built from `73f82eb`: APK and bundle, `--verify` on both; two permissions added against beta.2 (`com.android.vending.BILLING`, `ACCESS_NETWORK_STATE`), none removed; the emulator upgrade from beta.2 comes up with Pro on (Claude)
+- [x] Step 3: the locked-reboot test with the wings plan on the beta.3 APK: PASS 6 of 6 (first try stopped at its 20 minute guard; serve brought 3 minutes nearer, T-100) (Claude)
+- [ ] Look at the built Pro screens on the review page; upload the bundle; Play Console, Data safety, the privacy policy (Jason)
 - [ ] 2026-12-01, not before: `npm run snyk:monitor`, once (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
@@ -95,7 +133,51 @@ Running agents only, one row each. A row is removed once the agent is done and i
 |---|---|---|---|---|---|---|
 
 
-## Restart, thirty-third session (written Monday 2026-11-30, evening; read this first)
+## Restart, thirty-fourth session (written Monday 2026-11-30, 6:55 PM; read this first)
+
+**Where things stand.** 0.3.1-beta.3 (version code 301303), the launch build with Pit Planner Pro, is built
+from `73f82eb` and checked. **It is not uploaded: every Play step is Jason's.** `main` is pushed.
+
+- Files (git-ignored, in `release/`): `pitplanner-0.3.1-beta.3.aab` (SHA-256
+  `13c940b376e95002c69af9b86ed2519f241b9625af36dc694469e524d8400c52`), `-mapping.txt`,
+  `-manifest-merger-report.txt`, and `pitplanner-0.3.1-beta.3.apk` (SHA-256
+  `d02918cb552eccae394b25d247295c4990e18dcb570b25780286de53c546057c`, emulator tests only).
+- `--verify` passes on both (give it the version: `npm run release -- --version 0.3.1-beta.3 --verify
+  <file>`; without `--version` it compares with package.json and says WRONG PACKAGE OR VERSION).
+- Permissions against beta.2: `com.android.vending.BILLING` (the billing library) and
+  `android.permission.ACCESS_NETWORK_STATE` (its dependency `transport-backend-cct`) are new; none removed;
+  `INTERNET` stays (Jason's rule; the same dependency declares it too).
+- Emulator, release APK: over beta.2 with data, Pro is on ("On. You had Pit Planner before Pro. Thank
+  you.", no tag in Add food); a clean install is free; the locked-reboot test passes 6 of 6 with the wings
+  plan; Get Pro with no Google Play says "Can't reach Google Play. Try again when you're online."
+- Rig, dev build, 115% and 130%: `pro`, `plan`, `plan-sheets`, `gear`, `setup`, `cook`, `cook-finished`,
+  `food-details` all pass. Pictures: `tools/device/out/pro-2026-11-30/` and the review page,
+  https://claude.ai/artifact/V76Mzq9AYMUHP4UA3ipYRz.
+- The last gate on `main`: all six steps pass.
+
+**Next, in order.** Jason's look at the review page; his upload of the bundle with the Play text from
+`docs/release-notes/0.3.1-beta.3.md`; T-120 in Play Console (`docs/RELEASING.md` 7b: the product with a
+"backwards compatible" purchase option, license testers, promo codes, Data safety, the store listing lines);
+the privacy policy patch on the site repo (not applied; needs his word); T-121 license testing on his phone
+(Testing needed from you has the steps); T-122 at launch. `npm run snyk:monitor` on 2026-12-01, once.
+
+**Open, small, for Jason to say:** the guide's `setup-picker.png` and `plan-add-food.png` (sections 2 and 3)
+show the lists without Pro tags, which is what someone who had the app sees; a new free install sees the
+tags, shown in section 7. Retake them with the tags or leave them.
+
+**Traps found today:**
+- A control behind a pinned button counts as "on screen" for the rig and the tap lands on the button
+  (Add food behind Start cook, the test alert line behind Finish setup, Keep behind Save to history):
+  `scroll_bottom` first. Layout changes move things under the pinned buttons at 115% and 130%.
+- The dev app on the `pitplanner` emulator is on the battery allowlist again (`dumpsys deviceidle whitelist
+  +io.github.mecheng70.pitplanner.debug`), so Gear reads "All set" in pictures. The release app on
+  `pitplanner-lock` is not, by the test's design.
+- `pitplanner-lock` is left with a wings cook running; the locked-reboot test clears the app's data at its
+  next start.
+- The `pitplanner` emulator now has 0.3.1-beta.3 over beta.2's data (Pro from before). For a later "upgrade
+  from beta.2" test, install beta.2 on another emulator first; do not uninstall here without Jason's yes.
+
+## Restart, thirty-third session (written Monday 2026-11-30, evening; superseded by the section above)
 
 **Where things stand.** Pit Planner Pro is built and merged on local `main` for 0.3.1-beta.3, the launch
 build: T-109 to T-119, each merged with a passing gate. The last gate on `main`: engine 248, gate self-test

@@ -112,7 +112,8 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   2026-11-18; `docs/after-readout-checklist.md`, "A start that fails shows nothing"). Blocked on: nothing
   after that fix; the words are his.
 - **0.3.1-beta.3 is the launch build (Jason, 2026-11-30). Built and merged the same day (T-109 to T-119), gate
-  green on main; not released. Left: his look at the pictures, the release build, T-120, T-121, T-122.** the final 0.3.1 goes to production on Google
+  green on main. The release build (301303) was made and checked on the emulators the same evening; not
+  uploaded. Left: his look at the pictures, his upload, T-120, T-121, T-122.** the final 0.3.1 goes to production on Google
   Play from it. In it: Pro and billing (T-110 to T-115, T-117, T-118, T-120, T-121; plan:
   `docs/proposals/2026-11-30-pro-plan.md`), T-089 and T-108 (merged 2026-11-30), T-109, the T-099 wording
   and the docs moved to Play (T-116), the update check off GitHub (T-119), and at launch the APKs off GitHub

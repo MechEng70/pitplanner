@@ -140,10 +140,11 @@ log "    installed, data cleared, notifications allowed, font scale 1.15"
 # Serve a little over an hour out, on a 5 minute mark: under an hour the app moves a shared plan to the same
 # weekday next week (suggestServe). A free food (T-117: a clean install has no Pro, and Start cook on a plan
 # with a Pro food asks for it): chicken wings on the griddle, rest 5 minutes. Its steps are the griddle at 50
-# minutes before serve, on at 35 and off at 5, so with Setup done the first one is due a few minutes from now
-# (the same clock time as the breasts plan this replaced, whose first step was 45 minutes before a serve set
-# 5 minutes earlier).
-SERVE_MS=$(((($(date +%s) + 68 * 60) / 300 + 1) * 300 * 1000))
+# minutes before serve, on at 35 and off at 5. Serve is 65 to 70 minutes from here, so the first step is 15
+# to 20 minutes away now and less once Setup is done: inside the 20 minute guard below every time (at 68
+# minutes the guard stopped about 3 starts in 10, T-100), and serve is still over an hour out when the plan
+# is opened.
+SERVE_MS=$(((($(date +%s) + 65 * 60) / 300 + 1) * 300 * 1000))
 node -e '
   const [, serveAt, out] = process.argv;
   const plan = { app: "pit-planner", version: 1, serveAt: new Date(Number(serveAt)).toISOString(), pitTempF: 225,

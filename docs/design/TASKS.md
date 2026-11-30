@@ -4386,7 +4386,12 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 
 ### T-100 Device rig fixes: the 2026-11-17 pass, the button rule, the locked-reboot guard
 - **Carried from 0.3.0 (the after-readout checklist's rig items): 0.3.1.** No app change.
-- **Status:** backlog, 0.3.1. T-086 waits on it.
+- **Status:** in part, 0.3.1 (Mon 2026-11-30, main session, with 0.3.1-beta.3's device checks). T-086 waits
+  on the rest. Done: `gear` reads Alerts after the scroll at 130%; `setup`'s test alert and
+  `cook-finished`'s Keep are scrolled clear of the pinned buttons before the tap (`70e1aab`; all three pass
+  at 115% and 130%); the locked-reboot plan's serve is 65 to 70 minutes out, so its first step is always
+  inside the 20 minute guard, and the comment says so. Still to do: the legacy-import fixture's date, the
+  MediaStore wait for `shared` and `shared-soon`, the button rule.
 - **What:** date the legacy-import fixture's running cook from the clock; wait for the MediaStore row before
   opening a pushed plan file (`shared`, `shared-soon`); scroll to Alerts in `gear` at 130%; scroll a button
   clear of the pinned footer before tapping it (`setup`'s test alert, `cook-finished`'s Keep); then rerun
@@ -4862,8 +4867,16 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Status:** done Mon 2026-11-30 (main session; `75263ba`); in 0.3.1-beta.3. Gate passed. At the first
   open of a Pro build (`loadPro` in `src/lib/store.tsx`), an install whose database holds a cooker or a past
   cook is marked Pro for good; a new install is marked asked and stays free. The `pro` row is left out of
-  Export my data; a restore reads only units and flags, so a data file never turns Pro on. Not yet seen on a
-  device: the upgrade from 0.3.1-beta.2 on the emulator (with the release build, T-121).
+  Export my data; a restore reads only units and flags, so a data file never turns Pro on.
+- **Device check done (Mon 2026-11-30, release APK 0.3.1-beta.3, 301303, emulator `pitplanner` at 115%):**
+  installed over 0.3.1-beta.2 with its data (three cookers, a brisket rate, a plan): Gear's row reads "On.
+  You had Pit Planner before Pro. Thank you.", the version line 0.3.1-beta.3, the saved row
+  `grandfathered: true`, Add food shows no Pro tag and Tri-tip opens its details, no crash. A clean
+  install (emulator `pitplanner-lock`, data cleared, Setup with a griddle and an oven, a wings cook started):
+  Gear's row reads "All foods and every smoker" (no price: the emulator has no Google Play account), the
+  saved row `grandfathered: false, checked: true`; Get Pro and Restore purchase answer "Can't reach Google
+  Play. Try again when you're online." and change nothing; no crash. Dev build, rig: an empty database reads "All foods and every smoker"; the
+  dev build's own database, which had data, reads "On. You had Pit Planner before Pro. Thank you."
 - **The task:** on the first open of a Pro build (`pro.checked` not set), after the 0.2.0 import has run:
   `pro.grandfathered` is set when the database holds a cooker, a past cook or imported 0.2.0 data; then
   `pro.checked` is set either way. Never asked again. Restore from a file does not set it. Export my data
@@ -5008,7 +5021,15 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Size and who:** Jason about 30 min in Play Console; the main session for the docs.
 
 ### T-121 License testing on the closed track, promo codes, the release steps
-- **Status:** todo, 0.3.1-beta.3. Blocked on: T-112, T-120.
+- **Status:** todo, 0.3.1-beta.3. Blocked on: T-120 (Jason's upload and the product).
+- **Before the upload (Mon 2026-11-30, main session):** the release build 0.3.1-beta.3 (301303) from
+  `73f82eb`: APK and bundle, `--verify` passes on both. Permissions against 0.3.1-beta.2: two added,
+  `com.android.vending.BILLING` and `android.permission.ACCESS_NETWORK_STATE`; none removed; `INTERNET`
+  stays. Emulator, release APK: the upgrade from beta.2 with data is Pro and a clean install is free
+  (T-113, "Device check done"); the locked-reboot test with the wings plan passes 6 of 6 (the step due at
+  6:50 PM rang while still locked); on a clean install Get Pro without Google Play says so and does not
+  crash, so the billing module survives R8. Pictures of every Pro state at 115% and 130% are on the review
+  page. Not covered by any of this: a real purchase.
 - **The task:** Jason adds the testing Google accounts under License testing and makes one promo code per
   tester. On the closed-track build, on his phone, about 20 min, each step listed for him first: buy with
   the test card (Pro on, the six foods open), close and reopen (still on), airplane mode (still on),

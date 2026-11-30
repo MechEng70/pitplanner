@@ -31,6 +31,7 @@ the first table and the "Time and tokens" section.
 | Pro mockups | Opus 5.5 | agent | 2026-11-30 10:55 | 2026-11-30 11:04 | M | 21 | n/a | 7 | n/a | wide open | Nine states at 115% and 130%, HTML and PNG; 202k tokens; merged 18cd75e |
 | Pro plan (E) | Fable 5.2 | main | 2026-11-30 11:04 | 2026-11-30 11:20 | M | n/a | n/a | n/a | n/a | wide open | Plan, 21 questions, T-110 to T-122, ROADMAP 0.3.2, review page; docs only |
 | 0.3.1-beta.3 build: T-109 to T-119 | Fable 5.2 main; agents: Opus x8, Fable x1, Sonnet x1 | main + 10 agents, five at once | 2026-11-30 11:36 | 2026-11-30 13:10 | L | 37 (reset 11:40) | 42 | 9 | 17 | wide open (9% vs 100% budget, day 7; 5-hour under 70%) | Two waves; one merge at a time, gate after each (12 gate runs); agent tokens about 1.9M; dev build for pictures stopped by the memory watch at 3.9 GB, pictures next session |
+| 0.3.1-beta.3 pictures, release build and checks | Fable 5.2 | main | 2026-11-30 15:10 | 2026-11-30 18:55 | L | 54 (reset 16:40) | 9 | 19 | 22 | wide open (19% vs 100% budget, day 7; 5-hour under 70%) | Dev build, rig at 115% and 130% (pro, plan, six more; three rig taps fixed), guide pictures, release notes, APK and bundle, verify, upgrade from beta.2, clean install, locked reboot 6 of 6; no agents (device and build work is serial) |
 
 ## Time and tokens (counted 2026-11-18; carried from the old dashboard, not recounted)
 
