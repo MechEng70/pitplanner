@@ -4737,7 +4737,14 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 
 ### T-109 Plan tab: the Fire smoker tile must not split its time ("11:10 P" / "M" at 115%)
 - **Jason (Mon 2026-11-30): 0.3.1-beta.3.** The time must not split; check 130% too.
-- **Status:** todo, 0.3.1-beta.3 (the launch build).
+- **Status:** done, merged Mon 2026-11-30 (`f56316c`; Opus agent, `4406d20`); in 0.3.1-beta.3. Gate passed.
+  The value was already one unbreakable word; the tile was simply narrower than "11:10 PM" (a third of the
+  row), and Android breaks a word wider than its line inside the word. Fix, in `src/components/kit/surfaces.tsx`:
+  when a value in an equal row comes back on more than one line, the row becomes the kit's wrapping row (each
+  tile at least as wide as its content, growing to fill the row; a tile that does not fit goes to the next
+  row), which is what the kit's comment already promised. When every value fits, three equal tiles as before.
+  Tests failing first (`surfaces.test.tsx`, `PlanScreen.test.tsx`). **For Jason's look:** with a long time the
+  three tiles are no longer equal widths (pictures on the build's review page).
 - **Seen:** 2026-11-30 on the emulator (Android 16, 115%, the 0.3.1-beta.2 release build), Plan tab, the
   three tiles under Add food: with a time of four digits the Fire smoker tile shows "11:10 P" and "M" on a
   second line (`tools/device/out/seen-2026-11-30/plan-fire-tile-115.png`, git-ignored). "9:53 AM" fits on
@@ -4761,7 +4768,12 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Jason (Mon 2026-11-30): 0.3.1-beta.3.** Free: Brisket and Chicken wings, the Pit Boss models in the
   picker, "Enter it yourself", griddle, oven, history, learned rates. Pro: the other six foods and the other
   makes in the picker.
-- **Status:** todo, 0.3.1-beta.3. Blocked on: his answers to questions 3 to 6 of the plan.
+- **Status:** done, merged Mon 2026-11-30 (`101020c`; Opus agent, `8cf28d0`); in 0.3.1-beta.3. Gate passed.
+  As built: the saved state is ONE `kv` row, `pro` (`repos.pro`), holding the whole `ProState`; no purchase
+  token is stored anywhere (the native module keeps it). `reducePro` never clears `grandfathered`. The store
+  takes `billing` as a prop (`src/lib` may not import `src/platform/pro.ts`: the layer rule); `app/_layout.tsx`
+  passes `playBilling`. One extra store action, `devPro`, lets the dev link swap the billing and the state
+  (`pitplanner://dev/pro?state=free|pro|grandfathered|pending|offline|restore-none|reset`, dev builds only).
 - **The task:** (1) data: `"pro": true` on the six foods in `data/foods.json` and on the fifteen
   non-Pit Boss smokers in `data/cookers.json`; the engine ignores the flag. (2) `src/lib/pro.ts`, pure:
   `isProFood`, `isProCooker`, `planNeedsPro(items)` (the Pro foods on a plan, in plan order),
@@ -4783,7 +4795,22 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 ### T-111 `pit-billing`: Google Play Billing in our own Expo module
 - **Jason (Mon 2026-11-30): 0.3.1-beta.3.** Proposed: Google Play Billing directly, Play Billing Library 8
   or later, no third-party service. His decision (question 1).
-- **Status:** todo, 0.3.1-beta.3. Blocked on: his answers to questions 1 and 2.
+- **Status:** done, merged Mon 2026-11-30 (`db2ab6e`; Fable agent, `df44344`); in 0.3.1-beta.3. Gate passed:
+  the module compiled and its 53 JUnit tests ran through Gradle at merge (Kotlin 220 in all), Semgrep and Snyk
+  clean with the new dependencies. Never run against Google Play: that is T-121.
+- **As built:** `com.android.billingclient:billing:9.1.0` (released 2026-06-18; read on developer.android.com
+  2026-11-30; 8.3.0 is the last 8.x and the module compiles against it unchanged). Every rule is in plain
+  Kotlin behind a small interface (`Billing.kt`); `PlayStore.kt` is the only file that touches the library.
+  The purchase token never leaves the native side and is never logged. `buy()` asks Play what is owned before
+  opening the sheet; "already owned" is not taken on Play's word but read again, so a pending payment is never
+  reported as bought; a first connection Play does not answer in 15 s is given up. `src/platform/billing.ts`
+  binds the module to `BillingService` (every failure is an answer, never a rejection).
+- **Found, for Jason:** (1) the library's dependency `transport-backend-cct` declares `INTERNET` and
+  `ACCESS_NETWORK_STATE`, so the release keeps `INTERNET` whatever our own manifest says, and
+  `ACCESS_NETWORK_STATE` is new. (2) The library carries Google's own reporting (`datatransport`, log source
+  `PLAY_BILLING_LIBRARY`); what it sends was not examined. Both matter for the privacy policy and Data safety
+  (T-120). (3) The price and the offer come from the product's "backwards compatible" purchase option: if the
+  Play Console product has none, the app sees no price and Get Pro answers "can't reach Google Play".
 - **The task:** a new Expo module, Kotlin, behind the `BillingService` interface of T-110 (iOS later, same
   interface). Connect to Play (with reconnection), read the product `pitplanner_pro` (its formatted price),
   launch the purchase from the current activity, acknowledge a bought purchase at once and any
@@ -4808,7 +4835,11 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   of every line that touches a purchase.
 
 ### T-112 Buy, restore, redeem, pending, offline and refund, wired to the module
-- **Status:** todo, 0.3.1-beta.3. Blocked on: T-110, T-111, his answers to questions 5 and 6.
+- **Status:** done Mon 2026-11-30 (main session; `75263ba`, binding `playBilling` earlier the same day); in
+  0.3.1-beta.3. Gate passed. `recheckPro` in the store, `useProCheck` at launch and on resume
+  (`src/lib/proWiring.ts`). Only a purchase or a pending payment is checked; only a clear answer changes
+  anything. Not done here: the debug file has no line of its own for Pro (it would read the `pro` row); the
+  real purchase paths are T-121.
 - **The task:** `src/platform/pro.ts` on the real billing service. Buy: Play's sheet; bought turns Pro on
   and saves it; pending shows "Payment pending. Pro turns on when Google Play finishes it."; canceled
   changes nothing. Restore: found, not found, no answer, each with its line. Redeem a code: opens
@@ -4827,7 +4858,11 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 
 ### T-113 Everyone with the app before Pro gets Pro
 - **Jason (Mon 2026-11-30):** existing installs by the data they already have; testers by promo code.
-- **Status:** todo, 0.3.1-beta.3. Blocked on: T-110, his answers to questions 3 and 4.
+- **Status:** done Mon 2026-11-30 (main session; `75263ba`); in 0.3.1-beta.3. Gate passed. At the first
+  open of a Pro build (`loadPro` in `src/lib/store.tsx`), an install whose database holds a cooker or a past
+  cook is marked Pro for good; a new install is marked asked and stays free. The `pro` row is left out of
+  Export my data; a restore reads only units and flags, so a data file never turns Pro on. Not yet seen on a
+  device: the upgrade from 0.3.1-beta.2 on the emulator (with the release build, T-121).
 - **The task:** on the first open of a Pro build (`pro.checked` not set), after the 0.2.0 import has run:
   `pro.grandfathered` is set when the database holds a cooker, a past cook or imported 0.2.0 data; then
   `pro.checked` is set either way. Never asked again. Restore from a file does not set it. Export my data
@@ -4843,7 +4878,11 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Size and who:** S, an Opus agent.
 
 ### T-114 The upgrade sheet and the locks in Add food
-- **Status:** todo, 0.3.1-beta.3. Blocked on: T-110, Jason's OK of mockups 01, 02, 08, 09 and the words.
+- **Status:** done, merged Mon 2026-11-30 (kit `69ca5d7`, the store-connected sheet `6564440`, Add food
+  `5af7129` merged after T-117); in 0.3.1-beta.3. Gate passed after each. `ProTag`, `ListRow` and `PickRow`
+  with `pro` and `dimmed`, `Sheet` with `footerColumn`, `UpgradeSheet` (pure) and `ProUpgrade` (on the store:
+  the one place every lock opens). After a purchase the sheet shows the note and one Done button (no mockup
+  for that state: title, note, Done).
 - **The task:** kit: a trailing tag on `ListRow` (the small outline chip of the mockup), a column footer in
   `Sheet` (three stacked buttons and the small print). `UpgradeSheet` (title, the first line for the thing
   tapped, three lines, Get Pro with Play's price, Restore purchase, Redeem a code, the small print; the
@@ -4858,7 +4897,9 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Size and who:** M, an Opus agent.
 
 ### T-115 The locks in the smoker picker (Setup and Gear)
-- **Status:** todo, 0.3.1-beta.3. Blocked on: T-114, Jason's OK of mockup 03.
+- **Status:** done, merged Mon 2026-11-30 (Opus agent, `ff8a473`); in 0.3.1-beta.3. Gate passed. Only
+  `SmokerPicker.tsx` changed: Setup and Gear reach the lock through it. A saved smoker of another make is
+  never tagged in Gear; in the picker its row shows as chosen and tagged.
 - **The task:** `PickRow` gets the trailing tag. `SmokerPicker`: Pit Boss rows as today; other makes dimmed
   with the tag, a tap opens `UpgradeSheet` with "<model> is a Pro smoker."; "Not listed? Enter it yourself"
   as today. In Setup the sheet closes back to the picker. A saved smoker of another make keeps working and
@@ -4872,7 +4913,12 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 
 ### T-116 INSTALL, README, the guide's section 9 and SPEC move from GitHub to Play; the T-099 wording
 - **Jason (Mon 2026-11-30): 0.3.1-beta.3.** With his final T-099 wording.
-- **Status:** todo, 0.3.1-beta.3. Blocked on: T-119 (what the app does about updates), the Play link.
+- **Status:** done, merged Mon 2026-11-30 (`afec831`; Sonnet agent, `263c5c3`); in 0.3.1-beta.3. Gate
+  passed. INSTALL, README, the guide and SPEC describe Google Play only; End cook's subtitle is "Save or
+  discard this cook"; INSTALL's Setup line is Jason's. The guide has a new section 7, "Pit Planner Pro", so
+  the sections after it moved by one (Updates is 10, If an alarm does not ring 11, Help 12). Left: the three
+  pictures of its Pro section (slots are in the guide as comments) and the README privacy line was reworded
+  by the main session (no "no analytics" claim beyond the app's own code).
 - **The task:** `docs/INSTALL.md` rewritten for Google Play (find it, install, updates come from Play,
   moving from a GitHub install: install from Play over it, the data stays), with the Setup line "turn on
   Griddle, and Oven for holding food, if you have them". `README.md`: where to get it, the Privacy section
@@ -4888,7 +4934,10 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 
 ### T-117 A shared plan with Pro foods: Start cook asks for Pro
 - **Jason (Mon 2026-11-30):** a free user sees all of it; Start cook asks for Pro.
-- **Status:** todo, 0.3.1-beta.3. Blocked on: T-114, Jason's OK of mockups 04 and 05, questions 7 and 8.
+- **Status:** done, merged Mon 2026-11-30 (Opus agent, `72fb244`); in 0.3.1-beta.3. Gate passed. Plan tags
+  a Pro food for a free user; Start cook opens "This plan has Pro foods" before anything else and starts the
+  cook right after a purchase or a restore. 24 existing tests that used a Pro food as an ordinary menu item
+  were given a Pro store.
 - **The task:** Plan's food card shows the tag beside a Pro food's name for a free user (the name and the
   tag wrap as a pair; at 130% "Chicken breasts" puts the tag on its own line). Start cook with a Pro food
   on the plan and no Pro: the sheet "This plan has Pro foods" naming them, with Get Pro, Restore purchase
@@ -4904,7 +4953,8 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 
 ### T-118 Gear's Pro row; "Buy me a bag of pellets" comes out
 - **Jason (Mon 2026-11-30):** the pellets link comes out.
-- **Status:** todo, 0.3.1-beta.3. Blocked on: T-114, Jason's OK of mockups 06 and 07, questions 12 and 13.
+- **Status:** done, merged Mon 2026-11-30 (Opus agent, `28859b1`); in 0.3.1-beta.3. Gate passed. Gear's
+  last App row is "Pit Planner Pro" in three states; the pellets link is gone from Gear and Cook finished.
 - **The task:** Gear's App group: the pellets row becomes "Pit Planner Pro" (free: "All foods and every
   smoker, $4.99" with Play's price, opens the sheet; Pro: "On. Thank you."; grandfathered: his wording).
   The gold avatar tone. Cook finished loses its pellets link. `SUPPORT_URL` goes from both files.
@@ -4917,7 +4967,15 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 
 ### T-119 The in-app update check moves off GitHub releases
 - **Jason (Mon 2026-11-30): 0.3.1-beta.3.**
-- **Status:** todo, 0.3.1-beta.3. Blocked on: his answers to questions 10 and 11.
+- **Status:** done, merged Mon 2026-11-30 (Opus agent, `0765874`; `engine/update.test.ts` deleted by the
+  main session on Jason's yes, `85059bb`); in 0.3.1-beta.3. Gate passed. The update check, its Gear row, its
+  saved state, `src/platform/http.ts` and the import of 0.2.0's saved update link are gone; an old `update`
+  row in an existing database is ignored.
+- **The internet permission stays (Jason's rule of 2026-11-30):** the billing library's dependency declares
+  `INTERNET`, so removing ours would not take it out of the release. `tools/manifest.test.mjs` says why. To
+  confirm on the first bundle of 0.3.1-beta.3 with `--verify`: `INTERNET`, `ACCESS_NETWORK_STATE` and
+  `com.android.vending.BILLING` in the `permission:` lines. The store listing makes no claim about internet
+  access.
 - **The task (as recommended):** remove the GitHub check: `src/lib/update.ts`, `updateWiring.ts`, the
   "Update available" row in Gear, `state.update` in the store and its saved value, `src/platform/http.ts`
   if nothing else uses it. Remove `android.permission.INTERNET` from the release (blocked like the storage

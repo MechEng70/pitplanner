@@ -1,11 +1,11 @@
-# Handoff (2026-11-30, afternoon: 0.3.1-beta.2 is in Google's review; T-089 and T-108 are merged and pushed; the Pro plan for 0.3.1-beta.3, the launch build, is written and waits for Jason's answers; no Pro code yet; no GitHub releases; T-039 held)
+# Handoff (2026-11-30, evening: Pro is built and merged for 0.3.1-beta.3, T-109 to T-119, gate green on main; not released; next Jason's look at the pictures, the release build, Play Console and license testing; 0.3.1-beta.2 is in Google's review; no GitHub releases; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** building 0.3.1-beta.3 (Jason's go, 2026-11-30): T-110 and T-109 first, then T-111 to T-119 in the plan's order; snyk monitor on 2026-12-01.
+- **Next:** Jason's look at the Pro screens (pictures), then the 0.3.1-beta.3 release build, his upload and the Play Console steps (T-120), license testing (T-121); snyk monitor on 2026-12-01.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -92,11 +92,6 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
-| T-111 | Fable 5.2 | T-111: `pit-billing`, the native module (Kotlin, Play Billing) | 2026-11-30 11:40 | | running, in its own worktree | `modules/pit-billing/**`, `tools/test-android.sh`, `docs/design/TECH-DESIGN.md`, `package.json` only if the other modules are listed there |
-| T-114 | Opus 5.5 | T-114: the locks in Add food | 2026-11-30 11:57 | | running, in its own worktree | `src/screens/plan/FoodPick.tsx` and its test |
-| T-115 | Opus 5.5 | T-115: the locks in the smoker picker (Setup and Gear) | 2026-11-30 11:57 | | running, in its own worktree | `src/screens/setup/SmokerPicker.tsx`, `Setup.tsx`, `src/screens/gear/CookerSheets.tsx`, their tests |
-| T-117 | Opus 5.5 | T-117: Plan's tag and the Start cook gate | 2026-11-30 11:57 | | running, in its own worktree | `src/screens/plan/PlanScreen.tsx`, `PlanTab.tsx`, their tests, `StartCook.test.tsx` |
-| T-118, T-119 | Opus 5.5 | Gear's Pro row, the pellets link out, the update check out | 2026-11-30 11:57 | | running, in its own worktree | `src/screens/gear/GearScreen.tsx`, `src/screens/cook/FinishScreen.tsx`, `src/components/kit/surfaces.tsx`, `src/lib/update*.ts`, `src/lib/store.tsx`, `src/db/repos/settings.ts`, `src/platform/http.ts`, `types.ts`, `fakes.ts`, `app/_layout.tsx`, their tests |
 
 
 ## Restart, thirty-second session (written Monday 2026-11-30, afternoon; read this first)

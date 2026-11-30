@@ -274,14 +274,13 @@ Nothing is published on GitHub (Jason, 2026-11-30; see the top of this page). Do
       on a phone. Jason may put it on his own phone himself (it is signed with the same key as the Play
       copy, so `adb install -r` keeps the data), as he did for 0.3.1-beta.2's phone check.
 
-What this leaves open (for Jason; nothing is changed in the app yet):
+What this leaves open (for Jason):
 
-- The app's own update check (T-032, `src/lib/update.ts`) reads the list of GitHub releases, at most once a
-  day. With no new GitHub release it finds nothing newer, so an install that came from GitHub (0.2.0, 0.3.0,
-  the 0.3.1-beta.1 APK) is never told about a newer version. 0.2.0 asks GitHub for `/releases/latest`, the
-  same.
-- `docs/INSTALL.md`, the user guide's section 9 (Updates), the README and SPEC still describe installing
-  and updating from GitHub.
+- From 0.3.1-beta.3 the app has no update check (T-119). Installs that came from GitHub (0.2.0, 0.3.0, the
+  0.3.1-beta.1 APK) still ask GitHub and find nothing newer, so they are never told about the Play version.
+  Those few people are told by Jason. Installing from Play over a GitHub install keeps the data (same key,
+  higher version code).
+- INSTALL, the guide, the README and SPEC describe Play only (T-116).
 
 ## 7b. Pit Planner Pro: Play Console and the purchase checks (from 0.3.1-beta.3; T-120, T-121)
 

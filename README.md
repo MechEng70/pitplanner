@@ -80,9 +80,10 @@ Safe temperatures come from the USDA FSIS
 
 ## Privacy
 
-There is no account and no server. There are no ads and no analytics. Your cookers, plans, cook rates and history
-stay on your phone. The app no longer asks GitHub for anything. Pit Planner Pro is bought through Google Play,
-which handles the payment. A plan or your data leaves the phone only when you send a file yourself. If Android
+There is no account and no server. Pit Planner has no ads and no analytics of its own. Your cookers, plans, cook
+rates and history stay on your phone. The app no longer asks GitHub for anything. Pit Planner Pro is bought
+through Google Play: Google handles the payment, and Google's billing library inside the app talks to Google to
+do it. A plan or your data leaves the phone only when you send a file yourself. If Android
 backup is on, your Pit Planner data can come back when you set up a new phone.
 
 Building it yourself: see [docs/DEVELOPING.md](docs/DEVELOPING.md).
