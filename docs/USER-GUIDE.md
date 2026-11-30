@@ -363,6 +363,8 @@ sheet opens.
 
 <!-- SCREENSHOT: pro-add-food | Add food with Brisket and Chicken wings as usual and the six Pro foods dimmed with the Pro tag, status bar cropped -->
 
+<img src="guide/pro-add-food.png" alt="Add food with Brisket and Chicken wings as usual and the Pro foods dimmed with a Pro tag" width="320">
+
 **How to get Pro.** Tap Get Pro on the sheet. Google Play does the paying. When it is done, the app says "Pro is
 on. Thank you." If Google Play is still finishing the payment, the sheet says "Payment pending. Pro turns on
 when Google Play finishes it." You can also open the sheet from Gear: tap the Pit Planner Pro row in the App
@@ -370,7 +372,11 @@ group.
 
 <!-- SCREENSHOT: pro-upgrade-sheet | The Pit Planner Pro sheet opened from Tri-tip, with its three lines, Get Pro, Restore purchase and Redeem a code, status bar cropped -->
 
+<img src="guide/pro-upgrade-sheet.png" alt="The Pit Planner Pro sheet with what Pro adds, Get Pro, Restore purchase and Redeem a code" width="320">
+
 <!-- SCREENSHOT: pro-gear-row | Gear scrolled to the App group with the Pit Planner Pro row, status bar cropped -->
+
+<img src="guide/pro-gear-row.png" alt="Gear scrolled down: the Pit Planner Pro row in the App group, with the price" width="320">
 
 - **Restore purchase.** On a new phone, or after a reinstall, sign in to the Google account that bought Pro and
   tap Restore purchase. The app says "Pro is back on." If that account has no purchase, it says "No purchase
