@@ -1,6 +1,6 @@
 # Pit Planner: v1 spec
 
-Android app (sideloaded APK) that works backward from serve time to tell you when to fire the smoker, when to wrap, when to pull, and when to start the griddle, then rings a real alarm at each step and re-plans when the cook or the cook's human drifts.
+Android app (distributed on Google Play) that works backward from serve time to tell you when to fire the smoker, when to wrap, when to pull, and when to start the griddle, then rings a real alarm at each step and re-plans when the cook or the cook's human drifts.
 
 Owner: Jason. Users: Jason, his wife, and friends with Android phones. Each phone runs its own cooks; nothing is shared live.
 
@@ -16,11 +16,11 @@ Reference implementation of the scheduling rules: `reference/cook-day-planner.ht
 | Topic | Decision |
 |---|---|
 | Platform | Android first: Expo + React Native (0.1.0 and 0.2.0 were Capacitor + Preact). iOS later, behind the same interfaces. |
-| Distribution | App ID io.github.mecheng70.pitplanner (permanent). Signed APK on GitHub Releases (MechEng70/pitplanner). In-app "new version available" check. Google Play: a closed test from 0.3.1 (US only; T-102), built as a bundle by `tools/release.sh --bundle`. |
+| Distribution | App ID io.github.mecheng70.pitplanner (permanent). Google Play only (Jason, 2026-11-30): https://play.google.com/store/apps/details?id=io.github.mecheng70.pitplanner, US only, built as a bundle by `tools/release.sh --bundle`. No APKs on GitHub, no in-app update check (0.3.0 and earlier had one). |
 | Accounts / backend | None. All data on the phone. |
 | Look | Dark only, stock Android feel (Material 3 patterns, Roboto, one ember-orange accent, blue for griddle). Must not look like a web page. |
-| Name | Pit Planner. Support link label: "Buy me a bag of pellets", opening https://buymeacoffee.com/PitPlanner in the browser (rename "coffee" to "bag of pellets" on the Buy Me a Coffee page). |
-| Scope | Everything in v1: all smoker types in the picker with their fuel alert models, Share plan, support link. Home Assistant is v2. |
+| Name | Pit Planner. Paid upgrade: Pit Planner Pro (section 14). The "Buy me a bag of pellets" support link is gone (Jason, 2026-11-30). |
+| Scope | Everything in v1: all smoker types in the picker with their fuel alert models, Share plan, Pit Planner Pro. Home Assistant is v2. |
 | Scheduling | Plan to finish on time (no deliberate early cushion). The rest/hold is the only buffer. |
 | Timing model | Per food, three choices: Hours per pound (default for by-weight foods), Total hours (any food: the user's time on heat, used as-is) and Size-adjusted (time ~ weight^0.67, open from the first cook). The rate or total can apply to one cook or be saved for future cooks (Gear, Cook rates). New users start on published rates with a one-time hint that most pellet smokers run faster. |
 | Units | Fahrenheit and Celsius, pounds and kilograms. Stored as F and lb; converted at display. Smoker and oven set points show in 5F steps (the cooker's own) or, in Celsius, in 2C increments. When the smoker's saved step is a Celsius step (5, 10, 15 or 25C, stored as 9, 18, 27 or 45F and read as Celsius only in Celsius display), the smoker temp menu shows that grid's exact C values (85, 90, 95 for a 5C step from 82.2C); otherwise the 2C rule stays (T-082; Jason, 2026-11-17). |
@@ -66,10 +66,10 @@ Artboard names refer to the mockup canvas.
 - The mockups are a starting point, not a contract (Jason, 2026-11-15): where a built screen follows 0.2.0 and he has approved it, the screen wins.
 - **Cook options** (`Controls`): Running behind or ahead (-15/+15, Keep serve vs Move serve, with the hold impact spelled out); Quiet alerts for 30 min; Pit went out (stops the clock until "Back up to temp"); Start over; End cook (Save to history or Discard, cancels all alarms). **Undo** (Jason, 2026-11-15; not in the mockup): after a step is marked Done, a row that names the step ("Undo: Brisket off the smoker") puts it back to not done. It is in Cook options, not on the Cook screen itself, and is offered for the most recent Done only, until the next step is marked done.
 - **Lock-screen alert** (`Notify`): actions Done and +15 min; a tap on the alert opens the app (no Open button: with three, the labels were cut off at large font sizes; Jason, 2026-11-16). Unacknowledged alerts repeat every 10 min.
-- **Cook finished** (`EndCook`): planned vs actual per food, rate update, notes, Save / Discard, one-time support link. **Back to the cook** (Jason, 2026-11-15; not in the mockup): when Serve was marked Done by mistake, a text button on its own line under "Discard this cook" takes that Done back and returns to Live cook, with the alarms set again. It follows the Undo rule: shown only while Serve is the most recent Done and can still be taken back.
+- **Cook finished** (`EndCook`): planned vs actual per food, rate update, notes, Save / Discard. **Back to the cook** (Jason, 2026-11-15; not in the mockup): when Serve was marked Done by mistake, a text button on its own line under "Discard this cook" takes that Done back and returns to Live cook, with the alarms set again. It follows the Undo rule: shown only while Serve is the most recent Done and can still be taken back.
 
 ### Gear tab
-- **Gear** (`Pit`): Cookers list with Add a cooker; the smoker row opens a small Smoker sheet, like Griddle and Oven (T-082; Jason, 2026-11-17): the Model field (it opens the picker) and the temp step question of Setup, saved only on Save smoker, with no Hopper or Main grate (those stay in Setup); Your numbers (cook rates, history, then Export my data and Restore from a file; T-036, Jason, 2026-11-16); App (Alerts status, Home Assistant "Coming later", Buy me a bag of pellets linking to https://buymeacoffee.com/PitPlanner); units setting; version.
+- **Gear** (`Pit`): Cookers list with Add a cooker; the smoker row opens a small Smoker sheet, like Griddle and Oven (T-082; Jason, 2026-11-17): the Model field (it opens the picker) and the temp step question of Setup, saved only on Save smoker, with no Hopper or Main grate (those stay in Setup); Your numbers (cook rates, history, then Export my data and Restore from a file; T-036, Jason, 2026-11-16); App (Alerts status, Units, Home Assistant "Coming later", then Pit Planner Pro where the support row was; no update row and no support link since 2026-11-30); version.
 - **Export my data** and **Restore from a file** (T-036; Jason, 2026-11-16; rows under Cook rates). Export shares one file, `pitplanner-data-<date>-<time>.json`: cookers, units, saved rates, total hours and every saved cook; not the plan or a running cook. Restore opens the phone's file picker (the only way in; no Setup entry in 0.3.0), checks the file, then asks: "Replace your data?" with what the file holds ("This file has 2 cookers, 3 cook rates and 30 cooks, from Nov 16. They replace what is on this phone. Your plan stays.") and Replace / Cancel. Replace swaps the phone's cookers, rates and cooks for the file's in one write; the plan stays. It is refused while a cook runs. Counts read right for one ("1 cook"). A history food the app does not know is kept. Every refusal ends "Nothing was changed." A cancelled picker does nothing. A refusal or the restored counts show in a sheet titled "Restore from a file" with OK; a failed export shows "Couldn't export" / "Your data was not shared. Try again."
 - **Add a cooker** (`AddCooker`) then **Griddle** (`Griddle`) or **Oven** (`Oven`) or the smoker picker.
 - **Oven hold minimum** (T-077; Jason, 2026-11-16). The oven's lowest setting is never below 140F, the safe holding minimum. A stored, imported or restored value below 140F is read and saved as 140F. When the 0.2.0 import raises it, the import notice adds a line under its sentence: "Oven hold raised to 140F, the safe minimum." (the temp in the user's units, 60C in Celsius). The notice shows at the import only: a value raised on load is raised silently. A running cook keeps its own copy of the oven; that copy is raised the same way, at the import (the one notice line, once) and on load (silently), and the cook's oven step and alert then read 140F (Jason, 2026-11-17).
@@ -169,8 +169,11 @@ A change that makes a smoker conflict the plan did not have at Start cook, or a 
 
 ## 10. Distribution and updates
 
-- Signing keystore created on Jason's machine, never committed (see `.gitignore`), backed up outside GitHub. Losing it means every user must uninstall to update.
-- GitHub Releases hosts each APK. The app checks for the newest release on the installed version's path on launch and on resume (at most daily, `src/lib/update.ts`, anonymous request to api.github.com): an install of a final release is offered final releases only; an install of a prerelease (alpha, beta, rc) is offered any newer version, prerelease or final. A check that fails (offline, rate limited, unreadable answer) does not count as the day's check: it is tried again the next time the app is opened or resumed, once each time. The app shows an "Update available" row at the top of Gear's App group, linking to the release's `.apk` asset (else the release page) in the browser. Tag releases `v<version>` matching package.json. Users allow "Install unknown apps" for their browser once.
+- Pit Planner is on Google Play only (Jason, 2026-11-30). Play page: https://play.google.com/store/apps/details?id=io.github.mecheng70.pitplanner. Release steps are in `docs/RELEASING.md`.
+- Google Play updates the app. The app does not check for updates and has no "Update available" row; `src/lib/update.ts` and its Gear row are removed (T-119; Jason, 2026-11-30). The app no longer asks GitHub for anything.
+- Signing keystore created on Jason's machine, never committed (see `.gitignore`), backed up outside GitHub.
+- Moving from a GitHub install (0.2.0, 0.3.0 or a test build): install from Play over it. Do not uninstall. It is the same app and the same signing key with a higher version code, so the data stays (`docs/INSTALL.md`).
+- GitHub stays the home of the source. Release tags stay; the APK files come off the releases on launch day (T-122; Jason's yes on the day).
 - Version shown on the Gear screen.
 
 ## 11. Roadmap (not v1)
@@ -186,7 +189,7 @@ A change that makes a smoker conflict the plan did not have at Start cook, or a 
 
 ## 12. Open items
 
-- Confirm the GitHub repo name. Assumed: github.com/MechEng70/pitplanner (update check reads its latest release).
+- GitHub repo name: github.com/MechEng70/pitplanner stays the home of the source (Jason, 2026-11-30). The app no longer reads it; nothing in the app depends on the name.
 - Verified specs (hopper, grate, temp step or presets, range) for every picker entry except the Pit Boss Sportsman 850, the one verified entry. The Pit Boss 820 is not verified since 2026-11-17: its size, hopper and range are sourced, but its temp setting depends on the controller (a dial with presets on the PB820SC board, 180-500F on the PB820D3), so the user fills in a step or dial settings. Until verified, fields stay blank for the user to fill in. A verified pick's temp step cannot be changed on the entry in 0.3.0-beta.1: the user picks "Not listed? Enter it yourself" and sets their own step (T-082 adds the question to Setup and Gear).
 - App icon.
 - Pellet burn rates (1.5 and 3 lb/hr) are estimates; learn them from logged refills.
@@ -199,3 +202,30 @@ A change that makes a smoker conflict the plan did not have at Start cook, or a 
 - The test alert from setup fires in Doze.
 - (0.3.1, moved by Jason on 2026-11-18: no other phones are tested for 0.3.0) Share plan round-trips between two phones.
 - F/C and lb/kg switch everywhere without changing stored values.
+
+## 14. Pro
+
+Pit Planner Pro is a one-time purchase through Google Play (Jason, 2026-11-30). Plan: `docs/proposals/2026-11-30-pro-plan.md`; tasks T-110 to T-122; in 0.3.1.
+
+### What is decided (Jason, 2026-11-30)
+- One in-app product, `pitplanner_pro`, one-time, $4.99, United States only. No subscription. Bought through Google Play, which handles the payment; the app has no account and no server.
+- Free: Brisket and Chicken wings; the Pit Boss smokers in the picker and "Not listed? Enter it yourself" for any other smoker; griddle and oven; every alert; cook history and your own cook rates. No limit on the number of smokers.
+- Pro adds the other six foods (Tri-tip, St. Louis ribs, Baby back ribs, Pork butt, Chicken breasts, Whole turkey) and every other smoker in the picker.
+- A shared plan with Pro foods can be opened and read by anyone. Start cook asks for Pro.
+- Past cooks of a locked food stay visible. Learned rates and history are never locked.
+- Everyone who had the app before Pro keeps everything: existing installs by the data they already hold, testers by a Play promo code.
+- Restore purchase and Redeem a code are on the upgrade sheet.
+- Which food and smoker is Pro is data: `"pro": true` in `data/foods.json` and `data/cookers.json`. The engine does not read it and never refuses a food.
+
+### How it works
+- One answer, `isPro = grandfathered || purchased` (`src/lib/pro.ts`, pure). Screens ask through `src/platform/pro.ts` only. The state is kept in the `kv` table (no migration).
+- Billing is Google Play Billing in the `pit-billing` Expo module. A bought purchase is acknowledged at once, and any unacknowledged purchase is acknowledged at start. A pending payment does not turn Pro on until Google Play finishes it.
+- Grandfathering: the first time a Pro build opens, after any 0.2.0 import, an install that holds a saved cooker, a past cook or imported 0.2.0 data is marked Pro for good. A new install is not. Restore from a file does not set it, and "Export my data" does not carry it. Android backup carries it to a new phone.
+- The locks, and only these: Add food (Pro foods dimmed with a "Pro" tag, a tap opens the upgrade sheet); the smoker picker in Setup and Gear (other makes dimmed with the tag; in Setup the sheet closes back to the picker); Start cook with a Pro food on the plan ("This plan has Pro foods" comes before the usual start check).
+- Never locked: opening a shared plan, Plan, Food details, the times, Cook history and rates, "Cook this again" (Start cook asks as above), a smoker already saved or restored from a file, griddle, oven, alerts, Enter it yourself. A cook that is running is never stopped.
+- A grandfathered or paying user sees no tag, no dimming and no sheet anywhere.
+- Refunds: Pro turns off only when Google Play itself answers that the purchase is gone. Never because the phone is offline or Play gave an error.
+- Offline: once Pro has been seen on the phone it stays on with no network. Only buying, restoring and redeeming need Google Play. The app asks Play again on launch and on resume when it can.
+- Gear's App group has a "Pit Planner Pro" row: free, "All foods and every smoker, $4.99" (the price as Play gives it), a tap opens the upgrade sheet; Pro, "On. Thank you." (grandfathered: "On. You had Pit Planner before Pro. Thank you.").
+- The words are in the plan's "Draft words" table. Pictures: `docs/proposals/2026-11-30-pro-plan/`.
+- A patched APK can pretend to be Pro. With no server that is accepted for a $4.99 app.

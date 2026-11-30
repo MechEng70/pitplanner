@@ -31,12 +31,23 @@ Cook finished: the new rate is offered, and you choose whether to use it.
 
 ## Install
 
-Android only for now. Steps are in [docs/INSTALL.md](docs/INSTALL.md), and the file is on the
-[Releases page](https://github.com/MechEng70/pitplanner/releases).
+Pit Planner is on [Google Play](https://play.google.com/store/apps/details?id=io.github.mecheng70.pitplanner).
+Android only for now. Google Play updates the app. Steps, and how to move from a GitHub install, are in
+[docs/INSTALL.md](docs/INSTALL.md).
+
+## Free and Pro
+
+Free: plan and cook Brisket and Chicken wings on a Pit Boss or on any smoker you enter yourself, with every
+alert, your cook history and your own cook rates. Griddle and oven are free too.
+
+Pit Planner Pro is one payment of $4.99 through Google Play, no subscription. It adds Tri-tip, St. Louis ribs,
+Baby back ribs, Pork butt, Chicken breasts and Whole turkey, and every other smoker in the picker. Anyone can
+open and read a shared plan with Pro foods; Start cook asks for Pro. If you had the app before Pro, you keep
+everything.
 
 Good to know: if the phone restarts during a cook, unlock it once. The app puts its alarms back by itself, but
 on some phones (seen on a OnePlus) no alert sounds until the first unlock after a restart. More in the
-[user guide](docs/USER-GUIDE.md), section 10.
+[user guide](docs/USER-GUIDE.md), section 11.
 
 ## What's in 0.3.0
 
@@ -49,7 +60,6 @@ on some phones (seen on a OnePlus) no alert sounds until the first unlock after 
 - Warnings during a cook when the smoker is asked for two temps at once or food will hold too long
 - When serve moves for one food, the others move with it
 - Done and +15 min right on the lock-screen alert, and alarms that come back after the phone restarts
-- The app checks GitHub for a newer version
 
 The full notes are in [docs/release-notes/0.3.0.md](docs/release-notes/0.3.0.md).
 
@@ -70,8 +80,9 @@ Safe temperatures come from the USDA FSIS
 
 ## Privacy
 
-There is no account and no server. Your cookers, plans, cook rates and history stay on your phone. The app asks
-GitHub for the latest release to see if an update is out. A plan or your data leaves the phone only when you send
-a file yourself. If Android backup is on, your Pit Planner data can come back when you set up a new phone.
+There is no account and no server. There are no ads and no analytics. Your cookers, plans, cook rates and history
+stay on your phone. The app no longer asks GitHub for anything. Pit Planner Pro is bought through Google Play,
+which handles the payment. A plan or your data leaves the phone only when you send a file yourself. If Android
+backup is on, your Pit Planner data can come back when you set up a new phone.
 
 Building it yourself: see [docs/DEVELOPING.md](docs/DEVELOPING.md).

@@ -1,30 +1,33 @@
 # Installing Pit Planner
 
-Pit Planner is an Android app. It is not in the Play Store. You download one file from GitHub and open it.
-It takes about five minutes.
-
-The wording of Android's own questions differs a little from phone to phone. The steps are the same.
+Pit Planner is an Android app. You get it from Google Play, like any other app. It takes about a minute.
 
 ## Install
 
-1. On your phone, open this page in your browser:
-   https://github.com/MechEng70/pitplanner/releases/latest
-2. Under "Assets", tap the file that ends in `.apk` (for example `pitplanner-0.3.0.apk`). If the browser
-   warns that the file might be harmful, choose to download it anyway.
-3. When the download is done, tap "Open" (or tap the file in your notifications or your Downloads).
-4. The first time, Android says your browser is not allowed to install apps. Tap "Settings", turn on
-   "Allow from this source", then go back.
-5. Tap "Install", then "Open".
+1. On your phone, open Google Play and search for "Pit Planner". Or open this page on your phone:
+   https://play.google.com/store/apps/details?id=io.github.mecheng70.pitplanner
+2. Tap "Install", then "Open".
 
-You only do step 4 once.
+## Updates
+
+Google Play updates the app, the same as your other apps. Pit Planner does not check for updates itself. To
+update by hand, open the Pit Planner page in Google Play and tap "Update".
+
+Your smokers, cook rates, plan and history are kept through an update.
+
+## Moving from a GitHub install
+
+If you installed an earlier version from GitHub (0.2.0, 0.3.0 or a test build), install Pit Planner from Google
+Play over it. Do not uninstall first. It is the same app, signed with the same key, so your smokers, cook
+rates, plan and history stay.
 
 ## First run
 
 Setup has three short steps:
 
 1. **Welcome to Pit Planner:** pick Fahrenheit or Celsius, and pounds or kilograms. Tap Continue.
-2. **What do you cook on?** Pick your smoker model, and turn on Griddle or Oven for holding if you have
-   them. You need a smoker or a griddle to continue. You can change all of this later in Gear.
+2. **What do you cook on?** Pick your smoker model, and turn on Griddle, and Oven for holding food, if you
+   have them. You need a smoker or a griddle to continue. You can change all of this later in Gear.
 3. **Make sure alerts get through:** see below. Then tap Finish setup.
 
 ## Allow the alerts
@@ -51,17 +54,6 @@ Gear and tap Alerts.
 
 If alerts come late or not at all, check the battery settings for Pit Planner in your phone's settings.
 
-## Updating from an older version
-
-Install the new version the same way, over the old one. Do not uninstall first. Your smokers, cook rates,
-plan and history are kept.
-
-When a newer version is out, Gear shows an "Update available" row. Tap it to download, then open the file
-to install.
-
-If you were sent a test version (a beta), Gear also offers newer test versions and the finished release
-when they come out.
-
 ### "Pit Planner has a new look"
 
 Version 0.3.0 was rebuilt from the ground up. The first time you open it after updating from 0.2.0, it
@@ -80,18 +72,12 @@ Tap OK to close it.
 
 ## If something goes wrong
 
-**The file will not open, or there is no Install button.** Open your Files or Downloads app and tap the
-`.apk` file there. If Android asks, allow that app to install from this source.
+**Google Play will not install or update the app.** Check that your phone has free storage and that the
+Google Play app is up to date, then try again. Do not uninstall Pit Planner: that erases your smokers, cook
+rates and history.
 
-**"Install blocked" or a Play Protect warning.** The app does not come from the Play Store, so Android may
-ask if you are sure. Choose "More details", then "Install anyway".
+**Pit Planner is not in the search.** Open the Play link above on your phone. If it still does not show, write
+to the address below.
 
-**"App not installed" when updating.** Try these in order:
-
-1. Download the file again from the page above. The download may have been cut short.
-2. Free up some storage and try again.
-3. Check that the file is newer than the version you have. The version is at the bottom of Gear. Android
-   will not install an older version over a newer one.
-
-If it still will not install, do not uninstall the app: that erases your smokers, cook rates and history.
-Email pitplanapp@gmail.com with the version you have and what the phone said.
+If it still will not install, email pitplanapp@gmail.com with the version you have (it is at the bottom of
+Gear) and what the phone said.

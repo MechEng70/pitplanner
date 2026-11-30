@@ -7,7 +7,8 @@ or ahead.
 
 Everything stays on your phone. There is no account and no server.
 
-To install the app, see [INSTALL.md](INSTALL.md). This guide starts after the app is installed.
+You get the app from Google Play. To install it, see [INSTALL.md](INSTALL.md). This guide starts after the app
+is installed.
 
 Temperatures in this guide are in Fahrenheit (F). The app can show Celsius (C) instead. You pick this in
 Setup, and you can change it later in Gear, under Units. Weights can be pounds or kilograms the same way.
@@ -20,11 +21,12 @@ Setup, and you can change it later in Gear, under Units. Weights can be pounds o
 4. Cook options
 5. Cook finished
 6. Gear
-7. Cook history and cook rates
-8. Share a plan, open a shared plan
-9. Updates
-10. If an alarm does not ring
-11. Help and the debug screen
+7. Pit Planner Pro
+8. Cook history and cook rates
+9. Share a plan, open a shared plan
+10. Updates
+11. If an alarm does not ring
+12. Help and the debug screen
 
 ## 1. First launch
 
@@ -69,7 +71,7 @@ needs a few permissions for that. Tap Allow on each row until it shows as on:
 A fourth row, Full-screen alerts, shows while Android has it off. It wakes the screen for overnight steps.
 Allow that too.
 
-Then tap Send a test alert in 10 sec and lock the phone. It should ring. If it does not, see section 10.
+Then tap Send a test alert in 10 sec and lock the phone. It should ring. If it does not, see section 11.
 
 Tap Finish setup. You can finish without the permissions, but the app will ask again when you start a cook.
 
@@ -82,7 +84,7 @@ Plan is the first tab. Here you build the menu and see the times.
 <img src="guide/plan-empty.png" alt="Plan with nothing on the menu and the Add food button" width="320">
 
 With nothing on the menu, Plan says "What are we cooking?" Tap Add food. Once you have a saved cook, a Cook a
-past plan again button also shows. See section 7.
+past plan again button also shows. See section 8.
 
 <!-- SCREENSHOT: plan-main | Plan with the Saturday menu, three foods, tiles at the bottom, 115% font, status bar cropped -->
 
@@ -292,7 +294,6 @@ Type notes for next time, like the wind or what you would change.
 - Discard this cook throws it away.
 - Back to the cook shows if you tapped Done on Serve by mistake. It takes the Done back and returns to Live
   cook.
-- Buy me a bag of pellets shows once. It opens the support page in your browser.
 
 After you save or discard, the alerts stop and the app goes back to Plan.
 
@@ -321,7 +322,7 @@ Gear is the third tab. It holds your cookers and settings.
 
 **Your numbers.**
 
-- Cook rates opens Cook history (section 7).
+- Cook rates opens Cook history (section 8).
 - Export my data makes one file with your cookers, units, cook rates, total hours and saved cooks. It opens
   the Android share sheet so you can save it or send it. It does not include your plan or a cook that is
   running. If it fails, the app says "Couldn't export".
@@ -332,15 +333,61 @@ Gear is the third tab. It holds your cookers and settings.
 
 **App.**
 
-- Update available shows when a newer version is out. See section 9.
 - Alerts shows if the alert permissions are on. Tap it to see the rows, the battery note and the test alert.
 - Units: Fahrenheit or Celsius, and pounds or kilograms. Your saved data does not change. Only what you see.
 - Home Assistant says "Coming later". It does nothing yet.
-- Buy me a bag of pellets opens the support page in your browser.
+- Pit Planner Pro opens the Pro sheet, or says "On. Thank you." when you have Pro. See section 7.
 
 The last line shows the app version.
 
-## 7. Cook history and cook rates
+## 7. Pit Planner Pro
+
+Pit Planner is free to use. Pit Planner Pro is one payment of $4.99 through Google Play. It is not a
+subscription.
+
+**Free:**
+
+- Brisket and Chicken wings.
+- The Pit Boss smokers in the picker, and any smoker you enter yourself with Not listed? Enter it yourself.
+- Griddle and oven.
+- Every alert.
+- Cook history and your own cook rates.
+
+**Pro adds:**
+
+- Tri-tip, St. Louis ribs, Baby back ribs, Pork butt, Chicken breasts and Whole turkey.
+- Every other smoker in the picker.
+
+In Add food and in the smoker picker, what Pro adds shows dimmed with a Pro tag. Tap one and the Pit Planner Pro
+sheet opens.
+
+<!-- SCREENSHOT: pro-add-food | Add food with Brisket and Chicken wings as usual and the six Pro foods dimmed with the Pro tag, status bar cropped -->
+
+**How to get Pro.** Tap Get Pro on the sheet. Google Play does the paying. When it is done, the app says "Pro is
+on. Thank you." If Google Play is still finishing the payment, the sheet says "Payment pending. Pro turns on
+when Google Play finishes it." You can also open the sheet from Gear: tap the Pit Planner Pro row in the App
+group.
+
+<!-- SCREENSHOT: pro-upgrade-sheet | The Pit Planner Pro sheet opened from Tri-tip, with its three lines, Get Pro, Restore purchase and Redeem a code, status bar cropped -->
+
+<!-- SCREENSHOT: pro-gear-row | Gear scrolled to the App group with the Pit Planner Pro row, status bar cropped -->
+
+- **Restore purchase.** On a new phone, or after a reinstall, sign in to the Google account that bought Pro and
+  tap Restore purchase. The app says "Pro is back on." If that account has no purchase, it says "No purchase
+  found on this Google account." Check which Google account is on the phone. If Google Play cannot be reached,
+  it says "Can't reach Google Play. Try again when you're online."
+- **Redeem a code.** If you were sent a promo code, tap Redeem a code. It opens Google Play's page for codes.
+  Enter the code there and come back to the app.
+
+**A shared plan with Pro foods.** Anyone can open it and read it, with all its times. Start cook asks for Pro
+("This plan has Pro foods"). Tap Not now to leave the plan as it is.
+
+**If you had the app before Pro.** You keep everything. You see no Pro tags and no sheets.
+
+**No network.** Once Pro is on, it works with no network. Only buying, Restore purchase and Redeem a code need
+Google Play.
+
+## 8. Cook history and cook rates
 
 <!-- SCREENSHOT: history-main | Cook history with a rate card, the list of cooks and the help line, status bar cropped -->
 
@@ -373,7 +420,7 @@ actual times and your notes.
 
 On an empty Plan, Cook a past plan again takes you to Cook history, where you pick the cook.
 
-## 8. Share a plan, open a shared plan
+## 9. Share a plan, open a shared plan
 
 **Share.** On Plan, tap the share icon at the top right. The app makes a small `.pitplan` file and opens the
 Android share sheet. Send it to a friend by any app you like. The file holds the menu, the serve time and the
@@ -402,15 +449,14 @@ If the file cannot be opened, the app says why. The file is too big, could not b
 plan, or is damaged. Or it was made by a newer Pit Planner: update the app to open it. Or it has no food Pit
 Planner knows. If only some of its foods are unknown, the sheet opens and says how many it left out.
 
-## 9. Updates
+## 10. Updates
 
-The app checks GitHub for a newer version when you open it, at most once a day. When there is one, Gear shows
-an Update available row at the top of the App group. Tap it. Your browser downloads the file. Open the file
-to install it over the old one. Do not uninstall first, or you lose your data. See [INSTALL.md](INSTALL.md).
+Google Play updates the app, the same as your other apps. Pit Planner does not check for updates itself. To
+update by hand, open the Pit Planner page in Google Play and tap Update. Your data is kept. If you installed an
+earlier version from GitHub, install from Google Play over it and do not uninstall first. See
+[INSTALL.md](INSTALL.md).
 
-If you were sent a test version, the app also offers newer test versions and the final release.
-
-## 10. If an alarm does not ring
+## 11. If an alarm does not ring
 
 Steps to try, in order:
 
@@ -427,9 +473,9 @@ Steps to try, in order:
 6. Did the phone restart (an update overnight, a dead battery)? Unlock it once. On some phones no alert
    sounds until the first unlock after a restart.
 
-If steps 1 to 4 do not fix it, send a report. See section 11.
+If steps 1 to 4 do not fix it, send a report. See section 12.
 
-## 11. Help and the debug screen
+## 12. Help and the debug screen
 
 If something goes wrong, you can send the developer a file that shows what happened.
 
