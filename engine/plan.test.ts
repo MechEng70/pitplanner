@@ -444,7 +444,7 @@ test('prep steps say when, not how (Jason, 2026-11-15): a plain "Prep the ..." r
       .map(e => [e.label, e.alarm]),
     [['Prep the turkey.', false]],
   );
-  // Every prep label in the rules, a method's own or one that comes with a chosen option.
+  // Every prep label in the rules. Only a method has one: no option adds a prep entry (T-089).
   const labels: string[] = [];
   const walk = (v: unknown, inPrep: boolean): void => {
     if (Array.isArray(v)) v.forEach(x => walk(x, inPrep));
@@ -455,8 +455,53 @@ test('prep steps say when, not how (Jason, 2026-11-15): a plain "Prep the ..." r
       }
   };
   walk(rules.foods, false);
-  assert.ok(labels.length >= 10, `${labels.length} prep labels found`);
-  for (const l of labels) assert.match(l, /^(Prep|Brine|Dry brine) the [a-z -]+\.$/);
+  assert.ok(labels.length >= 9, `${labels.length} prep labels found`);
+  for (const l of labels) assert.match(l, /^Prep the [a-z -]+\.$/);
+});
+
+// T-089 (Jason, 2026-11-23): the two brine options changed no time, step or alert, so they are gone, and so
+// is the prep entry each one added. Breasts keep their own plain "Prep the chicken breasts." reminder.
+test('T-089: wings and breasts have no brine option and no brine prep entry', () => {
+  const wings = rules.foods.find((f: { id: string }) => f.id === 'wings');
+  const breasts = rules.foods.find((f: { id: string }) => f.id === 'breasts');
+  const keys = (f: { shared?: { options?: object }; methods: { options?: object }[] }) => [
+    ...Object.keys(f.shared?.options ?? {}),
+    ...f.methods.flatMap(m => Object.keys(m.options ?? {})),
+  ];
+  assert.deepEqual(keys(wings), []);
+  assert.deepEqual(keys(breasts), ['thickness']);
+  assert.doesNotMatch(JSON.stringify(rules.foods), /brine/i);
+
+  const prep = (p: Plan) => p.events.filter(e => e.kind === 'prep').map(e => [e.itemId, e.label]);
+  const p = buildPlan(rules, saturday({ items: saturday().items.slice(1) }));
+  assert.deepEqual(prep(p), [['c', 'Prep the chicken breasts.']]);
+  assert.ok(!p.events.some(e => /brine/i.test(e.label)));
+  assert.deepEqual(p.items.find(i => i.input.id === 'w')!.prep, []);
+});
+
+test('T-089: an old brine choice on an item is ignored: the plan is the same as without it', () => {
+  const plain = saturday({ items: saturday().items.slice(1) });
+  const old = saturday({
+    items: [
+      { id: 'w', foodId: 'wings', methodId: 'smokeCrisp', quantity: 2, options: { drybrine: 'yes' } },
+      { id: 'c', foodId: 'breasts', methodId: 'griddle', quantity: 4, options: { thickness: 'pounded', brine: 'wet' } },
+    ],
+  });
+  const strip = (p: Plan) => ({ ...p, items: p.items.map(({ input: _input, ...rest }) => rest) });
+  assert.deepEqual(strip(buildPlan(rules, old)), strip(buildPlan(rules, plain)));
+});
+
+test('an option value the rules do not have reads as the default, never a crash', () => {
+  const p = (wrap: string) =>
+    buildPlan(rules, saturday({ items: [{ ...saturday().items[0], options: { wrap } }] })).events.map(e => e.at);
+  assert.deepEqual(p('saran'), p('paper'));
+  // The same for a logged cook the learned rate reads.
+  const rate = (wrap: string) => {
+    const log = { foodId: 'brisket', methodId: 'smoked', smokerId: 'pb820', quantity: 12, pitTempF: 225 };
+    const history = [{ ...log, minutesOnHeat: 540, options: { wrap } }];
+    return buildPlan(rules, saturday({ rateOverrides: {}, history })).items[0].rateInfo!.hrPerLbAt225;
+  };
+  assert.equal(rate('saran'), rate('paper'));
 });
 
 test("rate hint: turkey's own usual range starts at 0.33 hr/lb, other foods keep the shared one", () => {

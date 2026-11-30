@@ -79,7 +79,40 @@ test('share: parse keeps known foods, drops the sender timing, fresh ids', () =>
     options: { wrap: 'paper' },
     restMin: 60,
   });
-  assert.equal(p.items[1].options!.drybrine, 'yes'); // missing options get the rules default
+  assert.deepEqual(p.items[1].options, {}); // wings have no options (T-089)
+  // Missing options get the rules default.
+  const bare = opened(
+    parsePitPlan(rules, file({ items: [{ foodId: 'breasts', methodId: 'griddle', quantity: 4 }] }), id),
+  );
+  assert.deepEqual(bare.items[0].options, { thickness: 'pounded' });
+});
+
+// T-089 (Jason, 2026-11-23): a plan shared before the brine options went still opens, and the choice is dropped.
+test('T-089: a .pitplan with a brine choice opens and plans the same as without it', () => {
+  const items = (wings: object, breasts: object) => [
+    { id: 'w', foodId: 'wings', methodId: 'smokeCrisp', quantity: 2, options: wings },
+    { id: 'c', foodId: 'breasts', methodId: 'griddle', quantity: 4, options: breasts },
+  ];
+  const old = opened(
+    parsePitPlan(rules, file({ items: items({ drybrine: 'yes' }, { thickness: 'pounded', brine: 'wet' }) }), id),
+  );
+  const plain = opened(parsePitPlan(rules, file({ items: items({}, { thickness: 'pounded' }) }), id));
+  assert.deepEqual(old, plain);
+  assert.deepEqual(
+    old.items.map(i => i.options),
+    [{}, { thickness: 'pounded' }],
+  );
+  const plan = (s: SharedPlan) =>
+    buildPlan(rules, {
+      mode: 'readyBy',
+      at: s.serveAt,
+      pitTempF: s.pitTempF,
+      cookers: { smoker: traeger },
+      items: s.items,
+    });
+  const p = plan(old);
+  assert.deepEqual(p, plan(plain));
+  assert.ok(!p.events.some(e => /brine/i.test(e.label)));
 });
 
 test('share: bad files are rejected with a message; unknown foods and bad values are cleaned', () => {

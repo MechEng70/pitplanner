@@ -14,13 +14,13 @@ export const AT_1023 = Date.UTC(2026, 10, 14, 15, 23);
 export const cookGear: Cookers = { smoker: saturday.cookers.smoker!, griddle: defaultGriddle(), oven: defaultOven() };
 export const cookMenu: ItemInput[] = [
   saturday.items[0]!,
-  { id: 'w', foodId: 'wings', methodId: 'smokeCrisp', quantity: 2, options: { drybrine: 'yes' }, restMin: 5 },
+  { id: 'w', foodId: 'wings', methodId: 'smokeCrisp', quantity: 2, options: {}, restMin: 5 },
   {
     id: 'c',
     foodId: 'breasts',
     methodId: 'griddle',
     quantity: 4,
-    options: { thickness: 'pounded', brine: 'none' },
+    options: { thickness: 'pounded' },
     restMin: 8,
   },
 ];

@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { buildPlan } from '../../../engine/plan';
 import type { Cookers } from '../../../engine/types';
 import { SHEET_OUT_MS } from '@/components/kit/sheet';
 import type { Db } from '@/db/db';
@@ -54,7 +55,6 @@ const saturday = (): CookRecord => ({
         quantity: 2,
         pitTempF: 225,
         minutesOnHeat: 90,
-        options: { drybrine: 'yes' },
       },
     },
     {
@@ -308,11 +308,48 @@ describe('a cook opens its sheet', () => {
     expect(draft).toMatchObject({ mode: 'readyBy', at: defaultServe(NOW), pitTempF: 225 });
     expect(draft.items.map(i => [i.foodId, i.methodId, i.quantity, i.options])).toEqual([
       ['brisket', 'smoked', 12, { wrap: 'paper' }],
-      ['wings', 'smokeCrisp', 2, { drybrine: 'yes' }],
+      ['wings', 'smokeCrisp', 2, {}],
       ['breasts', 'griddle', 4, {}],
     ]);
     expect(new Set(draft.items.map(i => i.id)).size).toBe(3);
     expect(stored(db)).toEqual(before);
+  });
+
+  // T-089 (Jason, 2026-11-23): a cook saved while the brine options existed still opens and cooks again. The
+  // choice comes along in the item's options and the planner ignores it.
+  test('T-089: a cook saved with a brine choice opens, and Cook again plans it without the brine', async () => {
+    const old = saturday();
+    old.items[1]!.log.options = { drybrine: 'yes' };
+    old.items[2]!.log.options = { thickness: 'pounded', brine: 'wet' };
+    const { repos, onCookAgain } = await show({ records: [old] });
+    expect(repos.history.list()[0]!.items.map(i => i.log.options)).toEqual([
+      { wrap: 'paper' },
+      { drybrine: 'yes' },
+      { thickness: 'pounded', brine: 'wet' },
+    ]);
+    const sheet = await openCook();
+    expect(sheet.getByText(text('Planned 1 hr 30 min, took 1 hr 30 min'))).toBeOnTheScreen();
+    expect(sheet.queryByText(/brine/i)).toBeNull();
+    await act(() => press('Cook again', sheet));
+    await settle();
+    expect(onCookAgain).toHaveBeenCalledTimes(1);
+    const draft = repos.settings.readDraft();
+    expect(draft.corrupt).toBe(false);
+    const items = draft.value!.items;
+    expect(items.map(i => [i.foodId, i.methodId, i.quantity])).toEqual([
+      ['brisket', 'smoked', 12],
+      ['wings', 'smokeCrisp', 2],
+      ['breasts', 'griddle', 4],
+    ]);
+    const plan = buildPlan(rules, { ...draft.value!, cookers: cookGear });
+    expect(plan.events.some(e => /brine/i.test(e.label))).toBe(false);
+    const without: Record<string, string>[] = [{ wrap: 'paper' }, {}, { thickness: 'pounded' }];
+    const plain = buildPlan(rules, {
+      ...draft.value!,
+      cookers: cookGear,
+      items: items.map((i, n) => ({ ...i, options: without[n] })),
+    });
+    expect(plan.events.map(e => [e.kind, e.at])).toEqual(plain.events.map(e => [e.kind, e.at]));
   });
 
   test('Cook again asks first when the plan has food on it: the first tap only says so', async () => {

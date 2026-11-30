@@ -238,6 +238,33 @@ describe('the rest of the form', () => {
     expect(button('Add to plan')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
   });
+
+  // T-089 (Jason, 2026-11-23): "Wet brine 1-2 hr" and "Dry brine ahead" changed nothing in the plan.
+  test.each([
+    ['breasts', 'griddle', { thickness: 'pounded', brine: 'wet' }],
+    ['wings', 'smokeCrisp', { drybrine: 'yes' }],
+  ])('%s: no brine row, even for an item saved with a brine choice', async (foodId, methodId, options) => {
+    const cookers = { ...saturday.cookers, griddle: defaultGriddle() };
+    await open({ id: 'x', foodId, methodId, quantity: 2, options }, { base: base({ cookers }) });
+    expect(screen.queryByText(/brine/i)).toBeNull();
+    expect(screen.queryByLabelText('Prep')).toBeNull();
+    expect(screen.queryByLabelText('Dry brine ahead')).toBeNull();
+  });
+
+  test('Save drops an option the food no longer has and keeps the ones it does', async () => {
+    const cookers = { ...saturday.cookers, griddle: defaultGriddle() };
+    const old: ItemInput = {
+      id: 'c',
+      foodId: 'breasts',
+      methodId: 'griddle',
+      quantity: 4,
+      options: { thickness: 'whole', brine: 'wet' },
+    };
+    const { onSave } = await open(old, { base: base({ cookers }) });
+    await fireEvent.press(button('Save'));
+    await settle();
+    expect(onSave.mock.calls[0][0].options).toEqual({ thickness: 'whole' });
+  });
 });
 
 // T-075 (Jason, 2026-11-16): a method whose steps need a cooker that is not set up is offered but off, with

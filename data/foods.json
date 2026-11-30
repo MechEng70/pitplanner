@@ -220,8 +220,7 @@
         "options": {
           "thickness": { "label": "Thickness", "default": "pounded", "choices": {
             "pounded": { "label": "Pounded to 3/4 in", "short": "pounded", "note": "Thin breasts barely carry over, so pull close to 165F.", "minutes": { "griddle": 12, "smoker": 80 }, "pullF": [163, 165] },
-            "whole": { "label": "As-is, about 1.25 in", "short": "as-is", "note": "Thick breasts carry over a few degrees. Confirm 165F after the rest.", "minutes": { "griddle": 20, "smoker": 110 }, "pullF": [160, 162] } } },
-          "brine": { "label": "Prep", "default": "none", "choices": { "none": { "label": "No brine" }, "wet": { "label": "Wet brine 1-2 hr", "prep": { "leadMin": 150, "label": "Brine the chicken breasts." } } } }
+            "whole": { "label": "As-is, about 1.25 in", "short": "as-is", "note": "Thick breasts carry over a few degrees. Confirm 165F after the rest.", "minutes": { "griddle": 20, "smoker": 110 }, "pullF": [160, 162] } } }
         },
         "restMin": { "default": 8, "min": 5 },
         "sliceMin": 0,
@@ -252,7 +251,6 @@
           "phases": [ { "id": "cook", "fixedMin": 28, "temp": 350, "label": "Wings on the griddle, medium (about 350F surface). Turn every 5 min. Dome for the first 15.", "short": "Griddle" } ] }
       ],
       "shared": {
-        "options": { "drybrine": { "label": "Dry brine ahead", "default": "yes", "choices": { "yes": { "label": "Yes", "prep": { "leadMin": 480, "label": "Dry brine the wings." } }, "no": { "label": "No" } } } },
         "restMin": { "default": 5, "min": 0 },
         "sliceMin": 0,
         "pull": { "label": "Pull wings at 175-185F. 165F is the safe minimum. Hold uncovered, sauce right before serving.", "tempF": [175, 185] },
