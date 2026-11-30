@@ -5,7 +5,8 @@ import { SHEET_OUT_MS } from '@/components/kit/sheet';
 import type { Draft } from '@/lib/draft';
 import { saturday } from '@/lib/fixtures/saturday';
 import { defaultGriddle, defaultOven } from '@/lib/gear';
-import { defaultOptions, method, rules } from '@/lib/rules';
+import { NO_PRO } from '@/lib/pro';
+import { defaultOptions, method, newItem, rules } from '@/lib/rules';
 import { parsePitPlan } from '@/lib/sharedPlan';
 import { fakeAlarms, fakeResume, fakeShare, type FakeShare } from '@/platform/fakes';
 import { toPitPlan } from '@/lib/pitPlanFile';
@@ -64,8 +65,10 @@ const tabProps = () => ({
 });
 const settle = () => act(() => jest.advanceTimersByTime(SHEET_OUT_MS));
 
-async function show(items: ItemInput[], share?: FakeShare, cookers: Cookers = gear) {
+/** Plan with `items` over a real database; a free phone unless `pro` (T-117). */
+async function show(items: ItemInput[], share?: FakeShare, cookers: Cookers = gear, pro = false) {
   const r = testRepos();
+  if (pro) r.repos.pro.save({ ...NO_PRO, checked: true, purchased: true }, NOW);
   r.repos.cookers.save(cookers, NOW);
   r.repos.rates.setRate('brisket', 0.75, NOW);
   const draft: Draft = { mode: 'readyBy', at: saturday.at, pitTempF: 225, items };
@@ -154,7 +157,8 @@ describe('Add food', () => {
     ['on a 425F smoker with a griddle', { ...gear, smoker: upTo(425) }, 'Smoke, then griddle sear', 'reverse', 10],
     ['on a 450F smoker, no griddle', { smoker: upTo(450) }, 'Smoke, then sear on the smoker', 'smokerSear', 10],
   ])('tri-tip %s starts on the method the cookers can do', async (_, cookers, label, methodId, restMin) => {
-    const repos = await show([brisket], undefined, cookers);
+    // Tri-tip is a Pro food (T-110): picked in Add food by a phone with Pro.
+    const repos = await show([brisket], undefined, cookers, true);
     await fireEvent.press(button('Add food'));
     await fireEvent.press(button(/^Tri-tip/));
     await settle();
@@ -183,6 +187,20 @@ describe('Food details', () => {
     await fireEvent.press(button('Remove'));
     await settle();
     expect(saved(repos).items.map(i => i.id)).toEqual(['w1']);
+  });
+
+  // T-117 (Jason, 2026-11-30, question 7): a Pro food on a free phone's plan (from a shared plan) opens Food
+  // details as any food does: it can be changed or removed. Only Start cook asks for Pro.
+  test('free phone: a Pro food row opens Food details, where it can be changed and removed', async () => {
+    const tritip = newItem('tritip', gear, 't');
+    const repos = await show([brisket, tritip]);
+    await fireEvent.press(button('Tri-tip, edit'));
+    expect(screen.getByRole('heading', { name: 'Tri-tip' })).toBeOnTheScreen();
+    expect(screen.queryByRole('heading', { name: 'Pit Planner Pro' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'This plan has Pro foods' })).toBeNull();
+    await fireEvent.press(button('Remove'));
+    await settle();
+    expect(saved(repos).items.map(i => i.id)).toEqual(['b']);
   });
 
   test('the dev seed link opens it for an item, or for a new food', async () => {

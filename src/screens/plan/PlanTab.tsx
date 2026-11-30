@@ -1,6 +1,7 @@
 // The Plan tab with what opens from it: the smoker temp menu, Add food and the Conflicts sheet (T-018) and
 // food details (T-019), Start cook with its alert check (T-021), the share icon (T-029) and a shared plan
-// opened from another app (T-030). Past plans (T-028) join with their task.
+// opened from another app (T-030), and the Pro question Start cook asks on a plan with Pro foods (T-117).
+// Past plans (T-028) join with their task.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { HostInstance } from 'react-native';
 import { buildPlan } from '../../../engine/plan';
@@ -11,6 +12,7 @@ import { isAlarmVolumeLow } from '@/lib/alarmVolume';
 import { newCook } from '@/lib/cook';
 import { errorText } from '@/lib/eventLog';
 import { newItemId } from '@/lib/itemId';
+import { isProFood, proFoodsOn } from '@/lib/pro';
 import { method, newItem, rules } from '@/lib/rules';
 import { importConflicts, parsePitPlan, type ImportedPlan, type SharedPlan } from '@/lib/sharedPlan';
 import { planInput, useStore } from '@/lib/store';
@@ -25,6 +27,8 @@ import {
   type ShareService,
 } from '@/platform/types';
 import { ImportNotice } from '@/screens/shared/ImportNotice';
+import { ProUpgrade } from '@/screens/shared/ProUpgrade';
+import type { UpgradeReason } from '@/screens/shared/UpgradeSheet';
 import { FoodEdit } from './FoodEdit';
 import { FoodPick } from './FoodPick';
 import { IssuesSheet } from './IssuesSheet';
@@ -90,7 +94,7 @@ export function PlanTab({
   now = Date.now,
   open,
 }: PlanTabProps) {
-  const { state, setDraft, setCook, ui, logEvent } = useStore();
+  const { state, setDraft, setCook, ui, logEvent, pro } = useStore();
   const showSnackbar = useSnackbar();
   const { draft, gear, units } = state;
   const fresh = (foodId: string): ItemInput =>
@@ -215,6 +219,25 @@ export function PlanTab({
     starting.current = false;
     setLayer({ kind: 'check', input, plan });
   };
+  // T-117 (Jason, 2026-11-30): a plan with Pro foods (from a shared plan, or Cook this again) on a phone
+  // without Pro. Start cook asks for Pro before anything else: no cook, no alarm, no alert check. Closed with
+  // Pro on (bought or restored), the usual start runs at once; closed without, nothing changes. Food details
+  // and every time shown are not locked, and a running cook is never touched (Start cook is off then).
+  const [upgrade, setUpgrade] = useState<{ reason: UpgradeReason; plan: Plan } | null>(null);
+  const tapStart = (plan: Plan) => {
+    if (cooking || starting.current || upgrade) return;
+    const foods = pro.isPro ? [] : proFoodsOn(draft.items);
+    if (foods.length === 0) return void startCook(plan);
+    // With one food named, its own plural flag picks the verb ("Chicken breasts need Pit Planner Pro.").
+    const only = foods.length === 1 ? draft.items.find(i => isProFood(i.foodId)) : undefined;
+    const plural = only != null && rules.foods.find(f => f.id === only.foodId)?.plural === true;
+    setUpgrade({ reason: { kind: 'plan', foods, plural }, plan });
+  };
+  const closeUpgrade = (isPro: boolean) => {
+    const plan = upgrade?.plan;
+    setUpgrade(null);
+    if (isPro && plan) void startCook(plan);
+  };
 
   // Share (SPEC section 3): the menu, serve time and smoker temp as a .pitplan file. A share that fails says so
   // (Jason, 2026-11-15; 0.2.0 showed nothing) and is written to the event log, so it is not silent in a release
@@ -267,7 +290,7 @@ export function PlanTab({
         onAddFood={() => setLayer({ kind: 'pick' })}
         onEditItem={editFood}
         onOpenIssues={() => setLayer({ kind: 'issues' })}
-        onStartCook={plan => void startCook(plan)}
+        onStartCook={tapStart}
         onShare={share}
         onCookAgain={onCookAgain}
       />
@@ -286,6 +309,7 @@ export function PlanTab({
       {layer?.kind === 'shareFailed' ? (
         <ImportNotice title={SHARE_FAILED.title} body={SHARE_FAILED.body} onClose={close} />
       ) : null}
+      <ProUpgrade reason={upgrade?.reason ?? null} onClose={closeUpgrade} />
       {layer?.kind === 'check' ? (
         <StartCheckSheet
           permissions={permissions}

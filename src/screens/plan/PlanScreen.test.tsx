@@ -6,7 +6,8 @@ import type { Draft } from '@/lib/draft';
 import { saturday } from '@/lib/fixtures/saturday';
 import { defaultGriddle, defaultOven } from '@/lib/gear';
 import type { CookRecord } from '@/lib/history';
-import { rules } from '@/lib/rules';
+import { NO_PRO } from '@/lib/pro';
+import { newItem, rules } from '@/lib/rules';
 import { NOW, storeWrapper, testRepos } from '@/test/store';
 import { DRAFT_LOST } from './PlanEmpty';
 import { PlanScreen, UNKNOWN_ITEM, type PlanScreenProps } from './PlanScreen';
@@ -67,9 +68,10 @@ const propsFor = () =>
 /** Plan over a real database holding the Saturday setup (brisket at 0.75 hr/lb) with `items` on the menu. */
 async function show(
   items: ItemInput[],
-  opts: { cookers?: Cookers; history?: boolean; cooking?: boolean; at?: number } = {},
+  opts: { cookers?: Cookers; history?: boolean; cooking?: boolean; at?: number; pro?: boolean } = {},
 ) {
   const r = testRepos();
+  if (opts.pro) r.repos.pro.save({ ...NO_PRO, checked: true, purchased: true }, NOW);
   r.repos.cookers.save(opts.cookers ?? gear, NOW);
   r.repos.rates.setRate('brisket', 0.75, NOW);
   const draft: Draft = { mode: 'readyBy', at: opts.at ?? saturday.at, pitTempF: 225, items };
@@ -203,6 +205,55 @@ describe('plan (mockup 05)', () => {
     expect(card.getByText('12 lb, smoker, paper wrap').props.numberOfLines).toBe(2);
     expect(card.getByText('6:40 AM').props.numberOfLines).toBeUndefined();
     expect(card.getByText('9 hr on heat').props.numberOfLines).toBeUndefined();
+  });
+
+  // T-117 (Jason, 2026-11-30; mockup 04): a shared plan with Pro foods on a free phone. Every row and every time
+  // shows; a Pro food's name carries the "Pro" tag. Only Start cook asks (PlanTab), so the row opens Food details.
+  describe('Pro foods on a free phone (T-117)', () => {
+    const tritip = newItem('tritip', gear, 't');
+    const butt = newItem('butt', gear, 'p');
+    const card = (name: string) => within(button(`${name}, edit`));
+    const tag = (name: string) => card(name).queryByTestId('pro-tag', hidden);
+
+    test('all three rows and their times show; Tri-tip and Pork butt carry the tag, Brisket does not', async () => {
+      const { props } = await show([brisket, tritip, butt]);
+      expect(screen.getByText('3 items')).toBeOnTheScreen();
+      for (const name of ['Brisket', 'Tri-tip', 'Pork butt']) {
+        expect(card(name).getByText(name)).toBeOnTheScreen();
+        expect(card(name).getAllByText(/^\d{1,2}:\d\d\s[AP]M$/).length).toBeGreaterThan(0);
+      }
+      expect(card('Brisket').getByText('6:40 AM')).toBeOnTheScreen();
+      expect(card('Brisket').getByText('9 hr on heat')).toBeOnTheScreen();
+      expect(tag('Brisket')).toBeNull();
+      expect(tag('Tri-tip')).toBeOnTheScreen();
+      expect(tag('Pork butt')).toBeOnTheScreen();
+      expect(within(tag('Tri-tip')!).getByText('Pro', hidden)).toBeOnTheScreen();
+      // The card's name for a screen reader is unchanged, and the row opens Food details as for any food.
+      await fireEvent.press(button('Tri-tip, edit'));
+      expect(props.onEditItem).toHaveBeenCalledWith('t');
+    });
+
+    // At 130% "Chicken breasts" puts the tag on the next line: the name and the tag wrap as a pair, the name is
+    // never cut, and the times keep their own column at the right.
+    test('the name and the tag wrap as a pair; the name is never cut; the times stay in their column', async () => {
+      await show([brisket, newItem('breasts', gear, 'c')]);
+      const name = card('Chicken breasts').getByText('Chicken breasts');
+      expect(name.props.numberOfLines).toBeUndefined();
+      // The nearest box around the name that lays out in a row: the pair, which wraps.
+      let pair = name.parent!;
+      while (!String(pair.props.className ?? '').includes('flex-row')) pair = pair.parent!;
+      expect(pair.props.className).toContain('flex-wrap');
+      expect(within(pair).getByTestId('pro-tag', hidden)).toBeOnTheScreen();
+      const time = card('Chicken breasts').getByText('4:40 PM');
+      expect(time.props.numberOfLines).toBeUndefined();
+      expect(within(pair).queryByText('4:40 PM')).toBeNull();
+    });
+
+    test('with Pro on, no row carries the tag', async () => {
+      await show([brisket, tritip, butt], { pro: true });
+      expect(screen.queryAllByTestId('pro-tag', hidden)).toEqual([]);
+      expect(card('Tri-tip').getByText('Tri-tip')).toBeOnTheScreen();
+    });
   });
 
   test('one item reads "1 item"', async () => {
