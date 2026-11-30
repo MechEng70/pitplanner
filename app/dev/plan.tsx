@@ -3,6 +3,8 @@
 // screen of the app.
 //   pitplanner://dev/plan?seed=mockup   mockup 05: Pit Boss Sportsman 850, griddle and oven; brisket (0.75 hr/lb saved),
 //                                       wings and chicken breasts for Sat Nov 14, 2026, 5:00 PM Eastern
+//   pitplanner://dev/plan?seed=late     the mockup menu served at 9:50 AM, so the smoker is fired at 11:10 PM the
+//                                       evening before: a four-digit time in the Fire smoker tile (T-109)
 //   pitplanner://dev/plan?seed=empty    the same cookers, nothing on the menu (mockup 04, no past cook)
 //   pitplanner://dev/plan?seed=past     as empty, plus one past cook, so Cook a past plan again shows
 //   pitplanner://dev/plan?seed=clash    two batches of wings, smoked at 225F and hot at 350F: one conflict
@@ -76,6 +78,7 @@ const brisket = (id: string, quantity: number): ItemInput => ({
 });
 const SEEDS: Record<string, ItemInput[]> = {
   mockup: MENU,
+  late: MENU,
   clash: CLASH,
   empty: [],
   past: [],
@@ -117,6 +120,8 @@ function serveAt(seed: string, now: number): number {
   if (seed === 'cooking') return Math.ceil((now + COOKING_BEFORE_SERVE_MIN * MIN) / (5 * MIN)) * 5 * MIN;
   if (seed === 'conflict' || seed === 'warned')
     return Math.ceil((now + WARNED_BEFORE_SERVE_MIN * MIN) / (5 * MIN)) * 5 * MIN;
+  // The fixture's serve is 5:00 PM with the smoker fired at 6:20 AM: 7 hr 10 min earlier it is fired at 11:10 PM.
+  if (seed === 'late') return saturday.at - 430 * MIN;
   return saturday.at;
 }
 

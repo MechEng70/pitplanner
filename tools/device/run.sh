@@ -709,6 +709,21 @@ test_plan() {
     log "    scrolled to the end: the tiles end above Start cook and its fade"
   else plan_problems "$out"; fi
   shot "$dir/plan-tiles.png"
+  # T-109 (Jason, 2026-11-30): a four-digit time in a tile is never split ("11:10 P" / "M" at 115%). The dev
+  # seed `late` fires the smoker at 11:10 PM. The time is one line when it is as tall as the one-line "None"
+  # beside it; the three tiles may then have unequal widths (the kit's wrapping row).
+  open_route "dev/plan?seed=late"
+  scroll_bottom | tee -a "$REPORT"
+  if look "$dir/plan-late.xml" && says "$dir/plan-late.xml" "11:10 PM"; then
+    local h_time h_none
+    h_time=$(text_height "$dir/plan-late.xml.txt" "11:10 PM") && h_none=$(text_height "$dir/plan-late.xml.txt" "None") || plan_miss "the Fire smoker and Conflicts values (seed=late)"
+    if [ -n "${h_time:-}" ] && [ -n "${h_none:-}" ]; then
+      if [ "$h_time" -le $((h_none * 13 / 10)) ]; then log "    seed=late: \"11:10 PM\" is on one line ($h_time px tall, \"None\" is $h_none px)"
+      else plan_miss "\"11:10 PM\" on one line in the Fire smoker tile (it is $h_time px tall, \"None\" is $h_none px)"; fi
+    fi
+    shot "$dir/plan-late.png"
+  else plan_miss "Plan with a fire time of 11:10 PM (seed=late)"; fi
+  open_route "dev/plan?seed=mockup"
 
   # Empty plan with a past cook (the seed adds one): Cook a past plan again shows. Then with none (the empty
   # seed takes the seeded cook away again): it is not there (Jason's T-017 review, 2026-11-13).
@@ -2139,6 +2154,9 @@ test_pro() {
   else plan_miss "the sheet \"This plan has Pro foods\" after Start cook"; fi
 
   # Add food (mockup 01): six tagged rows; a tap on one opens the upgrade sheet (mockup 02), not Food details.
+  # At 115% and up Add food is behind Start cook until the list is scrolled (as in plan-sheets): a tap there
+  # would land on Start cook. Scrolled to the end it is clear of the button.
+  scroll_bottom | tee -a "$REPORT"
   tap "Add food" 1 | tee -a "$REPORT"
   if look "$dir/pro-add-food.xml" && says "$dir/pro-add-food.xml" "Search foods"; then
     n=$(pro_tags "$dir/pro-add-food.xml")
@@ -2226,6 +2244,7 @@ test_pro() {
   if look "$dir/pro-plan-on.xml" && says "$dir/pro-plan-on.xml" "Chicken breasts"; then
     [ "$(pro_tags "$dir/pro-plan-on.xml")" = 0 ] || plan_miss "no Pro tag on Plan with Pro on"
   else plan_miss "Plan with Pro on"; fi
+  scroll_bottom | tee -a "$REPORT"
   tap "Add food" 1 | tee -a "$REPORT"
   if look "$dir/pro-add-food-on.xml" && says "$dir/pro-add-food-on.xml" "Search foods"; then
     [ "$(pro_tags "$dir/pro-add-food-on.xml")" = 0 ] || plan_miss "no Pro tag in Add food with Pro on"
