@@ -155,6 +155,22 @@ export function Chips({
   );
 }
 
+/**
+ * The "Pro" tag at the end of a locked row (T-114; proposal 2026-11-30, mockups 01 and 03): the small chip
+ * above (28 dp pill, 1 dp outline, caption in the soft tone), not selected. It is a label, not a control: the
+ * row around it takes the press. It keeps its width (one short word, never cut or wrapped); the row's text
+ * wraps beside it.
+ */
+export function ProTag() {
+  return (
+    <View testID="pro-tag" className="min-h-[28px] shrink-0 justify-center rounded-inset border border-outline px-2.5">
+      <Text variant="caption" weight="400" tone="soft">
+        Pro
+      </Text>
+    </View>
+  );
+}
+
 /** A segment's side padding (ui.css .segmented: 8 px) and the divider on every segment but the first. */
 const SEG_PAD = 8;
 const SEG_DIVIDER = 1;

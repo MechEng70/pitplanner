@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Linking, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { ActionRow, CheckRow, FootLine, InfoRow, LinkButton, ListRow, StatusRow } from './rows';
 import { IconColor, StopSquare } from './icons';
+import { Avatar } from './surfaces';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { colors } from '@/theme/tokens';
@@ -55,6 +56,47 @@ test('ListRow: onPress makes it a button, href a link that opens the browser, ne
   expect(open).toHaveBeenCalledWith('https://example.org/support');
   expect(screen.queryByRole('button', { name: /Version/ })).toBeNull();
   expect(screen.getByText('Version 0.3.0')).toBeOnTheScreen();
+});
+
+// T-114, mockup 01-add-food-locked: a Pro food in Add food for a free user.
+test('ListRow pro and dimmed: the tag instead of the chevron, still a button, the line wraps, text tertiary, avatar faded', async () => {
+  const onPress = jest.fn();
+  await render(
+    <ListRow
+      leading={<Avatar kind="smoker" />}
+      title="Tri-tip"
+      subtitle="Smoke and sear, or brisket-style"
+      onPress={onPress}
+      pro
+      dimmed
+    />,
+  );
+  const row = screen.getByRole('button', { name: /Tri-tip/ });
+  expect(screen.getByText('Pro')).toBeOnTheScreen();
+  expect(screen.queryByTestId('row-chevron', { includeHiddenElements: true })).toBeNull();
+  // At 130% the line needs two lines beside the tag: it wraps, it is never cut.
+  expect(screen.getByText('Smoke and sear, or brisket-style').props.numberOfLines).toBeUndefined();
+  expect(screen.getByText('Tri-tip').props.className).toContain('text-ink-3');
+  expect(screen.getByText('Smoke and sear, or brisket-style').props.className).toContain('text-ink-3');
+  // The tag stays at full strength so it reads.
+  expect(screen.getByText('Pro').props.className).toContain('text-ink-1');
+  expect(StyleSheet.flatten(screen.getByTestId('row-leading').props.style)).toMatchObject({ opacity: 0.45 });
+  await fireEvent.press(row);
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+test('ListRow pro without dimmed shows the tag; a plain tappable row keeps its chevron and full text', async () => {
+  await render(
+    <>
+      <ListRow leading={<Avatar kind="smoker" />} title="Brisket" subtitle="Smoker, by weight" onPress={() => {}} />
+      <ListRow title="Pork butt" subtitle="Smoker, by weight" onPress={() => {}} pro />
+    </>,
+  );
+  expect(screen.getAllByTestId('row-chevron', { includeHiddenElements: true })).toHaveLength(1);
+  expect(screen.getAllByText('Pro')).toHaveLength(1);
+  expect(screen.getByText('Brisket').props.className).not.toContain('text-ink-3');
+  expect(screen.getByText('Pork butt').props.className).not.toContain('text-ink-3');
+  expect(screen.queryByTestId('row-leading')).toBeNull();
 });
 
 test('ListRow subtitle is one line unless wrap', async () => {

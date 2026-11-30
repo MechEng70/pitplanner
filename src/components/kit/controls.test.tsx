@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { Chips, ChoiceCards, Field, IconButton, Segmented, segmentFit, SelectField, Stepper } from './controls';
+import { Chips, ChoiceCards, Field, IconButton, ProTag, Segmented, segmentFit, SelectField, Stepper } from './controls';
 import { Close } from './icons';
 import { Num } from './num';
 import { Text } from '@/components/ui/text';
@@ -282,4 +282,20 @@ describe('ChoiceCards', () => {
     expect(screen.getByText('use up hold time').props.numberOfLines).toBeUndefined();
     expect(screen.getByText('5:00 PM').props.numberOfLines).toBeUndefined();
   });
+});
+
+// T-114: the "Pro" tag is the kit's small chip (Chips small, not selected), drawn as a label, not a control.
+test('ProTag reads "Pro" in the small chip style; it is not a control, never cut and never squeezed', async () => {
+  await render(<ProTag />);
+  const label = screen.getByText('Pro');
+  expect(label.props.numberOfLines).toBeUndefined();
+  expect(StyleSheet.flatten(label.props.style)).toMatchObject({ fontSize: 12 });
+  expect(label.props.className).toContain('text-ink-1');
+  const pill = screen.getByTestId('pro-tag');
+  expect(pill.props.className).toContain('min-h-[28px]');
+  expect(pill.props.className).toContain('rounded-inset');
+  expect(pill.props.className).toContain('border-outline');
+  // It keeps its width beside a long name: the name wraps, the tag does not.
+  expect(pill.props.className).toContain('shrink-0');
+  expect(screen.queryByRole('button')).toBeNull();
 });
