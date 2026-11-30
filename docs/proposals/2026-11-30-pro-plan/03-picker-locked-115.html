@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smoker picker: Pit Boss free, other makes Pro</title>
+<style>
+:root{--s:1.15}
+body{margin:0;background:#131211}
+*{box-sizing:border-box}
+.screen{position:relative;width:390px;height:844px;background:#131211;color:#F1EBE5;font-family:Roboto,system-ui,sans-serif;font-size:calc(14px*var(--s));line-height:1.25;overflow:hidden;display:flex;flex-direction:column}
+.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bodyL{font-size:calc(16px*var(--s))}
+.bodyM{font-size:calc(15px*var(--s))}
+.body{font-size:calc(14px*var(--s))}
+.label{font-size:calc(13px*var(--s))}
+.caption{font-size:calc(12px*var(--s))}
+.t2{color:#B5ABA2}.t3{color:#8A8079}.soft{color:#D8CFC7}
+.relaxed{line-height:1.4}
+.m{font-weight:500}
+/* app bar */
+.appbar{min-height:64px;flex:none;display:flex;align-items:center;padding:0 8px 0 20px;gap:8px}
+.appbar h1{margin:0;flex:1;font-size:calc(22px*var(--s));font-weight:500}
+.ibtn{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
+/* body */
+.body-scroll{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:0 16px}
+.body-scroll.end{justify-content:flex-end}
+/* avatars */
+.avatar{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;flex:none}
+.avatar.a44{width:44px;height:44px;border-radius:22px}
+.av-smoker{background:#3A2619}.av-griddle{background:#1C2B38}.av-plain{background:#2E2B28}.av-ok{background:#1F2A1C}.av-gold{background:#3A3018}
+.avtext{font-size:calc(17px*var(--s));font-weight:700;line-height:1}
+/* list row (ListRow) */
+.lrow{min-height:60px;display:flex;align-items:center;gap:14px;padding:8px 20px}
+.lrow .tt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lrow .tt b{font-size:calc(16px*var(--s));font-weight:400}
+.lrow .tt span{font-size:calc(13px*var(--s));color:#B5ABA2;line-height:1.4}
+.lrow .tt span.clamp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dim .tt b,.dim .tt span,.dim .plabel{color:#8A8079}
+.dim .avatar{opacity:.45}
+/* the Pro tag: the kit's small chip (Chips small, not selected), not pressable on its own */
+.tag{flex:none;min-height:28px;border-radius:14px;border:1px solid #4A4541;padding:0 10px;display:inline-flex;align-items:center;font-size:calc(12px*var(--s));color:#D8CFC7;white-space:nowrap;line-height:1.25}
+/* group label */
+.glabel{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 20px 4px}
+.glabel b{font-size:calc(13px*var(--s));font-weight:500;color:#FFB07F}
+.glabel span{font-size:calc(12px*var(--s));color:#B5ABA2}
+/* search field */
+.search{min-height:52px;border-radius:26px;background:#2A2725;display:flex;align-items:center;gap:10px;padding:0 16px;color:#B5ABA2;font-size:calc(16px*var(--s))}
+.inset{padding:0 16px 4px}
+/* chips */
+.chips{display:flex;gap:8px;overflow:hidden;margin-right:-16px}
+.chip{flex:none;min-height:40px;border-radius:20px;border:1px solid #4A4541;padding:0 14px;display:flex;align-items:center;font-size:calc(14px*var(--s));color:#D8CFC7;margin:4px 0;white-space:nowrap}
+.chip.on{background:#4A2E1C;border-color:transparent;color:#FFD3B5;font-weight:500}
+.chip.sm{min-height:28px;border-radius:14px;padding:0 10px;font-size:calc(12px*var(--s));margin:0}
+/* pick row */
+.prow{min-height:48px;display:flex;align-items:center;gap:12px;padding:8px 20px}
+.prow .plabel{flex:1 1 0;min-width:0;font-size:calc(16px*var(--s))}
+.dashed{min-height:48px;border-radius:24px;border:1px dashed #5A544F;display:flex;align-items:center;justify-content:center;padding:8px 20px;font-size:calc(15px*var(--s));color:#D8CFC7;text-align:center;width:100%}
+/* cards */
+.card{background:#1F1D1B;border-radius:20px;flex:none}
+.gcard{background:#1F1D1B;border-radius:20px;flex:none;overflow:hidden}
+.gcard .lrow{padding:8px 16px}
+.hair{height:1px;background:#2E2B28;margin:0 16px}
+h2{margin:0;padding:6px 4px 0;font-size:calc(16px*var(--s));font-weight:500;color:#F1EBE5}
+.stack8{display:flex;flex-direction:column;gap:8px;flex:none}
+/* food card on Plan */
+.fcard{background:#1F1D1B;border-radius:20px;display:flex;align-items:center;gap:14px;padding:14px 16px;flex:none}
+.fcard .l{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fcard .nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.fcard .nm b{font-size:calc(16px*var(--s));font-weight:500}
+.fcard .sum{font-size:calc(13px*var(--s));color:#B5ABA2}
+.fcard .r{flex:none;display:flex;flex-direction:column;gap:2px;align-items:flex-end;align-self:flex-start}
+.fcard .r b{font-size:calc(14px*var(--s));font-weight:500}
+.fcard .r span{font-size:calc(12px*var(--s));color:#B5ABA2}
+/* when card, select field, tiles */
+.when{background:#1F1D1B;border-radius:20px;padding:14px 16px 16px 18px;display:flex;align-items:center;gap:12px;flex:none}
+.when .d{font-size:calc(24px*var(--s));font-weight:500}
+.select{min-height:60px;border-radius:16px;border:1px solid #4A4541;padding:8px 16px;display:flex;align-items:center;gap:10px;flex:none}
+.select .v{font-size:calc(18px*var(--s));font-weight:500}
+.tiles{display:flex;gap:8px;flex:none}
+.tile{flex:1 1 0;min-width:0;background:#1F1D1B;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.tile .v{font-size:calc(17px*var(--s));font-weight:500}
+/* buttons */
+.primary{min-height:56px;border-radius:28px;background:#FF8F4A;color:#23130A;font-size:calc(17px*var(--s));font-weight:500;display:flex;align-items:center;justify-content:center;padding:8px 24px;text-align:center;width:100%}
+.outline{min-height:48px;border-radius:24px;border:1px solid #4A4541;font-size:calc(15px*var(--s));font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 20px;text-align:center;width:100%}
+.outline.acc{color:#FF8F4A}
+.textbtn{min-height:48px;border-radius:24px;font-size:calc(15px*var(--s));color:#FF8F4A;display:flex;align-items:center;justify-content:center;padding:8px 12px;text-align:center;width:100%}
+.footer{flex:none;position:relative;padding:10px 16px 16px;background:#131211}
+.footer::before{content:"";position:absolute;left:0;right:0;top:-32px;height:32px;background:linear-gradient(to bottom,rgba(19,18,17,0),#131211 75%)}
+/* info box */
+.info{border-radius:14px;background:#2A2725;padding:10px 12px;font-size:calc(13px*var(--s));color:#D8CFC7;line-height:1.4}
+/* nav */
+nav{min-height:80px;flex:none;background:#1B1917;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:calc(12px*var(--s));color:#B5ABA2;padding:8px 0}
+nav>span.on{color:#F1EBE5;font-weight:500}
+nav .pill{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+nav .on .pill{background:#4A2E1C}
+.foot-line{min-height:48px;display:flex;align-items:center;justify-content:center;padding:24px 0 8px;font-size:calc(14px*var(--s));color:#8A8079;flex:none}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(10,9,9,.6)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:820px;background:#1F1D1B;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.sheet.tall{top:24px}
+.sheet .grab{flex:none;display:flex;justify-content:center;padding:10px 0 4px}
+.sheet .grab i{width:32px;height:4px;border-radius:2px;background:#5A544F}
+.sheet .head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px 8px 20px}
+.sheet .head b{flex:1;min-width:0;font-size:calc(20px*var(--s));font-weight:500}
+.sheet .sbody{flex:0 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:16px;padding:0 16px 4px}
+.sheet .sbody.flush{padding:0;gap:0}
+.sheet .sfoot{flex:none;position:relative;display:flex;flex-direction:column;gap:8px;padding:10px 16px 16px;background:#1F1D1B}
+.sheet .sfoot::before{content:"";position:absolute;left:0;right:0;top:-32px;height:32px;background:linear-gradient(to bottom,rgba(31,29,27,0),#1F1D1B 75%)}
+.sheet .sfoot.nofade::before{display:none}
+.point{display:flex;gap:12px;align-items:flex-start;font-size:calc(15px*var(--s));line-height:1.4;color:#F1EBE5}
+.point svg{margin-top:calc((15px*var(--s)*1.4 - 20px)/2)}
+.fine{font-size:calc(12px*var(--s));color:#B5ABA2;text-align:center;line-height:1.4;padding:0 8px}
+</style>
+</head>
+<body>
+<div class="screen">
+<div class="appbar"><h1>What do you cook on?</h1></div><div class="scrim"></div><div class="sheet tall"><div class="grab"><i></i></div><div class="head"><b>Pick your smoker</b><span class="ibtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F1EBE5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><div class="sbody flush" style="flex:1 1 auto"><div class="inset" style="display:flex;flex-direction:column;gap:12px"><div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5ABA2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search brand or model</div><div class="chips"><span class="chip on">All</span><span class="chip">Pellet</span><span class="chip">Kamado</span><span class="chip">Drum</span><span class="chip">Gravity</span><span class="chip">Offset</span><span class="chip">Electric</span></div></div><div class="glabel"><b>Pellet</b><span>Hopper alerts</span></div><div class="prow"><span class="plabel">Pit Boss 820</span></div><div class="prow"><span class="plabel">Pit Boss Sportsman 850</span></div><div class="prow"><span class="plabel">Pit Boss 850</span></div><div class="prow dim"><span class="plabel">Traeger Pro 780</span><span class="tag">Pro</span></div><div class="prow dim"><span class="plabel">Traeger Ironwood</span><span class="tag">Pro</span></div><div class="prow dim"><span class="plabel">Traeger Woodridge Pro</span><span class="tag">Pro</span></div><div class="prow dim"><span class="plabel">Weber Searwood</span><span class="tag">Pro</span></div><div class="prow dim"><span class="plabel">recteq Bullseye</span><span class="tag">Pro</span></div><div class="prow dim"><span class="plabel">Z Grills 700</span><span class="tag">Pro</span></div><div class="prow dim"><span class="plabel">Yoder YS640s</span><span class="tag">Pro</span></div><div class="glabel"><b>Kamado</b><span>Charcoal, long burns</span></div><div class="prow dim"><span class="plabel">Big Green Egg</span><span class="tag">Pro</span></div><div class="prow dim"><span class="plabel">Kamado Joe Classic III</span><span class="tag">Pro</span></div></div><div class="sfoot"><div class="dashed">Not listed? Enter it yourself</div></div></div>
+</div>
+</body>
+</html>
