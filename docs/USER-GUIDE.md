@@ -231,6 +231,8 @@ Banners sit at the top of Live cook.
 
 <img src="guide/lock-screen-alert.png" alt="A step alert on the lock screen of a locked phone, under the clock" width="320">
 
+Tap the arrow on the alert to show Done and +15 min.
+
 Each step rings as a real alarm, even with the phone asleep or locked. The alert has two buttons:
 
 - Done: marks the step done at the time you tap. The app does not ask about serve time here. It keeps serve

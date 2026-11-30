@@ -1,11 +1,11 @@
-# Handoff (2026-11-30: T-104 done; 0.3.1-beta.2 built and checked, waiting for Jason's upload to Play; no GitHub releases from now on; T-089 and T-108 built and parked; Pro decided for beta.3; T-039 held; cleanup inventory waits for approval)
+# Handoff (2026-11-30: 0.3.1-beta.2 is on Play's closed track, in Google's review; tagged and pushed; no GitHub releases from now on; next the T-089 and T-108 merges, then the Pro and beta.3 planning; cleanup done; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** Jason uploads 0.3.1-beta.2 to Play's closed track (built 2026-11-30; emulator checks and his phone check passed); then the T-089 and T-108 merges.
+- **Next:** merge T-089, then T-108 (0.3.1-beta.2 is in Google's review since 2026-11-30); snyk monitor on 2026-12-01; then the Pro and beta.3 planning on Jason's prompt.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -16,66 +16,34 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 ### Waiting on Jason
 
-Most urgent first. The dashboard shows the first five and folds the rest. Remove an item when it is settled.
+Only what blocks 0.3.1 (beta.3 and production) and needs Jason (Jason, 2026-11-30). Most urgent first; the
+dashboard shows the first five and folds the rest. Remove an item when it is settled. Anything for 0.4.0 or
+later goes in "Later" below. Anything with nothing for Jason to do goes under Today or the Next line.
 
-- **Upload 0.3.1-beta.2 to Play (Jason, with the reviewer chat).** Closed track; built and checked
-  2026-11-30, and your phone check passed the same day. First the foreground
-  service declaration: Policy > App content > Foreground service permissions, text in `docs/RELEASING.md`
-  section 3c; the video is `release/pitplanner-0.3.1-beta.2-fgs-demo.mp4` (you host it and paste the link).
-  Then upload `release/pitplanner-0.3.1-beta.2.aab` (SHA-256 `c739beb0...fe54`) with the Play text from
-  `docs/release-notes/0.3.1-beta.2.md`. No GitHub prerelease (your decision, 2026-11-30): beta.2 reaches
-  testers only through Play.
-- **Two `release/` folders held from the cleanup: delete them?** `release/manual-bundle-2026-11-20/`
-  (121.9 MB, your hand build of 0.3.0, never uploaded) and
-  `release/superseded/0.3.1-beta.1-first-build-3ee20f4/` (228.0 MB, given to nobody). Both rows were
-  approved, but each holds a mapping file and the second is named for beta.1, which your approval said not
-  to touch. Neither is the build on Play. Name them and they go.
-- **The test cook on the emulator `pitplanner`: discard it?** Started 2026-11-30 for the guide picture (the
-  release build, brisket, serve 8:33 PM). Discarding is a deletion, so it waits for your word.
-- **The lock-screen picture in the guide shows the alert closed** (no Done and +15 min in it), under the
-  clock, as you asked. The text below it says "The alert has two buttons". Add "Tap the arrow on the alert
-  to show them."? Picture: `docs/guide/lock-screen-alert.png`.
-- **Plan tab at 115%: the "Fire smoker" tile breaks "11:10 PM" as "11:10 P" / "M".** Seen on the release
-  build (`tools/device/out/seen-2026-11-30/plan-fire-tile-115.png`). A task for 0.3.x?
-- **Your word on a tag and a push.** `v0.3.1-beta.2` is not tagged and `main` is not pushed (local `main`
-  is ahead of `origin/main` `1e35215`).
-- **No GitHub releases: what it leaves open.** The app's update check and 0.2.0's read GitHub releases, so
-  installs that came from GitHub (0.2.0, 0.3.0, the beta.1 APK) are never told about a newer version;
-  INSTALL, the guide's section 9, the README and SPEC still describe GitHub installs. For the beta.3
-  planning. The existing GitHub releases are untouched until your explicit yes.
-- **Pro decided 2026-11-30; beta.3 planning next.** Pro goes in 0.3.1-beta.3, which becomes the production
-  release. No Pro work before your planning prompt, which comes after this release. Notes so far:
-  `docs/proposals/2026-11-23-pro-version.md`.
-- **T-039, remove `legacy/`: held, date to be set.** On the day, your word that 0.3.0 had no rollback; then
-  about an hour of Claude's work, nothing for you to test.
-- **2026-12-01: snyk monitor is owed (held for Snyk's monthly limit).** On 2026-12-01: npm run snyk:monitor,
-  once. It is held until then for Snyk's monthly limit.
+- **Google's review of 0.3.1-beta.2 (closed track, submitted 2026-11-30 about 10:35 AM).** Tell Claude what
+  Google says. The foreground service declaration was not asked for at upload; if Google asks, the text is
+  in `docs/RELEASING.md` section 3c and the video link is https://photos.app.goo.gl/msd35YuJ2VkoJu1K6.
 - **Three small questions from the guide review (T-099).** On https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf:
   End cook's subtitle in the app ("Turns off all alerts" is not true; drop it?), the INSTALL line about Oven
   for holding, and guide section 6's Smoker line. The 23 guide changes are merged (your OK, 2026-11-23).
-- **T-108's chart label, with its pictures after beta.2 is built:** when the chart ends before serve it reads
-  "Today, 6 AM to 12 PM" (the agent's proposal); at serve it stays "Today, 2:15 PM to serve". Also at its
-  merge: the Brisket lane label cut to "wrappe" at 130% (the branch does not fix it; TASKS T-108 "At merge").
-- **Drafts coming for your OK (0.3.1):** T-084's pop-up wording; mockups for T-085, T-088 and T-090, each
-  with Claude's draft words.
-- **0.3.1: your look at the new 130% layout (Cook finished Use / Keep, Setup's test alert).** 0.3.1: your look
-  at the new 130% layout (Cook finished Use / Keep, Setup's test alert), shown to you before it is built in.
-- **After 0.3.0: Home Assistant mockups (15 questions plus 5) and the six T-044 choices.** After 0.3.0: Home
-  Assistant mockups (15 questions plus five kept from the deleted duplicate) and T-044 (six choices; step 0
-  passed 2026-11-18). Also five extra mockup questions kept from the deleted duplicate set, your wording for the
-  connect error, and a .local address test on your phone.
-- **After 0.3.0: fish (sources question 5 first), wings options, T-083 bacon and potato details.** After 0.3.0:
-  fish (sources question 5 first), wings options. T-083: bacon regular or thick cut; potato size, foil or bare
-  (after 0.3.0).
-- **Backlog: a light theme that follows the phone (T-087), mockups first.** Backlog (new, 2026-11-18): a light
-  theme that follows the phone (T-087). Your decision: after 0.4.0, as its own small release. Mockups first.
+
+### Later (0.4.0 and up)
+
+Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here blocks 0.3.1.
+
+- **Home Assistant mockups (15 questions plus 5) and the six T-044 choices.** Step 0 passed 2026-11-18. Also
+  the five extra mockup questions kept from the deleted duplicate set, your wording for the connect error,
+  and a .local address test on your phone.
+- **Home Assistant: a throwaway token, to test deleting the token on Disconnect.** Made as the pitplanner
+  user. Step 0 did not try it, because the call would end the token in use.
+- **Fish (sources question 5 first).**
+- **Wings on a smoker under 400F: the options.**
+- **T-083: bacon regular or thick cut; potato size, foil or bare.**
+- **A light theme that follows the phone (T-087), mockups first.** Your decision: after 0.4.0, as its own
+  small release.
 - **Your testers' exact smoker models for the catalog.**
-- **iOS: MacBook model and macOS version (backlog).**
-- **Home Assistant: a throwaway token, to test deleting the token on Disconnect.** Home Assistant: make a
-  throwaway token as the pitplanner user so the delete-on-Disconnect call can be tested. Step 0 did not try it,
-  because the call would end the token in use.
-- **The bug report card in Claude Code: review it and send it.** The bug report card in Claude Code is still to
-  review and send.
+- **iOS: MacBook model and macOS version.**
+- **The bug report card in Claude Code: review it and send it.** Not tied to a release.
 
 ### Testing needed from you
 
@@ -102,8 +70,15 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] The Play foreground service video: `release/pitplanner-0.3.1-beta.2-fgs-demo.mp4` (Claude)
 - [x] Cleanup inventory, approved by Jason, then done: 528.7 MB freed, 53 tracked files removed, two `release/` folders held (Claude)
 - [x] Phone check of beta.2 on the OnePlus: the tone loops, the buzz repeats, also on silent and Do Not Disturb (Jason)
-- [ ] Upload 0.3.1-beta.2 to Play, with the declaration and the video (Jason)
+- [x] 0.3.1-beta.2 uploaded to Play's closed track, in Google's review since about 10:35 AM; Play counts 7 more tablets, 2 TVs and 18 car devices, none lost (Jason)
+- [x] Jason's five answers: the two `release/` folders deleted, the emulator's test cook discarded, the guide line added, T-109 added, `v0.3.1-beta.2` tagged on `6e27280`, `main` and the tag pushed (Claude)
+- [x] Waiting on Jason cut to what blocks 0.3.1; "Later (0.4.0 and up)" folded on the dashboard, with a test (Claude)
 - [x] Docs and the restart section; dashboard timer stopped (Claude)
+- [ ] Next: merge T-089, then T-108, the gate after each; T-108's pictures at 115% and 130%, its chart label ("Today, 6 AM to 12 PM") and the "wrappe" label for Jason's look (Claude)
+- [ ] 2026-12-01, not before: `npm run snyk:monitor`, once (Claude)
+- [ ] Pro and 0.3.1-beta.3 planning: Jason sends the prompt; no Pro work before it. For that planning: the app's update check and the docs still point at GitHub releases (Claude, on his prompt)
+- [ ] Drafts for Jason's OK (0.3.1), when made: T-084's pop-up wording; mockups for T-085, T-088 and T-090; the new 130% layout (Cook finished Use / Keep, Setup's test alert) (Claude)
+- [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
 
@@ -117,11 +92,14 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 ## Restart, thirty-first session (written Monday 2026-11-30; read this first)
 
-**Where things stand.** 0.3.1-beta.2 (T-104 and T-105 only, version code 301302) is built and checked. It
-goes out through Google Play's closed track only: Jason uploads the bundle. **No GitHub release or
-prerelease, for this build or any later one (Jason, 2026-11-30).** The releases already on GitHub are not
-to be touched; their removal comes later, on his explicit yes. `docs/RELEASING.md` says so (top, sections 7
-and 8). Nothing is pushed and nothing is tagged: `origin/main` is at `1e35215`.
+**Where things stand.** 0.3.1-beta.2 (T-104 and T-105 only, version code 301302) is built, checked and
+**on Play's closed track, in Google's review (Jason uploaded it 2026-11-30, about 10:35 AM).** Play counted
+7 more tablets, 2 TVs and 18 car devices as supported and none lost (T-104). The foreground service
+declaration was not asked for at upload; if Google asks, the text is in RELEASING 3c and the video link is
+https://photos.app.goo.gl/msd35YuJ2VkoJu1K6. **No GitHub release or prerelease, for this build or any later
+one (Jason, 2026-11-30).** The releases already on GitHub are not to be touched; their removal comes later,
+on his explicit yes. `docs/RELEASING.md` says so (top, sections 7 and 8). `v0.3.1-beta.2` is tagged on
+`6e27280`, the commit the bundle was built from, and `main` and the tag are pushed (Jason's word, 2026-11-30).
 
 **What was built (2026-11-30, from `6e27280`, `npm run release -- --version 0.3.1-beta.2`, then `--bundle`):**
 - `release/pitplanner-0.3.1-beta.2.aab`, SHA-256
@@ -156,8 +134,7 @@ and 8). Nothing is pushed and nothing is tagged: `origin/main` is at `1e35215`.
 - The emulator's `USE_FULL_SCREEN_INTENT` is at its default (not granted), so a locked alert shows as a
   notification, not full screen.
 
-**What Jason does next (Waiting on Jason, above):** the Play declaration (RELEASING 3c, with the video),
-then the upload with the Play text from `docs/release-notes/0.3.1-beta.2.md`. His phone check is done
+**Jason's part is done:** the upload (above) and his phone check. His phone check is done
 (2026-11-30, on the APK he installed himself with `adb install -r` over the Play copy): a test alert rings
 and buzzes on repeat, unlocked and locked, on silent and on Do Not Disturb (TASKS T-105, "Phone check
 done"; `docs/alarm-testing.md`).
@@ -169,13 +146,15 @@ done"; `docs/alarm-testing.md`).
 2. `npm run snyk:monitor`, once, on or after 2026-12-01 (not before).
 3. The Pro and 0.3.1-beta.3 planning: Jason sends the prompt. No Pro work before it. beta.3 becomes the
    production release.
-4. The two `release/` folders held from the cleanup, if Jason names them (Waiting on Jason).
-5. T-039 (remove `legacy/`): held, date to be set.
+4. T-109 (the Fire smoker tile's time must not split at 115% or 130%): 0.3.1-beta.3.
+5. Drafts for Jason's OK when made: T-084's pop-up wording, mockups for T-085, T-088 and T-090, the new
+   130% layout (Cook finished Use / Keep, Setup's test alert).
+6. T-039 (remove `legacy/`): held, date to be set.
 
 **Left on the emulators (test data; nothing was deleted):**
-- `pitplanner`: the release app is 0.3.1-beta.2 with a brisket cook running (started 2026-11-30 for the
-  guide picture: the plan's Start at was set to 9:53 AM, serve 8:33 PM; steps come due through the evening).
-  Discarding it is a deletion: ask Jason. The dev build was closed with a force-stop (its cook from
+- `pitplanner`: the release app is 0.3.1-beta.2 with no cook running: the test cook started for the guide
+  picture was discarded on Jason's word (2026-11-30); the plan still says Start at Mon, Nov 30, 9:53 AM (it
+  was Ready by Sat, Nov 21, 5:00 PM before). The dev build was closed with a force-stop (its cook from
   2026-11-23 is still in its data and posts "Missed while the phone was off" alerts when it runs again).
   The lock screen is switched off again, as the rig expects.
 - `pitplanner-lock`: 0.3.1-beta.2 with the locked-reboot test's cook.
@@ -194,17 +173,20 @@ now have no worktree:** `worktree-agent-a161bd82cecaed287` (catalog), `a4d0fb087
 `a9241eb3e2b1eb08c` (T-042 mockups), `a18cf3154316a2542` and `a06dd404e2acfae2a` (fish), `a00d9697f70d1c24c`
 (wings); `git worktree add` brings one back. The per-ABI branch `a5e4bcdedac780e57` is deleted (it was at
 `71f1271`). T-089 and T-108 keep their worktrees. `/sdcard/w.xml` and `/sdcard/u.xml` are gone from the
-emulators. Two `release/` folders are held (Waiting on Jason).
+emulators. The two `release/` folders first held (`manual-bundle-2026-11-20/` and
+`superseded/0.3.1-beta.1-first-build-3ee20f4/`, 349.8 MB) were deleted on Jason's word the same day: 878.5 MB
+freed in all. The live beta.1 bundle and both betas' mapping files are in `release/`.
 
-**A phone was seen connected to the computer at 10:36 AM** (serial `5ece07c1`, Jason's own install of
+**A phone was seen connected to the computer at 10:36 AM** (Jason's own install of
 beta.2). `tools/device/PHONE-BLOCKED` holds: no command was sent to it; every adb call today named the
 emulator's serial.
 
 **Seen today, not fixed (for Jason):**
 - Plan tab at 115%, release build: the "Fire smoker" tile breaks a four-digit time as "11:10 P" / "M"
-  (`tools/device/out/seen-2026-11-30/plan-fire-tile-115.png`). No task yet.
+  (`tools/device/out/seen-2026-11-30/plan-fire-tile-115.png`). Now T-109, 0.3.1-beta.3 (Jason, 2026-11-30).
 - The gate's first run of the day failed on 12 Jest timeouts (the first test of 12 screen suites, 5000 ms,
-  load 13, cold cache); the second run passed with nothing changed. The same shape as DASH-7's.
+  load 13, cold cache); the second run passed with nothing changed. The same shape as DASH-7's. Noted in
+  TASKS T-093 as a known flake to watch (Jason, 2026-11-30).
 - The app's update check reads GitHub releases; with no new GitHub release, installs that came from GitHub
   are never told about a newer version. INSTALL, the guide's section 9, the README and SPEC still describe
   GitHub installs. For the beta.3 planning.

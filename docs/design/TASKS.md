@@ -4289,6 +4289,16 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   2026-11-19 held none; Jason's terminal showed them during the beta.3 build's gate).
 - **The task:** `npm run check` counts the `console.error` lines across all suites and reports the count
   with the totals, in the terminal and in a captured log alike. A count, not a failure.
+- **Known flake to watch (Jason, 2026-11-30): Jest timeouts in the gate under load.** The first gate run of
+  2026-11-30 failed step 4 with 12 failures out of 1021, each "Exceeded timeout of 5000 ms for a test": the
+  first test of 12 screen suites (DebugScreen, alertActions, PlanScreen, StartCook, FinishScreen, CookScreen,
+  HistoryScreen, GearScreen, GearData, PlanTab, CookOptions, CookerSheets), suites taking 11 to 27 s, load
+  average 13 on Jason's desktop (Chrome, FreeCAD and Teams open), a Jest cache a week cold. The second run,
+  with no test changed, passed all six steps, and so did every later run that day. Seen once before:
+  DASH-7, 2026-11-23 (13 timeouts at load 18; Jest alone then passed). What to do when it shows: check
+  `uptime` and the failing tests' names; if every failure is a 5000 ms timeout on a suite's first test, run
+  the whole gate again and say so in the report. Never raise a timeout or skip a test to get a pass. If it
+  shows with the machine idle, or on any other test, it is a real failure. Not fixed; no change made.
 
 ### T-094 See T-074's alert and label wording on a device
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** T-074 shipped merged and gated, not seen on a device.
@@ -4339,9 +4349,8 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   cuts the line on the lock screen). 1080x2248 like the other guide pictures, status bar cropped, shown 320
   wide. The alt text and the screenshot note now say what it shows. A first take (the alert expanded, which
   on Android 16 opens the panel with the quick settings tiles, no clock) was turned down by Jason the same
-  day and is not used. **For Jason:** the picture shows the alert closed, so Done and +15 min are not in
-  it; the text under it says "The alert has two buttons". Draft, if he wants a line: "Tap the arrow on the
-  alert to show them." Not added.
+  day and is not used. The picture shows the alert closed, so Done and +15 min are not in it; under it the
+  guide now says "Tap the arrow on the alert to show Done and +15 min." (Jason's words, 2026-11-30).
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** The open wording findings are under T-066. Section 11
   says nothing about the alarm ring log on the debug screen (his call: leave for 0.3.1). The guide also
   says twice, a paragraph apart, to use "Not listed? Enter it yourself" for a smoker that is not listed.
@@ -4468,6 +4477,8 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   portrait). Gate passed (engine 253, gate self-test 166, Jest 1021, Kotlin 167, Semgrep and Snyk clean)
   on the second run; the first failed on 12 Jest timeouts at load 13 with a cold cache, no test changed.
   The `aapt2 dump badging` result on the built bundle is in HANDOFF, "Restart, thirty-first session".
+- **On Play (Jason, 2026-11-30):** with 0.3.1-beta.2 uploaded to the closed track, Play counted 7 more
+  tablets, 2 TVs and 18 car devices as supported, and none lost.
 - **Why:** Play Console warns that `android.hardware.screen.portrait` is a required feature, which keeps the
   app from landscape-only devices. It comes from `orientation: 'portrait'` in `app.config.ts`: the activity
   gets `android:screenOrientation="portrait"`, and Play reads a required feature out of that. The merged
@@ -4495,8 +4506,10 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   type `systemExempted`, 60 s, then stopped; the alert stayed), a real step on the locked emulator (Done
   from the lock screen ends the ring and the repeat), and the locked-reboot test. Results: HANDOFF,
   "Restart, thirty-first session". Jason's phone check: done 2026-11-30, the tone loops and the buzz repeats,
-  also on silent and Do Not Disturb ("Phone check done" below). Next: Jason uploads the bundle to Play (no
-  GitHub prerelease: Jason, 2026-11-30).
+  also on silent and Do Not Disturb ("Phone check done" below). Uploaded to Play's closed track by Jason and
+  in Google's review since 2026-11-30, about 10:35 AM (no GitHub prerelease: Jason, 2026-11-30). The
+  foreground service declaration was not asked for at upload; if Google asks, the text is in RELEASING 3c
+  and the video link is there too. Next: what Google's review says.
 - **Why:** on his OnePlus CPH2583 (OxygenOS, Android 16, 0.3.1-beta.1 from Play) step alerts make no sound
   and buzz once. Seen on a real step (11:20) and on two test alerts (11:36 locked, 11:37 unlocked); Jason
   heard nothing and felt one buzz each time. Bee Timer, on the same phone, had the same three faults and the
@@ -4690,3 +4703,19 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   timeline and Plan's chart are not changed (Plan has no "now"). SPEC section 3 (Cook tab) gets a line.
 - **Tests:** screen tests failing first: the window starts 15 min before now and ends at serve; a step that
   ended before the window is not drawn; ticks fit the window. A picture at 115% and 130% for his look.
+
+### T-109 Plan tab: the Fire smoker tile must not split its time ("11:10 P" / "M" at 115%)
+- **Jason (Mon 2026-11-30): 0.3.1-beta.3.** The time must not split; check 130% too.
+- **Status:** todo, 0.3.1-beta.3.
+- **Seen:** 2026-11-30 on the emulator (Android 16, 115%, the 0.3.1-beta.2 release build), Plan tab, the
+  three tiles under Add food: with a time of four digits the Fire smoker tile shows "11:10 P" and "M" on a
+  second line (`tools/device/out/seen-2026-11-30/plan-fire-tile-115.png`, git-ignored). "9:53 AM" fits on
+  one line at 115%. Not checked that day: 130%, and the other two tiles ("~14 lb", "None").
+- **The rule it breaks:** the system font size is honored and numbers are never cut or split
+  (100%, 115%, 130%).
+- **The task:** a screen test failing first (the tile's time stays on one line at 115% and 130%, for
+  "11:10 PM" and "12:00 AM"), then the fix in the tile, against mockup 05 (`docs/mockups`). No new UI
+  element. How the tile gives the time room (a smaller step in size, the label above, the space between
+  the hour and "PM" kept together) is shown to Jason in pictures at 115% and 130% before it is merged.
+- **Device check:** Plan at 115% and 130% with a fire time of "11:10 PM"; the three tiles side by side, no
+  time split, nothing cut.

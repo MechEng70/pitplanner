@@ -177,7 +177,13 @@ form: if it offers a use case list, pick the alarm one; if `systemExempted` is n
 - **Video:** a short screen recording, unlisted on YouTube or Drive, link pasted in the form: open Pit
   Planner, Gear, Alerts, tap "Send a test alert in 10 sec", lock the phone, the alert rings with Done and
   +15 min, tap Done and it stops. The steps the user takes to trigger the feature must be visible.
-- [ ] The declaration is saved (App content shows it as complete) before the release goes to review.
+- [ ] The declaration is saved (App content shows it as complete) when Play Console asks for it.
+
+**0.3.1-beta.2 (Jason, 2026-11-30):** uploaded to the closed track and sent for review at about 10:35 AM.
+Play Console did not ask for the declaration at upload. If Google asks for it, in the review or later: the
+text is above, and the video (a test alert on the emulator's release build: Gear, Alerts, Send a test alert
+in 10 sec, lock, the alert arrives, Done; `release/pitplanner-0.3.1-beta.2-fgs-demo.mp4`) is at
+https://photos.app.goo.gl/msd35YuJ2VkoJu1K6.
 
 ## 4. Signing certificate
 
@@ -259,7 +265,8 @@ tools/device/locked-reboot.sh release/pitplanner-<version>.apk
 
 Nothing is published on GitHub (Jason, 2026-11-30; see the top of this page). Do not run `gh release create`.
 
-- [ ] The foreground service declaration is saved in Play Console (section 3c).
+- [ ] The foreground service declaration is saved in Play Console if it asks for one (section 3c; it did
+      not at 0.3.1-beta.2's upload).
 - [ ] Jason uploads `release/pitplanner-<version>.aab` to the track (closed testing for a beta) and pastes
       the "Play text" from `docs/release-notes/<version>.md` as the release notes (500 characters at most).
 - [ ] The bundle's SHA-256 is in `docs/release-notes/<version>.md`.

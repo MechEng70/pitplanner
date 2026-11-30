@@ -25,6 +25,7 @@ the first table and the "Time and tokens" section.
 | T-104 | Fable 5.2 | main | 2026-11-30 09:12 | 2026-11-30 09:19 | S | 1 | 3 | 3 | 4 | wide open (3% vs 100% budget, day 7; 5-hour under 70%) | Portrait not required: config plugin, tests failing first; gate passed on the second run (first: 12 Jest timeouts at load 13, cold cache) |
 | 0.3.1-beta.2 build and checks | Fable 5.2 | main | 2026-11-30 09:19 | 2026-11-30 10:20 | L | 3 | n/a | 4 | n/a | wide open (4% vs 100% budget, day 7) | APK and bundle, verify, upgrade from beta.1, test alert, locked reboot, lock-screen picture (re-shot 10:33), Play video; no GitHub release (Jason) |
 | Cleanup inventory and step 2 | Fable 5.2 | main | 2026-11-30 10:10 | 2026-11-30 10:38 | M | n/a | 16 | n/a | 6 | wide open | Inventory, Jason's approval, 528.7 MB freed, 53 tracked files removed, emulator leftovers; phone check recorded; no agents |
+| Jason's answers, T-109, dashboard Later fold | Fable 5.2 | main | 2026-11-30 10:43 | 2026-11-30 10:55 | M | 18 | n/a | 6 | n/a | wide open (6% vs 100% budget, day 7; 5-hour under 70%) | Two release folders deleted, emulator cook discarded, guide line, T-109, Play upload recorded, Waiting cut to 0.3.1 with Later folded (test first), tag and push |
 
 ## Time and tokens (counted 2026-11-18; carried from the old dashboard, not recounted)
 

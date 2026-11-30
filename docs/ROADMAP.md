@@ -29,8 +29,11 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   once when one that was on is now off, with the fix buttons. Why: the setting is on by default on his OnePlus and on the emulators, and a
   smoker app can sit unused all winter. Blocked on: the spike's report; then a SPEC line, a mockup and his
   wording.
+- **0.3.1-beta.2** (T-104 and T-105) is on Play's closed track, in Google's review since 2026-11-30. No
+  GitHub release from this build on (Jason, 2026-11-30).
 - **T-104** Google Play: portrait is not a required feature: **done 2026-11-30, in 0.3.1-beta.2** with
-  T-105 (Jason, 2026-11-20; 0.3.1, small). A config plugin adds `uses-feature
+  T-105 (Jason, 2026-11-20; 0.3.1, small). On upload Play counted 7 more tablets, 2 TVs and 18 car devices
+  as supported, none lost. A config plugin adds `uses-feature
   android.hardware.screen.portrait` with `required="false"`; the app stays portrait; a regression test.
   Why: Play warns that the feature is required (from `orientation: 'portrait'`), which blocks
   landscape-only devices. Blocked on: nothing.
@@ -114,6 +117,9 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   written only after the save) goes into 0.3.0 in Sunday's fix window with the share guard (Jason,
   2026-11-18; `docs/after-readout-checklist.md`, "A start that fails shows nothing"). Blocked on: nothing
   after that fix; the words are his.
+- **T-109** Plan tab: the Fire smoker tile must not split its time (Jason, 2026-11-30; 0.3.1-beta.3). At 115%
+  "11:10 PM" shows as "11:10 P" and "M". Why: numbers are never cut or split at any font size. Blocked on:
+  nothing; pictures at 115% and 130% for him before the merge.
 - **T-108** Cook tab lanes start at now, not at the cook's first step (Jason, 2026-11-23; 0.3.x): about 15 min
   before now to serve, past steps drop off. Why: late in a long cook what is left is a sliver at the right
   (his look at the T-075 lanes picture). Blocked on: nothing; a picture for him after the build.

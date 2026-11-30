@@ -5,9 +5,10 @@ answers (at the end). Sizes were measured again right before deleting (`du -sb`,
 
 ## Done: what was removed (step 2, 2026-11-30)
 
-- **Space freed on disk: 528.7 MB.** Old device test output 137.3 MB (19 folders and tar files, 17 loose
-  pictures), seven worktree folders 188.3 MB, `legacy/` build output and device captures 104.8 MB,
-  `release/superseded/pitplanner-0.3.0-alpha.1-code300.apk` 98.2 MB.
+- **Space freed on disk: 878.5 MB.** Old device test output 137.3 MB (19 folders and tar files, 17 loose
+  pictures), seven worktree folders 188.3 MB, `legacy/` build output and device captures 104.8 MB, and in
+  `release/` 448.0 MB: the alpha APK 98.2 MB, `manual-bundle-2026-11-20/` 121.9 MB and
+  `superseded/0.3.1-beta.1-first-build-3ee20f4/` 228.0 MB (`release/superseded/`, then empty, went too).
 - **Files removed from the repo: 53 tracked files, 17.1 MB in the working tree.** 47 pictures in
   `docs/fidelity` (the 5 the guide uses stay), `docs/fidelity-audit.md`, `docs/t037-checklist.md`,
   `docs/after-readout-checklist.md`, and the proposals `2026-11-16-data-export-ui.md`,
@@ -21,11 +22,12 @@ answers (at the end). Sizes were measured again right before deleting (`du -sb`,
   file) from `pitplanner`. `pitplanner-lock` and `pitplanner-api34` had neither. Each removal checked the
   target first: an emulator serial and the emulator's own name. Apps and their test data were left as they
   are (section 6).
-- **Held, not deleted: 349.8 MB.** `release/manual-bundle-2026-11-20/` (121.9 MB) and
-  `release/superseded/0.3.1-beta.1-first-build-3ee20f4/` (228.0 MB). Both rows were approved, but each
-  folder holds a mapping file, and the second holds files named for beta.1; the approval also says not to
-  touch `release/` files for beta.1 or mapping files. Neither is the build on Play (that is
-  `release/pitplanner-0.3.1-beta.1.aab`, SHA-256 `cb18b34c...`). They go on Jason's word naming them.
+- **Held first, then deleted the same day:** the two `release/` folders above. Each held a mapping file and
+  the second was named for beta.1, which the approval said not to touch, so they waited for Jason's word
+  naming them. He gave it: neither is on Play; the live beta.1 bundle (`cb18b34c...`) and both betas'
+  mapping files in `release/` stay, and they did.
+- **The emulator's test cook** (row in section 6): discarded on his word the same day, in the app (End cook,
+  Discard this cook).
 - **Left alone on his answer:** the 10.8 GB of build output in `node_modules`.
 - Not touched: `release/` files for beta.1 and beta.2, signing files, every mapping file, anything a test or
   script reads, and the phone.
@@ -81,8 +83,8 @@ alpha APK), 10.8 GB that comes back with the next build, 53 tracked files (about
 | `release/pitplanner-0.3.0.apk` | 102 MB | local only | 0.3.0, the last public release, also on GitHub | keep | Same |
 | `release/pitplanner-0.2.0.apk` | 3.7 MB | local only | 0.2.0 | keep | `tools/device/upgrade020.sh` installs it |
 | `release/pitplanner-0.1.0.apk` | 3.7 MB | local only | 0.1.0 | keep | Small; the first release |
-| `release/manual-bundle-2026-11-20/` | 117 MB | local only | The bundle you built by hand before T-102 (SHA-256 `dfc361fc...`, version 0.3.0 / 300999), with its mapping | delete: held (holds a mapping file) | Never uploaded: it still asks for the battery permission Play refuses. Its mapping matches nothing on Play |
-| `release/superseded/0.3.1-beta.1-first-build-3ee20f4/` | 218 MB | local only | The first beta.1 build of 2026-11-20, before the text change | delete: held (beta.1 files and a mapping file) | Given to nobody; replaced the same morning |
+| `release/manual-bundle-2026-11-20/` | 117 MB | local only | The bundle you built by hand before T-102 (SHA-256 `dfc361fc...`, version 0.3.0 / 300999), with its mapping | delete: done (held first; Jason's word, 2026-11-30) | Never uploaded: it still asks for the battery permission Play refuses. Its mapping matches nothing on Play |
+| `release/superseded/0.3.1-beta.1-first-build-3ee20f4/` | 218 MB | local only | The first beta.1 build of 2026-11-20, before the text change | delete: done (held first; Jason's word, 2026-11-30) | Given to nobody; replaced the same morning |
 | `release/superseded/pitplanner-0.3.0-alpha.1-code300.apk` | 94 MB | local only | An internal alpha from 2026-11-12 with the old version code | delete: done | Internal, never given out |
 
 ## 3. `tools/device/out/` (git-ignored, 140 MB)
@@ -145,7 +147,7 @@ a rename, not a cleanup: say if you want it.
 ## 6. On the emulators (test data only; nothing on a phone)
 
 Checked on each emulator on 2026-11-30, started one at a time. A phone was connected to the computer during
-the check (serial `5ece07c1`); no command was sent to it.
+the check; no command was sent to it.
 
 | Path | Size | In git | What it is | Suggestion | Reason |
 |---|---|---|---|---|---|
@@ -154,7 +156,7 @@ the check (serial `5ece07c1`); no command was sent to it.
 | `pitplanner-api35`: `/sdcard/w.xml` | 15,934 bytes | on the emulator | The same, from 2026-11-20 (HANDOFF said it was removed on 2026-11-23; it was still there) | delete: done | No script reads it |
 | `pitplanner-lock`, `pitplanner-api34`: `/sdcard` | | on the emulators | No stray file | keep | Nothing to remove |
 | `pitplanner`: `/sdcard/Download/chk-*.json`, `chk-*.pitplan`, `cook.pitplan`; `pitplanner-lock`: `cook.pitplan`, `locked-reboot.pitplan` | small | on the emulators | Test files the rig and the locked-reboot test push and open | keep | `tools/device/run.sh` and `locked-reboot.sh` use them |
-| `pitplanner`: the release app, 0.3.1-beta.2, with a brisket cook running (started 2026-11-30 for the guide picture) | | on the emulator | Test cook; its steps come due through the evening | keep | Ending or discarding a cook is a deletion: your word first |
+| `pitplanner`: the release app, 0.3.1-beta.2, with a brisket cook running (started 2026-11-30 for the guide picture) | | on the emulator | Test cook; its steps come due through the evening | delete: done (discarded on your word, 2026-11-30) | Ending or discarding a cook is a deletion: your word first |
 | `pitplanner`: the dev build (0.3.0 dev), with a cook from 2026-11-23 | | on the emulator | The rig's seeded cook; it posts missed-step alerts when the app runs | keep | The rig seeds its own data on every run |
 | `pitplanner-lock`: release 0.3.1-beta.2 with the locked-reboot test's cook; the dev build | | on the emulator | Left by today's locked-reboot run | keep | The test clears the release app's data itself at the start of every run |
 | `pitplanner-api35`: release 0.2.0 (200) with its setup data; a dev build | | on the emulator | The real 0.2.0 for the upgrade test, put back on 2026-11-23 | keep | The 0.2.0 upgrade test before the final 0.3.1 |
