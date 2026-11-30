@@ -65,11 +65,14 @@ const propsFor = () =>
   }) satisfies PlanScreenProps;
 
 /** Plan over a real database holding the Saturday setup (brisket at 0.75 hr/lb) with `items` on the menu. */
-async function show(items: ItemInput[], opts: { cookers?: Cookers; history?: boolean; cooking?: boolean } = {}) {
+async function show(
+  items: ItemInput[],
+  opts: { cookers?: Cookers; history?: boolean; cooking?: boolean; at?: number } = {},
+) {
   const r = testRepos();
   r.repos.cookers.save(opts.cookers ?? gear, NOW);
   r.repos.rates.setRate('brisket', 0.75, NOW);
-  const draft: Draft = { mode: 'readyBy', at: saturday.at, pitTempF: 225, items };
+  const draft: Draft = { mode: 'readyBy', at: opts.at ?? saturday.at, pitTempF: 225, items };
   r.repos.settings.setDraft(draft, NOW);
   if (opts.history) r.repos.history.save(record, NOW);
   if (opts.cooking) r.repos.activeCook.save(newCook(saturday, buildPlan(rules, saturday), NOW), NOW);
@@ -212,6 +215,31 @@ describe('plan (mockup 05)', () => {
     expect(screen.getByLabelText('Fire smoker 6:20 AM')).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Pellets ~\d+ lb$/)).toBeOnTheScreen();
     expect(button('Conflicts None')).toBeOnTheScreen();
+  });
+
+  // T-109 (emulator, 2026-11-30, 115%): "11:10 P" and "M" on two lines in the Fire smoker tile. Jest does not
+  // lay text out, so the device's measure is played back: the value reports the lines Android broke it into.
+  // Brisket alone fires 10 hr 40 min before serve: serve 9:50 AM fires at 11:10 PM, 10:40 AM at 12:00 AM.
+  const HOUR = 3_600_000;
+  test.each([
+    ['11:10 PM', saturday.at + 16 * HOUR + 50 * 60_000],
+    ['12:00 AM', saturday.at + 17 * HOUR + 40 * 60_000],
+  ])('the fire time "%s" is never split: the tiles wrap rather than break it', async (time, at) => {
+    await show([brisket], { at });
+    const fire = screen.getByLabelText(`Fire smoker ${time}`);
+    // One value: the hour and AM/PM are held together by a no-break space.
+    const value = within(fire).getByText(time.replace(' ', '\u00a0'), { normalizer: s => s });
+    const tiles = [fire, screen.getByLabelText(/^Pellets ~\d+ lb$/), button('Conflicts None')];
+    for (const t of tiles) expect(t.props.className).toContain('basis-0');
+    await fireEvent(value, 'textLayout', {
+      nativeEvent: { lines: [{ text: time.slice(0, -1) }, { text: time.slice(-1) }] },
+    });
+    // The three tiles become the kit's wrapping row: each as wide as its content, so the time is on one line.
+    for (const t of tiles) {
+      expect(t.props.className).toContain('basis-auto');
+      expect(t.props.className).not.toContain('basis-0');
+    }
+    expect(fire.parent?.props.className).toContain('flex-wrap');
   });
 
   test('the smoker temp is one field with the fire time, and there are no preset temp buttons (PR-1)', async () => {
