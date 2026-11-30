@@ -1,7 +1,7 @@
 // Surfaces (legacy/src/ui/components.tsx "Surfaces"; sizes and colors from ui.css): cards, avatars, tiles,
 // info box, result card, banner, empty state, grouped rows.
 import * as React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, type TextLayoutEvent, useWindowDimensions, View } from 'react-native';
 import { CookerIcon, IconColor, type CookerKind } from '@/components/kit/icons';
 import { Num } from '@/components/kit/num';
 import { Text, type TextTone } from '@/components/ui/text';
@@ -12,6 +12,8 @@ import { colors } from '@/theme/tokens';
 type Kids = { children?: React.ReactNode };
 
 const RIPPLE = { color: withAlpha(colors.text, 0.12) };
+
+type TextLayoutHandler = (e: TextLayoutEvent) => void;
 
 /* ---------- Card ---------- */
 
@@ -91,13 +93,17 @@ export function IconAvatar({ tone = 'plain', children }: Kids & { tone?: keyof t
 
 /* ---------- Tiles ---------- */
 
-const TilesContext = React.createContext({ inset: false, equal: false });
+const TilesContext = React.createContext<{ inset: boolean; equal: boolean; onSplit?: () => void }>({
+  inset: false,
+  equal: false,
+});
 
 /**
  * A label, a value and an optional note. Tiles share a row and wrap to the next one rather than cut a value:
  * each is at least as wide as its content and grows to fill the row. In an `equal` row (Plan: fire, pellets,
- * conflicts) they share the width in equal parts instead, and a value too long for its part wraps.
- * Each tile is one accessibility element, read as "label value".
+ * conflicts) they share the width in equal parts instead, as long as every value fits its part on one line;
+ * when one would not (a long time at a large font size, T-109), the row becomes the wrapping row above, so
+ * the value is never split. Each tile is one accessibility element, read as "label value".
  */
 export function Tile({
   label,
@@ -112,7 +118,13 @@ export function Tile({
   tone?: TextTone;
   onPress?: () => void;
 }) {
-  const { inset, equal } = React.useContext(TilesContext);
+  const { inset, equal, onSplit } = React.useContext(TilesContext);
+  // Android breaks a value wider than its part inside the value, no-break spaces or not ("11:10 P" / "M").
+  const onTextLayout: TextLayoutHandler | undefined = onSplit
+    ? e => {
+        if (e.nativeEvent.lines.length > 1) onSplit();
+      }
+    : undefined;
   const className = cn(
     'gap-1 overflow-hidden rounded-control p-3',
     equal ? 'min-w-0 flex-1 basis-0' : 'shrink-0 grow basis-auto',
@@ -124,7 +136,7 @@ export function Tile({
       <Text variant="caption" tone="secondary">
         {label}
       </Text>
-      <Num variant="tile" tone={tone}>
+      <Num variant="tile" tone={tone} onTextLayout={onTextLayout}>
         {value}
       </Num>
       {sub ? (
@@ -149,13 +161,26 @@ export function Tile({
 
 /**
  * Row of tiles that wraps; `inset` puts them on a card (background-colored tiles); `equal` gives every tile
- * the same width on one row (T-017 PR-4).
+ * the same width on one row (T-017 PR-4) while every value fits its part on one line, and wraps like any
+ * row once one does not (T-109). It tries equal parts again when the values or the font size change.
  */
 export function Tiles({ inset = false, equal = false, children }: Kids & { inset?: boolean; equal?: boolean }) {
-  const ctx = React.useMemo(() => ({ inset, equal }), [inset, equal]);
+  const { fontScale } = useWindowDimensions();
+  const values = React.Children.toArray(children)
+    .map(c => (React.isValidElement<{ value?: unknown }>(c) ? String(c.props.value ?? '') : ''))
+    .join('\n');
+  const key = `${fontScale}\n${values}`;
+  // The values and font size a value split at: while they hold, the row wraps (never back and forth).
+  const [splitAt, setSplitAt] = React.useState<string | null>(null);
+  const even = equal && splitAt !== key;
+  const onSplit = React.useCallback(() => setSplitAt(key), [key]);
+  const ctx = React.useMemo(
+    () => ({ inset, equal: even, onSplit: even ? onSplit : undefined }),
+    [inset, even, onSplit],
+  );
   return (
     <TilesContext.Provider value={ctx}>
-      <View className={cn('shrink-0 flex-row gap-2', !equal && 'flex-wrap')}>{children}</View>
+      <View className={cn('shrink-0 flex-row gap-2', !even && 'flex-wrap')}>{children}</View>
     </TilesContext.Provider>
   );
 }

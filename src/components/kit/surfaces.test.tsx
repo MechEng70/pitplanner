@@ -134,6 +134,87 @@ test('each tile is one element read as "label value", in an equal row too', asyn
   expect(onPress).toHaveBeenCalledTimes(1);
 });
 
+// T-109 (emulator, 2026-11-30, 115%): in the equal row "11:10 PM" split into "11:10 P" and "M". Jest does not
+// lay text out, so the device's measure is played back: the value reports the lines Android broke it into.
+const NBSP = ' ';
+const split = (text: string) => ({ nativeEvent: { lines: [{ text: text.slice(0, -1) }, { text: text.slice(-1) }] } });
+const oneLine = (text: string) => ({ nativeEvent: { lines: [{ text }] } });
+const exact = { normalizer: (s: string) => s };
+
+function EqualRow({
+  fire,
+  pellets = '~14 lb',
+  conflicts = 'None',
+}: {
+  fire: string;
+  pellets?: string;
+  conflicts?: string;
+}) {
+  return (
+    <Tiles equal>
+      <Tile label="Fire smoker" value={fire} />
+      <Tile label="Pellets" value={pellets} />
+      <Tile label="Conflicts" value={conflicts} tone="ok" />
+    </Tiles>
+  );
+}
+const tileClasses = () =>
+  ['Fire smoker', 'Pellets', 'Conflicts'].map(l => String(screen.getByLabelText(new RegExp(`^${l} `)).props.className));
+const rowClass = () => String(screen.getByLabelText(/^Fire smoker /).parent?.props.className);
+
+test.each(['11:10 PM', '12:00 AM'])(
+  'an equal row keeps "%s" whole: hour and AM/PM are one unbreakable value (T-109)',
+  async time => {
+    await render(<EqualRow fire={time} />);
+    expect(screen.getByText(time.replace(' ', NBSP), exact)).toBeOnTheScreen();
+    expect(screen.getByText(`~14${NBSP}lb`, exact)).toBeOnTheScreen();
+  },
+);
+
+test.each([
+  ['the time', '11:10 PM'],
+  ['the time', '12:00 AM'],
+  ['the pellets', '~14 lb'],
+  ['the conflicts', 'None'],
+])(
+  'an equal row whose value would not fit its part on one line (%s, "%s") wraps the tiles instead (T-109)',
+  async (_, value) => {
+    await render(<EqualRow fire={value.includes(':') ? value : '11:10 PM'} />);
+    // Equal parts while every value fits.
+    for (const c of tileClasses()) expect(c).toContain('basis-0');
+    expect(rowClass()).not.toContain('flex-wrap');
+    const text = screen.getByText(value);
+    await fireEvent(text, 'textLayout', split(value.replace(' ', NBSP)));
+    // The kit's wrapping row: each tile at least as wide as its content, growing to fill; a tile that does
+    // not fit goes to the next row. Nothing breaks inside a value.
+    for (const c of tileClasses()) {
+      expect(c).toContain('basis-auto');
+      expect(c).toContain('shrink-0');
+      expect(c).not.toContain('basis-0');
+    }
+    expect(rowClass()).toContain('flex-wrap');
+  },
+);
+
+test('an equal row stays in equal parts when every value fits on one line (T-109)', async () => {
+  await render(<EqualRow fire="9:53 AM" />);
+  await fireEvent(screen.getByText('9:53 AM'), 'textLayout', oneLine(`9:53${NBSP}AM`));
+  for (const c of tileClasses()) expect(c).toContain('basis-0');
+  expect(rowClass()).not.toContain('flex-wrap');
+});
+
+test('after a split the row goes back to equal parts when its values change, and wraps again if needed (T-109)', async () => {
+  const { rerender } = await render(<EqualRow fire="11:10 PM" />);
+  await fireEvent(screen.getByText('11:10 PM'), 'textLayout', split(`11:10${NBSP}PM`));
+  expect(rowClass()).toContain('flex-wrap');
+  await rerender(<EqualRow fire="9:53 AM" />);
+  expect(rowClass()).not.toContain('flex-wrap');
+  for (const c of tileClasses()) expect(c).toContain('basis-0');
+  await rerender(<EqualRow fire="12:00 AM" />);
+  await fireEvent(screen.getByText('12:00 AM'), 'textLayout', split(`12:00${NBSP}AM`));
+  expect(rowClass()).toContain('flex-wrap');
+});
+
 test('StatusChip shows its label in the tone color on the tone container', async () => {
   await render(<StatusChip tone="warn">Behind</StatusChip>);
   const label = screen.getByText('Behind');
