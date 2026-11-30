@@ -6,6 +6,7 @@ import { saturday } from '../../lib/fixtures/saturday';
 import { defaultGriddle, defaultOven } from '../../lib/gear';
 import { logsOf, type CookRecord } from '../../lib/history';
 import { serveStatus } from '../../lib/historyView';
+import { NO_PRO, type ProState } from '../../lib/pro';
 import { rules } from '../../lib/rules';
 import type { Db } from '../db';
 import { openMigrated } from '../migrate';
@@ -386,6 +387,37 @@ describe('cook history', () => {
     (bad.items[1]!.log as { foodId: unknown }).foodId = null; // NOT NULL column: the second item fails
     expect(() => r.history.save(bad, NOW)).toThrow();
     expect(r.history.list()).toEqual([record('a')]);
+  });
+});
+
+describe('pro (kv, T-110)', () => {
+  const bought: ProState = { ...NO_PRO, checked: true, purchased: true, verifiedAt: NOW };
+
+  test('nothing saved reads as no Pro', () => {
+    expect(r.pro.load()).toEqual(NO_PRO);
+  });
+
+  test('the state is one kv row, `pro`, and survives a restart', () => {
+    r.pro.save(bought, NOW);
+    expect(db.all<{ key: string; value: string }>('SELECT key, value FROM kv')).toEqual([
+      { key: 'pro', value: JSON.stringify(bought) },
+    ]);
+    expect(repos(db).pro.load()).toEqual(bought);
+    r.pro.save({ ...bought, grandfathered: true }, NOW + 1);
+    expect(repos(db).pro.load()).toEqual({ ...bought, grandfathered: true });
+  });
+
+  test.each([
+    ['not JSON', '{"purchased":'],
+    ['the wrong shape', '{"purchased":"yes"}'],
+    ['null', 'null'],
+  ])('an unreadable state reads as no Pro and is quarantined before the next save: %s', (_name, value) => {
+    r.pro.save(bought, NOW);
+    corrupt("UPDATE kv SET value = ? WHERE key = 'pro'", [value]);
+    expect(r.pro.load()).toEqual(NO_PRO);
+    r.pro.save(bought, NOW + 5);
+    expect(r.pro.load()).toEqual(bought);
+    expect(r.quarantined().map(q => q.origin)).toEqual(value === 'null' ? [] : ['kv:pro']);
   });
 });
 

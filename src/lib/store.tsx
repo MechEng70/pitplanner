@@ -5,13 +5,15 @@
 // The update check (T-032) runs from src/lib/updateWiring.ts and saves its result with `setUpdate`.
 // The event log (T-065): cook changes, alarm syncs, alert taps and errors are noted in a capped kv row
 // (src/lib/eventLog.ts) for "Send to developer". Noting one never throws and never changes `state`.
+// Pit Planner Pro (T-110): `pro` is the saved state (kv `pro`, src/lib/pro.ts), Play's price and the note the
+// upgrade sheet shows. Every change of the state is saved at once, so Pro survives a restart with no network.
 
-import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CookLog, Cookers, PlanInput } from '../../engine/types.ts';
 import type { Repos } from '../db/repos/index.ts';
 import type { Flags } from '../db/repos/settings.ts';
 import { restoreData as restore, type RestoreResult } from '../db/restore.ts';
-import type { PhoneAlarms, QueuedAction } from '../platform/types.ts';
+import type { BillingService, PhoneAlarms, QueuedAction } from '../platform/types.ts';
 import { noteApplied, unapplied } from './alertTaps.ts';
 import { applyActions, syncAlarms, type ActiveCook } from './cook.ts';
 import type { RestoreData } from './dataFile.ts';
@@ -20,6 +22,7 @@ import type { Draft } from './draft.ts';
 import { EVENT_LOG_KEY, appendEvent, describeCookChange, errorText, parseEventLog, type LogKind } from './eventLog.ts';
 import type { Units } from './format.ts';
 import { logsOf, type CookRecord } from './history.ts';
+import { entitled, reducePro, type OwnedAnswer, type ProEvent, type ProNote, type ProState } from './pro.ts';
 import type { UiState } from './uiState.ts';
 import type { UpdateInfo } from './update.ts';
 
@@ -95,8 +98,33 @@ export function loadState(repos: Repos, now: number): AppState {
   };
 }
 
+/** Pit Planner Pro as the screens read it (T-110). */
+export interface ProView {
+  /** Grandfathered or purchased (src/lib/pro.ts `entitled`). */
+  isPro: boolean;
+  state: ProState;
+  /** Play's price ("$4.99"), or null when Play has none (offline, no product, no billing). */
+  price: string | null;
+  /** What the upgrade sheet says after the last Get Pro or Restore purchase; null for nothing. */
+  note: ProNote | null;
+}
+
 export interface Store {
   state: AppState;
+  pro: ProView;
+  /** Get Pro: Play's purchase sheet. A second call while one runs does nothing (a double tap). */
+  buyPro: () => Promise<void>;
+  /** Restore purchase: asks Play what this account owns. Only a clear "not owned" turns a purchase off. */
+  restorePro: () => Promise<void>;
+  /** Redeem a code: opens Play's redeem page. The purchase arrives through the billing's `onChange`. */
+  redeemPro: () => Promise<void>;
+  clearProNote: () => void;
+  /**
+   * Dev builds only (app/dev/pro.tsx): write `state` and use `billing` in place of the one the app was given.
+   * The state from before the first such call is kept in memory; `devPro(null, null)` writes it back and puts
+   * the app's billing back. Does nothing in a production build.
+   */
+  devPro: (state: ProState | null, billing: BillingService | null) => void;
   setDraft: (fn: (d: Draft) => Draft) => void;
   setGear: (g: Cookers) => void;
   finishSetup: (g: Cookers, u: Units) => void;
@@ -135,6 +163,8 @@ export interface Store {
   restoreData: (data: RestoreData) => RestoreResult;
 }
 
+type ProAction = 'buyPro' | 'restorePro' | 'redeemPro' | 'clearProNote' | 'devPro';
+
 const Ctx = createContext<Store | null>(null);
 
 interface Props {
@@ -143,17 +173,41 @@ interface Props {
   clock?: () => number;
   /** The phone's alarms. Left out (some screen tests), cook changes are saved and nothing is scheduled. */
   alarms?: PhoneAlarms;
+  /**
+   * Google Play Billing (T-110). Left out, there is no Play: no price, nothing to buy, no answer. app/_layout.tsx
+   * is to pass the billing from src/platform/pro.ts once it is real (T-111/T-112); src/lib may not import it
+   * (layer rule). The dev route swaps billings through `devPro`.
+   */
+  billing?: BillingService;
   children: ReactNode;
 }
 
-export function StoreProvider({ repos, clock = Date.now, alarms, children }: Props) {
+/** No Play: the same answers as `noBilling` in src/platform/pro.ts. */
+const NO_BILLING: BillingService = {
+  price: async () => null,
+  buy: async () => 'unavailable',
+  owned: async () => 'unknown',
+  redeem: async () => {},
+  onChange: () => () => {},
+};
+
+export function StoreProvider({ repos, clock = Date.now, alarms, billing = NO_BILLING, children }: Props) {
   const [state, setState] = useState(() => loadState(repos, clock()));
   // Writers read the latest state here, so two changes in one event both build on each other.
   const latest = useRef(state);
   // Alarm syncs run one after another, so the phone ends with the set of the last change.
   const syncing = useRef<Promise<void>>(Promise.resolve());
+  const [proState, setProState] = useState(() => repos.pro.load());
+  const proLatest = useRef(proState);
+  const [price, setPrice] = useState<string | null>(null);
+  const [note, setNote] = useState<ProNote | null>(null);
+  const buying = useRef(false);
+  // The dev route's billing and the saved state from before it (devPro).
+  const [devBilling, setDevBilling] = useState<BillingService | null>(null);
+  const beforeDev = useRef<ProState | null>(null);
+  const play = devBilling ?? billing;
 
-  const actions = useMemo((): Omit<Store, 'state'> => {
+  const actions = useMemo((): Omit<Store, 'state' | 'pro' | ProAction> => {
     const commit = (patch: Partial<AppState>) => {
       latest.current = { ...latest.current, ...patch };
       setState(latest.current);
@@ -342,7 +396,100 @@ export function StoreProvider({ repos, clock = Date.now, alarms, children }: Pro
     };
   }, [repos, clock, alarms]);
 
-  const store = useMemo(() => ({ state, ...actions }), [state, actions]);
+  const proActions = useMemo((): Pick<Store, ProAction> & { recheck: () => Promise<void> } => {
+    const write = (next: ProState, now: number) => {
+      proLatest.current = next;
+      setProState(next);
+      try {
+        repos.pro.save(next, now);
+      } catch (e) {
+        // Still on for this run; the next change or start tries the save again.
+        actions.logEvent('error', `pro not saved: ${errorText(e)}`);
+      }
+    };
+    const apply = (event: ProEvent) => {
+      const now = clock();
+      const next = reducePro(proLatest.current, event, now);
+      if (next !== proLatest.current) write(next, now);
+    };
+    const owned = (): Promise<OwnedAnswer> => play.owned().catch(() => 'unknown' as const);
+    const restoreNote: Record<OwnedAnswer, ProNote> = {
+      owned: 'restored',
+      pending: 'pending',
+      none: 'restoreNone',
+      unknown: 'offline',
+    };
+    return {
+      async buyPro() {
+        if (buying.current) return;
+        buying.current = true;
+        try {
+          const result = await play.buy().catch(() => 'error' as const);
+          if (result === 'purchased') {
+            apply({ type: 'bought' });
+            setNote('bought');
+          } else if (result === 'pending') {
+            apply({ type: 'pending' });
+            setNote('pending');
+          } else if (result === 'canceled') setNote(null);
+          else setNote('offline');
+        } finally {
+          buying.current = false;
+        }
+      },
+      async restorePro() {
+        const answer = await owned();
+        apply({ type: 'owned', answer });
+        setNote(restoreNote[answer]);
+      },
+      async redeemPro() {
+        try {
+          await play.redeem();
+        } catch (e) {
+          actions.logEvent('error', `redeem page not opened: ${errorText(e)}`);
+        }
+      },
+      clearProNote: () => setNote(null),
+      devPro(next, b) {
+        if (!__DEV__) return;
+        if (next) {
+          beforeDev.current ??= proLatest.current;
+          write(next, clock());
+        } else if (beforeDev.current) {
+          write(beforeDev.current, clock());
+          beforeDev.current = null;
+        }
+        setDevBilling(b);
+        setNote(null);
+      },
+      /** A purchase changed outside a call (a redeemed code, a pending one finished): ask Play again. */
+      async recheck() {
+        apply({ type: 'owned', answer: await owned() });
+      },
+    };
+  }, [repos, clock, play, actions]);
+
+  // Play's price, asked once per billing (on mount, and when the dev route swaps it).
+  useEffect(() => {
+    let live = true;
+    play.price().then(
+      p => live && setPrice(p),
+      () => live && setPrice(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [play]);
+  useEffect(() => play.onChange(() => void proActions.recheck()), [play, proActions]);
+
+  const pro = useMemo(
+    (): ProView => ({ isPro: entitled(proState), state: proState, price, note }),
+    [proState, price, note],
+  );
+  const store = useMemo((): Store => {
+    const { recheck: _recheck, ...exposed } = proActions;
+    return { state, pro, ...actions, ...exposed };
+  }, [state, pro, actions, proActions]);
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }
 

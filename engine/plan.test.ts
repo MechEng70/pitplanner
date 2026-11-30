@@ -1018,3 +1018,25 @@ test('slice step: a food name keeps its own capitals; brisket, baby back ribs an
   const p = buildPlan(rules, saturday());
   assert.ok(!p.events.some(e => e.kind === 'slice' && (e.itemId === 'w' || e.itemId === 'c')));
 });
+
+// T-110: "pro": true in data/foods.json is for the app's screens only. The engine never reads it: every food,
+// by every method, builds the same plan with the flag as with the same rules without it.
+test('T-110: the Pro flag on a food changes no plan', () => {
+  type Food = { id: string; pro?: unknown; quantity: { default: number }; methods: { id: string }[] };
+  const foods = rules.foods as Food[];
+  assert.deepEqual(
+    foods.filter(f => f.pro === true).map(f => f.id),
+    ['tritip', 'stlribs', 'bbribs', 'butt', 'breasts', 'turkey'],
+  );
+  const stripped = structuredClone(rules);
+  for (const f of stripped.foods as Food[]) delete f.pro;
+  assert.ok((stripped.foods as Food[]).every(f => !('pro' in f)));
+  let built = 0;
+  for (const f of foods)
+    for (const m of f.methods) {
+      const input = saturday({ items: [{ id: 'x', foodId: f.id, methodId: m.id, quantity: f.quantity.default }] });
+      assert.deepEqual(buildPlan(rules, input), buildPlan(stripped, input), `${f.id} ${m.id}`);
+      built++;
+    }
+  assert.ok(built >= 8, `${built} plans built`);
+});

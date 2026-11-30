@@ -5,7 +5,7 @@ import { exportDump } from '../export.ts';
 import { activeCookRepo } from './activeCook.ts';
 import { cookersRepo } from './cookers.ts';
 import { historyRepo } from './history.ts';
-import { kvRepo } from './kv.ts';
+import { kvRepo, proRepo } from './kv.ts';
 import { quarantined } from './quarantine.ts';
 import { ratesRepo } from './rates.ts';
 import { settingsRepo } from './settings.ts';
@@ -15,6 +15,8 @@ export function repos(db: Db) {
   return {
     kv,
     settings: settingsRepo(kv),
+    /** Pit Planner Pro (T-110): the kv row `pro`. */
+    pro: proRepo(kv),
     cookers: cookersRepo(db),
     rates: ratesRepo(db),
     activeCook: activeCookRepo(db),

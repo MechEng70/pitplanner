@@ -1,4 +1,4 @@
-import { fakeAlarms } from './fakes';
+import { fakeAlarms, fakeBilling } from './fakes';
 import type { AlarmRing } from './types';
 
 const ring = (alarmId: string): AlarmRing => ({
@@ -63,4 +63,48 @@ test('the fake ring log can be made to fail once, and clearRings empties it', as
   await alarms.clearRings();
   expect(alarms.calls).toContain('clearRings');
   expect(await alarms.rings()).toEqual([]);
+});
+
+describe('fakeBilling (T-110)', () => {
+  test('answers what it was given, and counts each call', async () => {
+    const billing = fakeBilling({ price: '$4.99', buyResult: 'pending', ownedAnswer: 'owned' });
+    expect(await billing.price()).toBe('$4.99');
+    expect(await billing.buy()).toBe('pending');
+    expect(await billing.buy()).toBe('pending');
+    expect(await billing.owned()).toBe('owned');
+    await billing.redeem();
+    expect(billing.calls).toEqual({ price: 1, buy: 2, owned: 1, redeem: 1 });
+  });
+
+  test('without options: no price, a purchase goes through, nothing owned', async () => {
+    const billing = fakeBilling();
+    expect(await billing.price()).toBeNull();
+    expect(await billing.buy()).toBe('purchased');
+    expect(await billing.owned()).toBe('none');
+  });
+
+  test('the answers can be changed between calls', async () => {
+    const billing = fakeBilling({ price: '$4.99' });
+    billing.answers.price = null;
+    billing.answers.buyResult = 'canceled';
+    billing.answers.ownedAnswer = 'unknown';
+    expect(await billing.price()).toBeNull();
+    expect(await billing.buy()).toBe('canceled');
+    expect(await billing.owned()).toBe('unknown');
+  });
+
+  test('fire() calls every onChange listener until it unsubscribes', () => {
+    const billing = fakeBilling();
+    const a = jest.fn();
+    const b = jest.fn();
+    const offA = billing.onChange(a);
+    billing.onChange(b);
+    expect(billing.listeners()).toBe(2);
+    billing.fire();
+    offA();
+    billing.fire();
+    expect(a).toHaveBeenCalledTimes(1);
+    expect(b).toHaveBeenCalledTimes(2);
+    expect(billing.listeners()).toBe(1);
+  });
 });

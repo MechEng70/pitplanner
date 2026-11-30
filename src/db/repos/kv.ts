@@ -1,5 +1,6 @@
 // kv: small JSON settings, one row per key.
 
+import { NO_PRO, parseProState, type ProState } from '../../lib/pro.ts';
 import type { Db } from '../db.ts';
 import { parseJson } from './json.ts';
 import { quarantine } from './quarantine.ts';
@@ -57,3 +58,15 @@ export function kvRepo(db: Db): KvRepo {
     },
   };
 }
+
+/** The Pit Planner Pro state (T-110): one row, so it is read and written whole. */
+export const PRO_KEY = 'pro';
+
+/** Pro in kv: a missing or unreadable state reads as NO_PRO; saving quarantines an unreadable one first. */
+export function proRepo(kv: KvRepo) {
+  return {
+    load: (): ProState => kv.get(PRO_KEY, parseProState) ?? NO_PRO,
+    save: (s: ProState, now: number) => kv.set(PRO_KEY, s, now, parseProState),
+  };
+}
+export type ProRepo = ReturnType<typeof proRepo>;
