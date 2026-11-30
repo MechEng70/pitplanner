@@ -92,9 +92,11 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
-| T-110 | Opus 5.5 | T-110: Pro rules, `isPro`, the store, the dev fake | 2026-11-30 11:38 | | running, in its own worktree | `data/foods.json`, `data/cookers.json`, `src/lib/pro.ts`, `src/platform/types.ts`, `src/platform/pro.ts`, `src/platform/fakes.ts`, `src/db/repos/kv.ts`, `src/lib/store.tsx`, `app/dev/pro.tsx`, `engine/plan.test.ts`, their tests |
 | T-111 | Fable 5.2 | T-111: `pit-billing`, the native module (Kotlin, Play Billing) | 2026-11-30 11:40 | | running, in its own worktree | `modules/pit-billing/**`, `tools/test-android.sh`, `docs/design/TECH-DESIGN.md`, `package.json` only if the other modules are listed there |
-| T-114 (kit) | Opus 5.5 | T-114: the Pro tag, tagged rows, the column footer, `UpgradeSheet` (no store) | 2026-11-30 11:40 | | running, in its own worktree | `src/components/kit/rows.tsx`, `sheet.tsx`, `index.ts`, `src/screens/shared/UpgradeSheet.tsx`, `app/dev/kit.tsx`, their tests |
+| T-114 | Opus 5.5 | T-114: the locks in Add food | 2026-11-30 11:57 | | running, in its own worktree | `src/screens/plan/FoodPick.tsx` and its test |
+| T-115 | Opus 5.5 | T-115: the locks in the smoker picker (Setup and Gear) | 2026-11-30 11:57 | | running, in its own worktree | `src/screens/setup/SmokerPicker.tsx`, `Setup.tsx`, `src/screens/gear/CookerSheets.tsx`, their tests |
+| T-117 | Opus 5.5 | T-117: Plan's tag and the Start cook gate | 2026-11-30 11:57 | | running, in its own worktree | `src/screens/plan/PlanScreen.tsx`, `PlanTab.tsx`, their tests, `StartCook.test.tsx` |
+| T-118, T-119 | Opus 5.5 | Gear's Pro row, the pellets link out, the update check out | 2026-11-30 11:57 | | running, in its own worktree | `src/screens/gear/GearScreen.tsx`, `src/screens/cook/FinishScreen.tsx`, `src/components/kit/surfaces.tsx`, `src/lib/update*.ts`, `src/lib/store.tsx`, `src/db/repos/settings.ts`, `src/platform/http.ts`, `types.ts`, `fakes.ts`, `app/_layout.tsx`, their tests |
 
 
 ## Restart, thirty-second session (written Monday 2026-11-30, afternoon; read this first)
