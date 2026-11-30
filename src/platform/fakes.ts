@@ -7,6 +7,7 @@ import type {
   AlarmStatus,
   AlarmVolume,
   AppLinks,
+  BillingService,
   CopyText,
   DeviceFacts,
   GetJson,
@@ -316,6 +317,56 @@ export function fakeFilePicker(next: PickedFile = { canceled: true }): FakeFileP
       f.calls.push(maxChars);
       return f.next;
     },
+  };
+  return f;
+}
+
+type BuyResult = Awaited<ReturnType<BillingService['buy']>>;
+type OwnedAnswer = Awaited<ReturnType<BillingService['owned']>>;
+
+export interface FakeBilling extends BillingService {
+  /** What each call answers; change them between calls. */
+  answers: { price: string | null; buyResult: BuyResult; ownedAnswer: OwnedAnswer };
+  /** How many times each call was made. */
+  calls: { price: number; buy: number; owned: number; redeem: number };
+  /** A purchase changed outside a call (a redeemed code): every `onChange` listener runs. */
+  fire(): void;
+  listeners(): number;
+}
+
+/** Play for tests and the dev route (T-110). Defaults: no price, a purchase goes through, nothing owned. */
+export function fakeBilling(
+  opts: { price?: string | null; buyResult?: BuyResult; ownedAnswer?: OwnedAnswer } = {},
+): FakeBilling {
+  const fns = new Set<() => void>();
+  const f: FakeBilling = {
+    answers: {
+      price: opts.price ?? null,
+      buyResult: opts.buyResult ?? 'purchased',
+      ownedAnswer: opts.ownedAnswer ?? 'none',
+    },
+    calls: { price: 0, buy: 0, owned: 0, redeem: 0 },
+    async price() {
+      f.calls.price++;
+      return f.answers.price;
+    },
+    async buy() {
+      f.calls.buy++;
+      return f.answers.buyResult;
+    },
+    async owned() {
+      f.calls.owned++;
+      return f.answers.ownedAnswer;
+    },
+    async redeem() {
+      f.calls.redeem++;
+    },
+    onChange(fn) {
+      fns.add(fn);
+      return () => void fns.delete(fn);
+    },
+    fire: () => [...fns].forEach(fn => fn()),
+    listeners: () => fns.size,
   };
   return f;
 }

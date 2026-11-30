@@ -166,6 +166,26 @@ export interface AppLinks {
 }
 
 /**
+ * Google Play Billing for the one Pit Planner Pro product (T-110; the native module is T-111, iOS later behind
+ * the same interface). No call rejects: a failure is an answer.
+ */
+export interface BillingService {
+  /** Play's formatted price ("$4.99"), or null when Play cannot be reached or the product is missing. */
+  price(): Promise<string | null>;
+  /** Start the purchase on Play's own sheet. `unavailable`: Play cannot be reached or has no product. */
+  buy(): Promise<'purchased' | 'pending' | 'canceled' | 'unavailable' | 'error'>;
+  /**
+   * What this Google account owns. `pending`: a purchase Play has not finished. `none`: Play said for certain
+   * that nothing is owned. `unknown`: Play gave no answer (offline, an error).
+   */
+  owned(): Promise<'owned' | 'pending' | 'none' | 'unknown'>;
+  /** Open Play's redeem page for a promo code. */
+  redeem(): Promise<void>;
+  /** Fires when a purchase changes outside a call, for example a redeemed code or a pending one finishing. */
+  onChange(fn: () => void): Unsubscribe;
+}
+
+/**
  * An anonymous GET that reads JSON (the update check): no cookies or credentials, only the headers given.
  * Rejects when there is no answer (offline, timeout); `json` is null when the answer is not ok.
  */

@@ -3,7 +3,10 @@ import { act, renderHook } from '@testing-library/react-native';
 // not import React Native test tools (layer rule).
 import { buildPlan } from '../../engine/plan';
 import type { Cookers } from '../../engine/types';
+import type { Db } from '@/db/db';
 import { repos as makeRepos } from '@/db/repos';
+import { NO_PRO, type ProState } from '@/lib/pro';
+import { fakeBilling, type FakeBilling } from '@/platform/fakes';
 import { NOW, storeWrapper, testRepos } from '@/test/store';
 import { newCook } from '@/lib/cook';
 import { saturday } from '@/lib/fixtures/saturday';
@@ -192,6 +195,165 @@ test('gear that exists but cannot be read is not a first run', async () => {
   r.db.run("UPDATE cookers SET profile = '{bad'");
   const { store } = await mount(r);
   expect(store().state).toMatchObject({ firstRun: false, gear: {} });
+});
+
+describe('Pit Planner Pro in the store (T-110)', () => {
+  const bought: ProState = { ...NO_PRO, checked: true, purchased: true, verifiedAt: NOW };
+
+  async function mountPro(billing: FakeBilling | undefined, r = testRepos()) {
+    const hook = await renderHook(() => useStore(), { wrapper: storeWrapper(r.repos, () => NOW, undefined, billing) });
+    await act(async () => {}); // the price is asked for on mount
+    return { ...r, hook, store: () => hook.result.current };
+  }
+  const proRow = (db: Db) => db.all<{ value: string }>("SELECT value FROM kv WHERE key = 'pro'");
+
+  test('a new install is not Pro; the price comes from Play', async () => {
+    const billing = fakeBilling({ price: '$4.99' });
+    const { store } = await mountPro(billing);
+    expect(store().pro).toEqual({ isPro: false, state: NO_PRO, price: '$4.99', note: null });
+    expect(billing.calls.price).toBe(1);
+  });
+
+  test('no price when Play has none, or when no billing is given', async () => {
+    expect((await mountPro(fakeBilling())).store().pro.price).toBeNull();
+    expect((await mountPro(undefined)).store().pro.price).toBeNull();
+  });
+
+  test('a saved state is loaded: grandfathered is Pro', async () => {
+    const r = testRepos();
+    r.repos.pro.save({ ...NO_PRO, checked: true, grandfathered: true }, NOW);
+    const { store } = await mountPro(fakeBilling(), r);
+    expect(store().pro.isPro).toBe(true);
+    expect(store().pro.state.grandfathered).toBe(true);
+  });
+
+  test('buy, purchased: Pro on, "bought", saved at once and loaded by a fresh start', async () => {
+    const billing = fakeBilling({ buyResult: 'purchased' });
+    const { db, store } = await mountPro(billing);
+    await act(() => store().buyPro());
+    expect(store().pro).toMatchObject({
+      isPro: true,
+      note: 'bought',
+      state: { purchased: true, pending: false, verifiedAt: NOW },
+    });
+    expect(JSON.parse(proRow(db)[0]!.value)).toEqual(store().pro.state);
+    // A restart with no network: the saved state alone.
+    const again = await mountPro(fakeBilling(), { db, repos: makeRepos(db) });
+    expect(again.store().pro).toMatchObject({ isPro: true, state: store().pro.state, note: null });
+  });
+
+  test('buy, pending: not Pro yet, "pending", saved', async () => {
+    const { db, store } = await mountPro(fakeBilling({ buyResult: 'pending' }));
+    await act(() => store().buyPro());
+    expect(store().pro).toMatchObject({ isPro: false, note: 'pending', state: { pending: true, purchased: false } });
+    expect(JSON.parse(proRow(db)[0]!.value)).toMatchObject({ pending: true });
+  });
+
+  test('buy, canceled: nothing changes and no note', async () => {
+    const billing = fakeBilling({ buyResult: 'unavailable' });
+    const { db, store } = await mountPro(billing);
+    await act(() => store().buyPro());
+    expect(store().pro.note).toBe('offline');
+    billing.answers.buyResult = 'canceled';
+    await act(() => store().buyPro());
+    expect(store().pro).toMatchObject({ isPro: false, note: null, state: NO_PRO });
+    expect(proRow(db)).toEqual([]);
+  });
+
+  test.each(['unavailable', 'error'] as const)('buy, %s: "offline", nothing changes', async result => {
+    const { db, store } = await mountPro(fakeBilling({ buyResult: result }));
+    await act(() => store().buyPro());
+    expect(store().pro).toMatchObject({ isPro: false, note: 'offline', state: NO_PRO });
+    expect(proRow(db)).toEqual([]);
+  });
+
+  test('a double tap on Get Pro buys once', async () => {
+    const billing = fakeBilling({ buyResult: 'purchased' });
+    const { store } = await mountPro(billing);
+    await act(async () => {
+      await Promise.all([store().buyPro(), store().buyPro()]);
+    });
+    expect(billing.calls.buy).toBe(1);
+    expect(store().pro.isPro).toBe(true);
+    // Once it is done, another tap asks Play again.
+    await act(() => store().buyPro());
+    expect(billing.calls.buy).toBe(2);
+  });
+
+  test('restore, owned: Pro on, "restored", saved', async () => {
+    const { db, store } = await mountPro(fakeBilling({ ownedAnswer: 'owned' }));
+    await act(() => store().restorePro());
+    expect(store().pro).toMatchObject({ isPro: true, note: 'restored', state: { purchased: true, verifiedAt: NOW } });
+    expect(JSON.parse(proRow(db)[0]!.value)).toMatchObject({ purchased: true });
+  });
+
+  test('restore, pending: "pending"', async () => {
+    const { store } = await mountPro(fakeBilling({ ownedAnswer: 'pending' }));
+    await act(() => store().restorePro());
+    expect(store().pro).toMatchObject({ isPro: false, note: 'pending', state: { pending: true } });
+  });
+
+  test('restore, none: a refund turns the purchase off, "restoreNone", saved', async () => {
+    const r = testRepos();
+    r.repos.pro.save({ ...bought, verifiedAt: NOW - 1000 }, NOW - 1000);
+    const { db, store } = await mountPro(fakeBilling({ ownedAnswer: 'none' }), r);
+    expect(store().pro.isPro).toBe(true);
+    await act(() => store().restorePro());
+    expect(store().pro).toMatchObject({ isPro: false, note: 'restoreNone', state: { purchased: false } });
+    expect(JSON.parse(proRow(db)[0]!.value)).toMatchObject({ purchased: false, verifiedAt: NOW });
+  });
+
+  test('restore, unknown: "offline", and Pro stays on', async () => {
+    const r = testRepos();
+    r.repos.pro.save({ ...bought, verifiedAt: NOW - 1000 }, NOW - 1000);
+    const { store } = await mountPro(fakeBilling({ ownedAnswer: 'unknown' }), r);
+    await act(() => store().restorePro());
+    expect(store().pro).toMatchObject({ isPro: true, note: 'offline', state: { ...bought, verifiedAt: NOW - 1000 } });
+  });
+
+  test('a redeemed code: Play says a purchase changed, the store asks again and Pro turns on, with no note', async () => {
+    const billing = fakeBilling();
+    const { db, store } = await mountPro(billing);
+    await act(() => store().redeemPro());
+    expect(billing.calls.redeem).toBe(1);
+    billing.answers.ownedAnswer = 'owned';
+    await act(async () => billing.fire());
+    expect(billing.calls.owned).toBe(1);
+    expect(store().pro).toMatchObject({ isPro: true, note: null });
+    expect(JSON.parse(proRow(db)[0]!.value)).toMatchObject({ purchased: true });
+  });
+
+  test('clearProNote clears the note; unmounting stops listening to Play', async () => {
+    const billing = fakeBilling({ buyResult: 'error' });
+    const { hook, store } = await mountPro(billing);
+    expect(billing.listeners()).toBe(1);
+    await act(() => store().buyPro());
+    await act(() => store().clearProNote());
+    expect(store().pro.note).toBeNull();
+    await act(() => hook.unmount());
+    expect(billing.listeners()).toBe(0);
+  });
+
+  test('the dev route: puts in a state and a billing, and reset puts the earlier state and billing back', async () => {
+    const r = testRepos();
+    r.repos.pro.save({ ...NO_PRO, checked: true, grandfathered: true }, NOW - 1000);
+    const real = fakeBilling({ price: null });
+    const { store } = await mountPro(real, r);
+    const dev = fakeBilling({ price: '$4.99', buyResult: 'pending' });
+    await act(async () => store().devPro({ ...NO_PRO, checked: true }, dev));
+    expect(store().pro).toMatchObject({ isPro: false, price: '$4.99' });
+    expect(r.repos.pro.load()).toEqual({ ...NO_PRO, checked: true });
+    await act(() => store().buyPro());
+    expect(dev.calls.buy).toBe(1);
+    expect(real.calls.buy).toBe(0);
+    // A second state keeps the first saved state as the one to go back to.
+    await act(async () => store().devPro(bought, dev));
+    await act(async () => store().devPro(null, null));
+    expect(store().pro).toMatchObject({ isPro: true, price: null, note: null, state: { grandfathered: true } });
+    expect(r.repos.pro.load()).toMatchObject({ grandfathered: true });
+    await act(() => store().buyPro());
+    expect(real.calls.buy).toBe(1);
+  });
 });
 
 test('useStore outside the provider is a bug', async () => {

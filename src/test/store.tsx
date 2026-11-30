@@ -6,7 +6,7 @@ import { migrations } from '@/db/migrations';
 import { repos, type Repos } from '@/db/repos';
 import { testDb } from '@/db/testDb';
 import { StoreProvider } from '@/lib/store';
-import type { PhoneAlarms } from '@/platform/types';
+import type { BillingService, PhoneAlarms } from '@/platform/types';
 
 export const NOW = 1794500000000;
 
@@ -18,10 +18,15 @@ export function testRepos(): { db: Db; repos: Repos } {
 }
 
 /** `wrapper` for RNTL `render` and `renderHook`. */
-export function storeWrapper(r: Repos = testRepos().repos, clock: () => number = () => NOW, alarms?: PhoneAlarms) {
+export function storeWrapper(
+  r: Repos = testRepos().repos,
+  clock: () => number = () => NOW,
+  alarms?: PhoneAlarms,
+  billing?: BillingService,
+) {
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <StoreProvider repos={r} clock={clock} alarms={alarms}>
+      <StoreProvider repos={r} clock={clock} alarms={alarms} billing={billing}>
         {children}
       </StoreProvider>
     );

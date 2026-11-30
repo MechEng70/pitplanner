@@ -49,6 +49,7 @@
     {
       "id": "tritip",
       "name": "Tri-tip",
+      "pro": true,
       "blurb": "Smoke and sear, or brisket-style",
       "group": "Beef",
       "$comment": "T-075. smokerSear is for a setup with no griddle, second so it is the first method a smoker alone can do (Add food, Open shared plan). Its numbers are Jason's (2026-11-16, sources below; the sources back that method only). Not given, so kept from the reverse method: the smoke time model (35 min per lb at 225F, 60 min floor), the pull line, slice, hold limit, prep and space. Off the heat during the climb: the climb is a smoker step at the high temp with setsPit, as wings' ramp is, marked offHeat (no grate space, drawn as a hold). The pull line's 130-145F: 145F is USDA's minimum for whole beef, 130-135F the sear's target. A smoker that tops out below 450F (fallbackTemp) cannot do it. brisketStyle's importMove (Jason, 2026-11-16) is the Open shared plan line for a tri-tip that falls to it on such a smoker with no griddle. reverse's importMove (Jason, 2026-11-17) is the line for a tri-tip that falls to the griddle sear on such a smoker with a griddle.",
@@ -121,6 +122,7 @@
     {
       "id": "stlribs",
       "name": "St. Louis ribs",
+      "pro": true,
       "plural": true,
       "group": "Pork",
       "quantity": { "kind": "count", "unit": "racks", "label": "Racks", "default": 3, "min": 1, "max": 6, "step": 1 },
@@ -150,6 +152,7 @@
     {
       "id": "bbribs",
       "name": "Baby back ribs",
+      "pro": true,
       "plural": true,
       "group": "Pork",
       "quantity": { "kind": "count", "unit": "racks", "label": "Racks", "default": 2, "min": 1, "max": 6, "step": 1 },
@@ -174,6 +177,7 @@
     {
       "id": "butt",
       "name": "Pork butt",
+      "pro": true,
       "group": "Pork",
       "quantity": { "kind": "weight", "unit": "lb", "default": 8, "min": 3, "max": 16, "step": 0.5, "referenceWeight": 8 },
       "methods": [
@@ -203,6 +207,7 @@
     {
       "id": "breasts",
       "name": "Chicken breasts",
+      "pro": true,
       "plural": true,
       "group": "Chicken",
       "sources": [
@@ -262,6 +267,7 @@
     {
       "id": "turkey",
       "name": "Whole turkey",
+      "pro": true,
       "group": "Turkey",
       "$comment": "T-059. Unstuffed, whole. Food-safety numbers (done temp, smoker temp floor, rate) each have a source below; engine/rules.test.ts fails without one. The rate has a measured point (timing.tempPoints: Jason's 18 min per lb at 275F, 2026-11-16; the shared tempModel alone gave 21.7): 30 min per lb at 225F, 23.2 at 250F, 18 at 275F, then the shared model from that point, 15.3 at 300F and 13 at 325F. Size: no limit, but above 16 lb the plan adds an info line (sizeNote; Jason, 2026-11-16, a warning and not a block, citing USDA FSIS). Prep steps say when, not how (Jason, 2026-11-15); the 30 min lead is not sourced. rateHint starts at the low end of the cited range, so a rate for a hotter smoker is not flagged as unusual.",
       "rateHint": [0.33, 1.6],
