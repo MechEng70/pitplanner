@@ -77,7 +77,7 @@ describe('Cook options (mockup 13)', () => {
       ['Quiet alerts for 30 min', 'The plan keeps running. Missed steps wait for you.'],
       ['Pit went out', 'Stops the clock until you tap "Back up to temp"'],
       ['Start over', 'Back to Plan with the same menu'],
-      ['End cook', 'Save to history or discard. Turns off all alerts.'],
+      ['End cook', 'Save or discard this cook'],
     ]) {
       expect(sheet.getByText(title!)).toBeOnTheScreen();
       expect(sheet.getByText(sub!)).toBeOnTheScreen();

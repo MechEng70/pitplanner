@@ -220,13 +220,7 @@ export function CookOptions({
         ) : null}
         <Action icon={<Restart />} title="Start over" subtitle="Back to Plan with the same menu" run={onStartOver} />
         <Divider />
-        <Action
-          icon={<StopSquare />}
-          title="End cook"
-          subtitle="Save to history or discard. Turns off all alerts."
-          run={onEnd}
-          danger
-        />
+        <Action icon={<StopSquare />} title="End cook" subtitle="Save or discard this cook" run={onEnd} danger />
       </Stack>
     </Sheet>
   );
