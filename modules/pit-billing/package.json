@@ -1,0 +1,7 @@
+{
+  "name": "pit-billing",
+  "version": "0.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "description": "Google Play Billing for the one-time product pitplanner_pro: price, buy, owned, change event (T-111)."
+}

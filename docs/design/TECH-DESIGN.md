@@ -28,7 +28,7 @@ mentions in CLAUDE.md are rewritten to match this file in T-002.
 | Files and sharing | `expo-file-system`, `expo-sharing`, intent filters via config plugin | `.pitplan` export and open. |
 | Fonts | `expo-font` + Roboto (`@expo-google-fonts/roboto`) | Bundled. |
 | Date and time | `@react-native-community/datetimepicker` 9.2 (added in T-017), only in `src/platform/dateTime.ts` | Android's own date dialog, then its time dialog (`PickDateTime`); what 0.2.0's `datetime-local` input opened. Dark through the app theme; no config plugin. |
-| Native code | Expo Modules API (Kotlin) in `modules/` | `pit-alarms` (setAlarmClock, receivers, notifications), `pit-legacy` (one-time read of 0.2.0 data), `pit-share` (an opened `.pitplan`, read with a 256 KB cap; `sendFile`, which hands one file from the app's own cache or files folder to the share sheet with the recipient and subject filled in, T-065). iOS implementations later behind the same TS interfaces. |
+| Native code | Expo Modules API (Kotlin) in `modules/` | `pit-alarms` (setAlarmClock, receivers, notifications), `pit-legacy` (one-time read of 0.2.0 data), `pit-share` (an opened `.pitplan`, read with a 256 KB cap; `sendFile`, which hands one file from the app's own cache or files folder to the share sheet with the recipient and subject filled in, T-065), `pit-billing` (Google Play Billing for the one-time product `pitplanner_pro`, T-111; section 4). iOS implementations later behind the same TS interfaces. |
 | Engine | `engine/` pure TypeScript, unchanged | Runs in Metro and in `node --test`. |
 | Build | Continuous Native Generation: `npx expo prebuild` generates `android/`; local Gradle signed release | No EAS. `android/` is generated and git-ignored; native config lives in `app.config.ts`, `plugins/` and `modules/`. |
 | Server | none | No backend and no Redis: there is no server to run it on, and Redis does not run on a phone. All data is on the phone; Home Assistant is the user's own server and optional. |
@@ -49,6 +49,7 @@ modules/
   pit-alarms/           Expo module: alarm scheduler, receivers, notifications (+ JUnit tests)
   pit-legacy/           Expo module: reads the 0.2.0 Capacitor SharedPreferences once (+ JUnit tests)
   pit-share/            Expo module: the file of a VIEW/SEND intent, read with a 256 KB cap; sendFile (T-065) (+ JUnit tests)
+  pit-billing/          Expo module: Google Play Billing for the one product pitplanner_pro (T-111) (+ JUnit tests)
 plugins/                config plugins: release signing, intent filters, network security config
 engine/  data/          unchanged
 legacy/                 the Capacitor app (old src/ UI, android/ sources, capacitor.config.ts, vite config,
@@ -139,6 +140,75 @@ export interface AppLinks {
 | File picker (`PickTextFile`, T-036) | `src/platform/pickFile.ts`: `expo-document-picker`, one file of any type copied to the cache, read with `expo-file-system`, the cache copy deleted (only under `Paths.cache`); refuses over the 2,000,000 character cap before reading when the picker or file reports a size, and again on the text length; never rejects (`canceled` / `tooBig` / `unreadable`). The data file goes out through `shareDataFile` (`shareFile.ts`, `application/json`, title "Export my data") | `fakeFilePicker`, `fakeFileShare` | `UIDocumentPickerViewController` through the same package |
 | CopyText | `expo-clipboard` (`src/platform/clipboard.ts`, the only import): copies the developer's address on the debug screen (T-065) | `fakeClipboard` | `expo-clipboard` |
 | AppLinks | `expo-linking`, `expo-web-browser` (Custom Tab auth session), `AppState` | scripted | same packages |
+| BillingService (T-110, T-111) | `modules/pit-billing`: Google Play Billing Library in our own Expo module, no third-party service, no server (below) | scripted (T-110) | StoreKit in a Swift module behind the same JS API |
+
+### pit-billing: Google Play Billing (T-111)
+
+Jason's decision (2026-11-30): Google Play Billing directly, in our own Expo module, Play Billing Library 8 or
+later, no third-party service. One product: `pitplanner_pro`, a one-time (non-consumable) product. Nothing
+else counts: a purchase of any other product is ignored.
+
+**Library:** `com.android.billingclient:billing:9.1.0` (released 2026-06-18), the newest stable version on
+2026-11-30, read that day from developer.android.com (`/google/play/billing/release-notes` and
+`/google/play/billing/integrate`) and checked against the classes in the library's own AAR. The plain Java
+artifact, not `billing-ktx`. The version is one line in `modules/pit-billing/android/build.gradle`; the code
+also type-checks unchanged against 8.3.0 (2025-12-23), the last 8.x. What the 8.x and 9.x API asks for and the
+module does: `enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())`
+(the no-argument form is gone), `enableAutoServiceReconnection()`, `queryProductDetailsAsync` with a
+`QueryProductDetailsResult` (a product Play cannot offer is in its unfetched list, not an error),
+`queryPurchasesAsync(QueryPurchasesParams)`, `acknowledgePurchase`. Play moves the minimum library version
+every year: before raising it, read the release notes and run the module's tests (`PlayCodeTest` holds our
+copy of Play's response codes to the library's).
+
+**JS API** (`modules/pit-billing/src/index.ts`; app code reaches it through `src/platform/`). No function
+rejects.
+
+| Call | Resolves |
+|---|---|
+| `getPrice()` | Play's formatted price ("$4.99"), or `null`: no Play Store, no connection, product not found |
+| `buy()` | `'purchased'`, `'pending'`, `'canceled'`, `'unavailable'` or `'error'` (table below). Opens Play's sheet from the current activity |
+| `owned()` | `'owned'`, `'pending'`, `'none'`, or `'unknown'` when Play gave no answer. An error is never `'none'`: Pro turns off only on a clear answer |
+| `addChangeListener(fn)` | `fn` runs when a purchase of ours changes outside a `buy()` (a promo code redeemed, a pending payment finished). JS then asks `owned()` |
+
+Redeeming a code is not in the module: it is a link to Play's redeem page that JS opens.
+
+**Kotlin, three files.** `Billing.kt` holds every rule in plain Kotlin behind the small `PlayBilling`
+interface (no Android class, no library class), so `BillingTest` runs it against a fake Google Play.
+`PlayStore.kt` is the only file that touches the library: each call answers with Play's response code and
+never throws. `PitBillingModule.kt` passes calls through.
+
+- **Connection:** made at the first call, not at app start. Calls made while it connects share the one
+  `startConnection` (a second one while connecting is an error in the library). After the first success the
+  library reconnects by itself at the next call (auto service reconnection); a call it cannot serve answers
+  `SERVICE_DISCONNECTED`. A failed connection is tried again at the next call. A first connection Play does
+  not answer in 15 s is given up as `SERVICE_UNAVAILABLE`, so no call waits forever. Play reports changes
+  only while connected, so JS asks `owned()` at start and on resume as well as on the change event.
+- **Acknowledgement:** a purchase in state PURCHASED that is not acknowledged is acknowledged at once:
+  when Play's sheet closes, when `owned()` or `buy()` sees one, and when a change arrives from outside. Once
+  per purchase and app run; a failed acknowledgement is tried again the next time `owned()` sees the
+  purchase. Play refunds a purchase that is not acknowledged within three days. A PENDING purchase is never
+  acknowledged and never reported as owned or purchased; neither is a purchase in a state we do not know.
+- **`buy()`:** asks Play first what the account owns: owned resolves `'purchased'` and pending resolves
+  `'pending'`, both without the sheet. Otherwise the product is read and the sheet opens (the offer token of
+  a one-time product is taken from the product details by the library). A second `buy()` while a sheet is
+  open takes over; the first resolves `'error'`.
+
+| Play's response code | `buy()` | `owned()` | `getPrice()` |
+|---|---|---|---|
+| `OK` (0) with our product PURCHASED | `'purchased'`, acknowledged | `'owned'`, acknowledged | the price |
+| `OK` with our product PENDING | `'pending'` | `'pending'` | |
+| `OK` without a purchase of ours | `'error'` (from the sheet) | `'none'` | `null` when the product is not found |
+| `USER_CANCELED` (1) | `'canceled'` | `'unknown'` | `null` |
+| `ITEM_ALREADY_OWNED` (7) | the purchases are read again: `'purchased'` when Play shows it bought, `'pending'` when pending, `'error'` when Play shows nothing, the row below when that read fails | `'unknown'` | `null` |
+| `SERVICE_DISCONNECTED` (-1), `SERVICE_UNAVAILABLE` (2), `SERVICE_TIMEOUT` (-3), `BILLING_UNAVAILABLE` (3, also a phone without the Play Store), `NETWORK_ERROR` (12), `ITEM_UNAVAILABLE` (4), `FEATURE_NOT_SUPPORTED` (-2) | `'unavailable'` | `'unknown'` | `null` |
+| `DEVELOPER_ERROR` (5), `ERROR` (6), `ITEM_NOT_OWNED` (8), any code Play adds later, no activity to open the sheet from | `'error'` | `'unknown'` | `null` |
+| The product is not found (not in Play Console, or not offered to this account) | `'unavailable'` | | `null` |
+
+**Tests:** `modules/pit-billing/android/src/test` (plain JUnit, no Robolectric): 53 tests for the rules above
+with a fake Google Play, and the parity of our response codes and purchase states with the library's. They
+run in `tools/test-android.sh` with the other modules (it finds every `modules/*/android/src/test`).
+`PlayStore.kt` and `PitBillingModule.kt` have no unit test: they are checked on a phone with license
+testing (T-121).
 
 ## 5. Data model (SQLite)
 
@@ -391,7 +461,8 @@ Plan of record `docs/HA-INTEGRATION.md`, survey `docs/ha-entities.md`. Changes f
 | `.pitplan` import | Untrusted: 256 KB cap, validated by `src/lib/sharedPlan.ts`, numbers clamped (quantity, rest, pit temp 150-700F), serve date 2000-2099 or the file is damaged, unknown foods dropped; the serve date offered is one computation, not a loop (T-035). Only the URI the intent carries is opened, never one inside the app's own storage or providers (`OpenedPlan.ownStorage`, T-035). |
 | Network | HTTPS only for remote HA; anonymous GitHub update check. The update check opens only Pit Planner's own GitHub release links (`releaseLink` in `src/lib/update.ts`: `https://github.com/MechEng70/pitplanner/releases/download/<tag>/<file>.apk`, `.../releases/tag/<tag>`, `.../releases/latest`); any other link from GitHub's answer, or from 0.2.0's saved update, counts as none (T-035). |
 | Exported components | Main activity only (launcher, `.pitplan` VIEW/SEND, `pitplanner://`); receivers `exported=false`. The link filter has the schemes `pitplanner` and `exp+pitplanner` (the second from expo-dev-client's config plugin, in the release too) with categories DEFAULT and BROWSABLE, so a web page can open either. In a release build every route a link reaches is gated or harmless (T-035 security pass, finding 7: left as it is). The `.pitplan` filters (`plugins/pitplanIntents.ts`): VIEW of `content://`/`file://` typed JSON, octet-stream or x-pitplan; VIEW of a path ending `.pitplan`; SEND of those three types. Category DEFAULT only, no BROWSABLE. |
-| Permissions | Release: `INTERNET` (update check), and from `modules/pit-alarms` `POST_NOTIFICATIONS`, `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` (API 32 and lower), `RECEIVE_BOOT_COMPLETED`, `USE_FULL_SCREEN_INTENT`, `VIBRATE`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` (T-105: `RingService`, type `systemExempted`, allowed with `USE_EXACT_ALARM`; Play Console asks for a foreground service declaration for it) (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` was removed in T-102: Google Play allows it for a few app types only, and `tools/release.sh --verify` refuses a bundle that asks for it); androidx's own signature permission `<app id>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Blocked in `app.config.ts` (`blockedPermissions`, T-035): `READ/WRITE_EXTERNAL_STORAGE` (both variants, never used) and `SYSTEM_ALERT_WINDOW` (release only; React Native's dev tools use it in the dev build). `tools/manifest.test.mjs` checks the app manifest. |
+| Permissions | Release: `INTERNET` (update check), and from `modules/pit-alarms` `POST_NOTIFICATIONS`, `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` (API 32 and lower), `RECEIVE_BOOT_COMPLETED`, `USE_FULL_SCREEN_INTENT`, `VIBRATE`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` (T-105: `RingService`, type `systemExempted`, allowed with `USE_EXACT_ALARM`; Play Console asks for a foreground service declaration for it) (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` was removed in T-102: Google Play allows it for a few app types only, and `tools/release.sh --verify` refuses a bundle that asks for it); androidx's own signature permission `<app id>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Blocked in `app.config.ts` (`blockedPermissions`, T-035): `READ/WRITE_EXTERNAL_STORAGE` (both variants, never used) and `SYSTEM_ALERT_WINDOW` (release only; React Native's dev tools use it in the dev build). `tools/manifest.test.mjs` checks the app manifest. From `modules/pit-billing` (T-111), through the Play Billing Library 9.1.0, read from the AARs on 2026-11-30 (not yet from a merged manifest; check the bundle's list at the first build with the module): `com.android.vending.BILLING` (the library's own manifest; Play offers in-app products only after it has seen this permission in an upload); `INTERNET` and `ACCESS_NETWORK_STATE` from the library's dependency `com.google.android.datatransport:transport-backend-cct:3.1.8`, and `ACCESS_NETWORK_STATE` again from `transport-runtime:3.1.8`. The library's other dependencies (`play-services-base`, `-basement`, `-tasks`, `-location` 19.0.0 and its `play-services-places-placereport`, `transport-api`) declare no permission; no location permission comes in. So `ACCESS_NETWORK_STATE` is new with billing, and taking our own `INTERNET` line out (the Pro plan, question 11) does not take `INTERNET` out of the bundle: the billing library brings it back unless `app.config.ts` blocks it, and billing with it blocked has not been tried. Open, Jason's decision. |
+| Purchases (`modules/pit-billing`, T-111) | Google Play does the paying; the app never sees a card or an account. The module stores nothing: no file, no preference, no database row. The purchase token stays in the native module's memory and is used for one thing, acknowledging the purchase: it is never handed to JS, logged or written (`PlayPurchase.toString` leaves it out, and a test reads every log line for it). The order id, the signature and the account identifiers are never read. Logged (logcat, tag `PitBilling`): the call, its result and Play's response code, nothing else. No network code of our own and no server: the library talks to the Play Store app on the phone. No receipt check on a server, by decision (the Pro plan, 2026-11-30): a patched APK can pretend to be Pro. What the library adds to the app besides its permissions (above): two activities that are not exported (`ProxyBillingActivity`, `ProxyBillingActivityV2`), a `<queries>` entry for Play's billing service, and from `datatransport` two services and a receiver, none exported. The library's own classes use `datatransport` (log source `PLAY_BILLING_LIBRARY`, destination CCT): it reports to Google by itself, over the network. What it sends was not examined; it matters for the store listing's wording and the Data safety form (T-120). |
 | Tool tokens | Snyk and GitHub tokens from the user's own CLI config only. |
 | Static checks | Semgrep + Snyk in `npm run check`; exceptions only via `SECURITY-EXCEPTIONS.md`. |
 
