@@ -2,7 +2,8 @@
 // its phases placed by time, a now line, a highlighted band where foods share the smoker, and hour ticks.
 // Times are epoch ms; the caller words the ticks. Heights follow the system font size, so two lines of label
 // fit beside a track at any scale.
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { Num } from '@/components/kit/num';
 import { BAND_FILL } from '@/components/kit/surfaces';
 import { Text } from '@/components/ui/text';
@@ -91,25 +92,13 @@ export function Lanes({
             {l.segments
               .filter(s => s.end > from && s.start < to)
               .map((s, i) => (
-                <View
+                <Segment
                   key={i}
-                  testID={`seg-${l.id}-${i}`}
-                  className={cn('absolute bottom-0 top-0 justify-center overflow-hidden', SEG[s.tone])}
+                  id={`${l.id}-${i}`}
+                  segment={s}
+                  label={share(s.end) - share(s.start) >= LABEL_MIN ? s.label : undefined}
                   style={[span(s.start, s.end), i > 0 && s.tone !== 'hold' ? styles.next : null]}
-                >
-                  {s.label && share(s.end) - share(s.start) >= LABEL_MIN ? (
-                    // One line, cut at the segment's edge with no ellipsis, as in mockup 12.
-                    <Text
-                      variant="caption"
-                      tone={s.tone === 'hold' ? 'secondary' : 'onAccent'}
-                      numberOfLines={1}
-                      ellipsizeMode="clip"
-                      className="px-1.5"
-                    >
-                      {s.label}
-                    </Text>
-                  ) : null}
-                </View>
+                />
               ))}
           </View>
         </View>
@@ -164,7 +153,62 @@ export function Lanes({
   );
 }
 
+/** The dashed border of a hold, both sides: room its label does not have. */
+const HOLD_BORDER = 3;
+
+/**
+ * One phase on a lane's track, with its label when the whole label fits (Jason, 2026-11-30: at 130% the
+ * brisket's "wrapped" was drawn as "wrappe"; a word is shown whole or not at all). The label is laid out in
+ * a row far wider than any segment, so the width Android reports for it is the whole word's at the current
+ * font size, and that is compared with the segment's own width. Until both are known the label is not drawn.
+ */
+function Segment({
+  id,
+  segment: s,
+  label,
+  style,
+}: {
+  id: string;
+  segment: LaneSegment;
+  label: string | undefined;
+  style: StyleProp<ViewStyle>;
+}) {
+  const [room, setRoom] = useState<number | null>(null);
+  const [need, setNeed] = useState<number | null>(null);
+  const fits = room != null && need != null && need <= room - (s.tone === 'hold' ? HOLD_BORDER : 0);
+  return (
+    <View
+      testID={`seg-${id}`}
+      className={cn('absolute bottom-0 top-0 overflow-hidden', SEG[s.tone])}
+      style={style}
+      onLayout={e => setRoom(e.nativeEvent.layout.width)}
+    >
+      {label ? (
+        <View
+          testID={`seglabel-${id}`}
+          className="absolute bottom-0 left-0 top-0 flex-row items-center"
+          style={styles.labelRoom}
+        >
+          <Text
+            variant="caption"
+            tone={s.tone === 'hold' ? 'secondary' : 'onAccent'}
+            numberOfLines={1}
+            className="px-1.5"
+            style={fits ? styles.shown : styles.hidden}
+            onLayout={e => setNeed(e.nativeEvent.layout.width)}
+          >
+            {label}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  labelRoom: { width: 1000 },
+  shown: { opacity: 1 },
+  hidden: { opacity: 0 },
   overlay: { left: '34%' },
   band: { backgroundColor: BAND_FILL },
   now: { top: -6, bottom: -6, marginLeft: -1 },

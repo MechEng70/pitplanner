@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Dimensions, StyleSheet } from 'react-native';
 import { Lanes, type Lane } from './Lanes';
 import { BAND_FILL } from './surfaces';
@@ -147,5 +147,50 @@ describe('a window that starts mid-cook (T-108)', () => {
   test('the now line just inside the left edge still shows', async () => {
     await show({ now: FROM + 15 * 60_000 });
     expect(style('lane-now')).toMatchObject({ left: '2.5%' });
+  });
+});
+
+// Jason, 2026-11-30: at 130% the brisket's "wrapped" was drawn as "wrappe". A label is shown whole or not at
+// all: its own width (it is laid out with room to spare, so this is the whole word's) against its segment's.
+describe('regression (T-108): a label that does not fit its segment is not drawn cut', () => {
+  const layout = (width: number) => ({ nativeEvent: { layout: { x: 0, y: 0, width, height: 32 } } });
+  const label = (text: string) => screen.getByText(text, { includeHiddenElements: true });
+  const opacity = (text: string) => StyleSheet.flatten(label(text).props.style).opacity;
+
+  test('wider than its segment: hidden; it comes back when the segment grows', async () => {
+    await show();
+    await fireEvent(screen.getByTestId('seg-b-1'), 'layout', layout(60));
+    await fireEvent(label('wrapped'), 'layout', layout(71));
+    expect(opacity('wrapped')).toBe(0);
+    // Later in the cook the window is shorter and the same phase is wider.
+    await fireEvent(screen.getByTestId('seg-b-1'), 'layout', layout(120));
+    expect(opacity('wrapped')).toBe(1);
+  });
+
+  test('as wide as its segment or narrower: shown', async () => {
+    await show();
+    await fireEvent(screen.getByTestId('seg-b-1'), 'layout', layout(71));
+    await fireEvent(label('wrapped'), 'layout', layout(71));
+    expect(opacity('wrapped')).toBe(1);
+  });
+
+  test('a larger font makes the same word wider than the same segment: hidden', async () => {
+    await show();
+    await fireEvent(screen.getByTestId('seg-b-1'), 'layout', layout(71));
+    await fireEvent(label('wrapped'), 'layout', layout(71));
+    await fireEvent(label('wrapped'), 'layout', layout(80)); // the system font size went from 115% to 130%
+    expect(opacity('wrapped')).toBe(0);
+  });
+
+  test('not measured yet: not drawn, so a cut word never flashes', async () => {
+    await show();
+    expect(opacity('wrapped')).toBe(0);
+  });
+
+  test('the label is laid out with room to spare, on one line, so its width is the whole word', async () => {
+    await show();
+    expect(label('wrapped').props.numberOfLines).toBe(1);
+    const room = StyleSheet.flatten(screen.getByTestId('seglabel-b-1', { includeHiddenElements: true }).props.style);
+    expect(room.width).toBeGreaterThanOrEqual(1000);
   });
 });

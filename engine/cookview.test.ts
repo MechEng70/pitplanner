@@ -137,22 +137,29 @@ test('lanes: phases by cooker, hot phase labelled with temp, rest dashed', () =>
   );
 });
 
-test('lane window and ticks: from the hour of the first step (fire 6:20 AM) to serve, at most five hour ticks plus serve', () => {
-  // Same window two days early, mid-cook and after serve: the whole cook always shows.
-  for (const now of [at(10, 23) - 2 * 24 * 60 * MIN, at(10, 23), at(18)])
-    assert.deepEqual(laneWindow(plan, now), { from: at(6), to: SERVE });
+test('lane window and ticks: the whole cook without a time; during a cook from just before now, at most 6 hours (T-108)', () => {
+  // No cook running (no time passed in): from the hour of the first step (fire 6:20 AM) to serve.
+  assert.deepEqual(laneWindow(plan), { from: at(6), to: SERVE });
+  // During a cook (Jason, 2026-11-23): it starts 15 min before now, down to the quarter hour, never before the
+  // whole cook's start and never later than an hour before serve; it ends at serve or 6 hours on, if sooner.
+  assert.deepEqual(laneWindow(plan, at(10, 23) - 2 * 24 * 60 * MIN), { from: at(6), to: at(12) }); // two days early
+  assert.deepEqual(laneWindow(plan, at(10, 23)), { from: at(10), to: at(16) }); // mid-cook
+  assert.deepEqual(laneWindow(plan, at(14, 40)), { from: at(14, 15), to: SERVE }); // serve in view
+  assert.deepEqual(laneWindow(plan, at(18)), { from: at(16), to: SERVE }); // after serve: the last hour
   assert.deepEqual(
     laneTicks(at(6), SERVE).map(t => t.label),
     ['6a', '9a', '12p', '3p', '5p'],
   );
+  // T-108: a tick whose label would run into its neighbor's at 130% is left out (4p, an hour before 5p).
   assert.deepEqual(
     laneTicks(at(10), SERVE).map(t => t.label),
-    ['10a', '12p', '2p', '4p', '5p'],
+    ['10a', '12p', '2p', '5p'],
   );
   assert.ok(laneTicks(at(0), SERVE).length <= 6);
+  // T-108: half hours in a window of 2 hours or less.
   assert.deepEqual(
     laneTicks(at(15), at(16, 30)).map(t => t.label),
-    ['3p', '4:30p'],
+    ['3p', '3:30p', '4p', '4:30p'],
   );
   // 13 hr chart: the 1a tick an hour before a 2a serve is dropped.
   assert.deepEqual(
