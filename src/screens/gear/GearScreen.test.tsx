@@ -3,12 +3,13 @@ import { Linking } from 'react-native';
 import type { Cookers } from '../../../engine/types';
 import { SHEET_OUT_MS } from '@/components/kit/sheet';
 import { takeDebugPass } from '@/lib/debugPass';
+import { NO_PRO, type ProState } from '@/lib/pro';
 import { useUpdateCheck } from '@/lib/updateWiring';
-import { fakeAlarms, fakeHttp, fakeResume, type FakeHttp } from '@/platform/fakes';
+import { fakeAlarms, fakeBilling, fakeHttp, fakeResume, type FakeHttp } from '@/platform/fakes';
 import type { AppLinks } from '@/platform/types';
 import { cookGear } from '@/test/cook';
 import { NOW, storeWrapper, testRepos } from '@/test/store';
-import { GearScreen, SUPPORT_URL } from './GearScreen';
+import { GearScreen } from './GearScreen';
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => {
@@ -42,6 +43,8 @@ async function show({
   seed,
   http,
   version = '0.3.0',
+  pro,
+  price = '$4.99',
 }: {
   gear?: Cookers;
   handlers?: boolean;
@@ -49,11 +52,17 @@ async function show({
   http?: FakeHttp;
   /** The installed version, for the screen and the update check. */
   version?: string;
+  /** The saved Pro state (T-110); left out, Pro is off. */
+  pro?: Partial<ProState>;
+  /** The price Play gives; null when Play has none. */
+  price?: string | null;
 } = {}) {
   const { repos } = testRepos();
   repos.cookers.save(gear, NOW);
   repos.rates.setRate('brisket', 0.75, NOW);
+  if (pro) repos.pro.save({ ...NO_PRO, checked: true, ...pro }, NOW);
   seed?.(repos);
+  const billing = fakeBilling({ price });
   const alarms = fakeAlarms();
   const resume = fakeResume();
   const onDebug = jest.fn();
@@ -72,9 +81,11 @@ async function show({
         {...(handlers ? { onCooker, onHistory } : {})}
       />
     </>,
-    { wrapper: storeWrapper(repos, () => NOW, alarms) },
+    { wrapper: storeWrapper(repos, () => NOW, alarms, billing) },
   );
-  return { repos, alarms, resume, onDebug, onCooker, onHistory, open };
+  // Play's price lands.
+  await act(async () => {});
+  return { repos, alarms, resume, onDebug, onCooker, onHistory, open, billing };
 }
 
 /** Exact text, with the no-break spaces a Num puts inside a value. */
@@ -96,7 +107,7 @@ describe('rows (mockup 16)', () => {
     expect(within(row(/Cook rates/)).getByText(text('Brisket 0.75 hr/lb, your setting'))).toBeOnTheScreen();
     expect(await within(row(/^Alerts/)).findByText('All set: exact alarms on, battery saver off')).toBeOnTheScreen();
     expect(within(row(/^Units/)).getByText('Fahrenheit, pounds')).toBeOnTheScreen();
-    expect(screen.getByText('If the app saved your brisket')).toBeOnTheScreen();
+    expect(within(row(/Pit Planner Pro/)).getByText(text('All foods and every smoker, $4.99'))).toBeOnTheScreen();
     expect(row(/^Pit Planner 0\.3\.0$/)).toBeOnTheScreen();
     // All three cookers are there, so there is nothing to add; no update was found.
     expect(screen.queryByText('Add a cooker')).toBeNull();
@@ -139,12 +150,106 @@ describe('rows (mockup 16)', () => {
     expect(screen.queryByRole('button', { name: /Home Assistant/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /Home Assistant/ })).toBeNull();
   });
+});
 
-  test('Buy me a bag of pellets opens the support page in the browser', async () => {
-    const { open } = await show();
-    await fireEvent.press(screen.getByRole('link', { name: /^Buy me a bag of pellets/ }));
-    expect(open).toHaveBeenCalledWith(SUPPORT_URL);
-    expect(SUPPORT_URL).toBe('https://buymeacoffee.com/PitPlanner');
+// T-118 (mockups 06 and 07; Jason, 2026-11-30): the Pro row takes the place of "Buy me a bag of pellets".
+describe('Pit Planner Pro row', () => {
+  const FREE = text('All foods and every smoker, $4.99');
+  /** The App card's rows, top to bottom, by title. */
+  const appTitles = () =>
+    screen.getAllByText(/^(Alerts|Units|Home Assistant|Pit Planner Pro)$/).map(e => e.props.children as string);
+  /** The row a plain (not pressable) row's line sits in: line, title block, row. */
+  const plainRow = (line: string) => screen.getByText(line).parent!.parent!;
+
+  test('free: its line has the price Play gives, and it is the last row of the App card', async () => {
+    await show();
+    const proRow = row(/Pit Planner Pro/);
+    expect(within(proRow).getByText('Pit Planner Pro')).toBeOnTheScreen();
+    expect(within(proRow).getByText(FREE)).toBeOnTheScreen();
+    expect(within(proRow).getByTestId('row-chevron', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(appTitles()).toEqual(['Alerts', 'Units', 'Home Assistant', 'Pit Planner Pro']);
+  });
+
+  test('the price is never cut or split: one unbreakable value, on a line that may wrap before it', async () => {
+    await show({ price: '4,99 €' });
+    const proRow = row(/Pit Planner Pro/);
+    const value = within(proRow).getByText('4,99\u00a0€');
+    expect(value).toBeOnTheScreen();
+    const line = within(proRow).getByText(text('All foods and every smoker, 4,99 €'));
+    expect(line.props.numberOfLines).toBeUndefined();
+  });
+
+  test('no price from Play: the line has no price', async () => {
+    await show({ price: null });
+    expect(within(row(/Pit Planner Pro/)).getByText('All foods and every smoker')).toBeOnTheScreen();
+    expect(screen.queryByText(/\$/)).toBeNull();
+  });
+
+  test('a tap opens the upgrade sheet titled Pit Planner Pro, with no first line', async () => {
+    await show();
+    await fireEvent.press(row(/Pit Planner Pro/));
+    await act(async () => {});
+    expect(screen.getByRole('heading', { name: 'Pit Planner Pro' })).toBeOnTheScreen();
+    expect(screen.queryByText(/is a Pro (food|smoker)\./)).toBeNull();
+    expect(screen.queryByText(/need(s)? Pit Planner Pro\./)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Get Pro, $4.99' })).toBeOnTheScreen();
+  });
+
+  test('closed again, the sheet is gone and Gear is as it was', async () => {
+    await show();
+    await fireEvent.press(row(/Pit Planner Pro/));
+    await act(async () => {});
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    await settle();
+    expect(screen.queryByRole('heading', { name: 'Pit Planner Pro' })).toBeNull();
+    expect(within(row(/Pit Planner Pro/)).getByText(FREE)).toBeOnTheScreen();
+  });
+
+  test('Pro bought: "On. Thank you.", no chevron, not a button or a link', async () => {
+    await show({ pro: { purchased: true } });
+    expect(screen.getByText('Pit Planner Pro')).toBeOnTheScreen();
+    expect(screen.getByText('On. Thank you.')).toBeOnTheScreen();
+    expect(within(plainRow('On. Thank you.')).getByText('Pit Planner Pro')).toBeOnTheScreen();
+    expect(within(plainRow('On. Thank you.')).queryByTestId('row-chevron', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText(FREE)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Pit Planner Pro/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Pit Planner Pro/ })).toBeNull();
+  });
+
+  test.each([
+    ['had the app before Pro', { grandfathered: true }],
+    ['had the app before Pro and bought it too', { grandfathered: true, purchased: true }],
+  ])('%s: the line says so, no chevron, not a button or a link', async (_, pro) => {
+    await show({ pro });
+    expect(screen.getByText('On. You had Pit Planner before Pro. Thank you.')).toBeOnTheScreen();
+    expect(screen.queryByText('On. Thank you.')).toBeNull();
+    const line = 'On. You had Pit Planner before Pro. Thank you.';
+    expect(within(plainRow(line)).getByText('Pit Planner Pro')).toBeOnTheScreen();
+    expect(within(plainRow(line)).queryByTestId('row-chevron', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Pit Planner Pro/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Pit Planner Pro/ })).toBeNull();
+  });
+
+  test('the avatar is the gold "pro" disc, drawn at 14; "hr" stays green at 17', async () => {
+    await show();
+    const pro = screen.getByText('pro', { includeHiddenElements: true });
+    const hr = screen.getByText('hr', { includeHiddenElements: true });
+    const flat = (e: typeof pro) => Object.assign({}, ...[e.props.style].flat(Infinity).filter(Boolean));
+    expect(flat(pro)).toMatchObject({ fontSize: 14, fontWeight: '700' });
+    expect(String(pro.props.className)).toContain('text-warn');
+    expect(flat(hr)).toMatchObject({ fontSize: 17, fontWeight: '700' });
+    expect(String(hr.props.className)).toContain('text-ok');
+  });
+
+  test.each([
+    ['free', undefined],
+    ['bought', { purchased: true }],
+    ['had the app before Pro', { grandfathered: true }],
+  ])('%s: no "Buy me a bag of pellets" anywhere on Gear', async (_, pro) => {
+    await show({ pro });
+    expect(screen.queryByText(/Buy me a bag of pellets/)).toBeNull();
+    expect(screen.queryByText('If the app saved your brisket')).toBeNull();
+    expect(screen.queryByRole('link', { name: /pellets/ })).toBeNull();
   });
 });
 
