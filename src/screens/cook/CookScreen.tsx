@@ -323,7 +323,9 @@ function LiveCook({
         <Stack gap={12}>
           <Row justify="between" gap={8} wrap>
             <Text variant="bodyL" weight="500">
-              {dayWord(win.from, now)}, <Num>{hourText(win.from)}</Num> to serve
+              {/* "Today, 2:15 PM to serve", or where it ends when that is before serve (at most 6 hours, T-108). */}
+              {dayWord(win.from, now)}, <Num>{hourText(win.from)}</Num> to{' '}
+              {win.to < plan.serveAt ? <Num>{hourText(win.to)}</Num> : 'serve'}
             </Text>
             <Text variant="label" tone="secondary">
               Now <Num>{fmtTime(now)}</Num>

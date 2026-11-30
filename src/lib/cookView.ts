@@ -93,15 +93,37 @@ function segments(it: PlannedItem, plan: Plan, u: Units) {
   return out;
 }
 
-/** Chart window: from the top of the current hour to serve (an hour back if serve has passed). */
-/** Chart window: the top of the hour of the first step (fire, griddle or first phase) to serve, so the whole cook shows. */
-export function laneWindow(plan: Plan, _now?: number): { from: number; to: number } {
+/** The Cook tab's chart starts this long before now (T-108), down to the quarter hour. */
+const LEAD_MIN = 15;
+/** And shows at most this much (Jason, 2026-11-23: not 4 hours, and not uncapped). */
+const SPAN_MAX = 6 * HR;
+const QUARTER = 15 * MIN;
+
+/** Down to the quarter hour on the wall clock. */
+const quarterDown = (ms: number) => {
+  const d = new Date(ms);
+  d.setMinutes(Math.floor(d.getMinutes() / 15) * 15, 0, 0);
+  return d.getTime();
+};
+
+/**
+ * Chart window. Without `now` (no cook running) it is the whole cook: the top of the hour of the first step
+ * (fire, griddle or first phase) to serve. During a cook (T-108; Jason, 2026-11-23) it starts 15 min before
+ * now, down to the quarter hour, so steps already past drop off the left: never earlier than the whole cook's
+ * start (before the first step it is that hour) and never later than an hour before serve (in the last hour,
+ * and past serve, it is that hour). It ends at serve, or 6 hours after its start if that is sooner, so early
+ * in a long cook the next steps are not squeezed and serve comes into view as time passes.
+ */
+export function laneWindow(plan: Plan, now?: number): { from: number; to: number } {
   const starts = [plan.fireAt, plan.griddleOnAt, ...plan.items.flatMap(it => it.phases.map(p => p.start))].filter(
     (x): x is number => x != null,
   );
   const d = new Date(Math.min(plan.serveAt - HR, ...starts));
   d.setMinutes(0, 0, 0);
-  return { from: d.getTime(), to: plan.serveAt };
+  const whole = d.getTime();
+  if (now == null) return { from: whole, to: plan.serveAt };
+  const from = Math.max(whole, quarterDown(Math.min(now - LEAD_MIN * MIN, plan.serveAt - HR)));
+  return { from, to: Math.min(plan.serveAt, from + SPAN_MAX) };
 }
 
 export function lanes(plan: Plan, u: Units, cookerName: (kind: string) => string): ViewLane[] {
@@ -120,15 +142,44 @@ const shortHour = (ms: number) => {
   return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'a' : 'p'}`;
 };
 
-/** Hour ticks (every 2 hr or wider so there are at most five), plus serve. "10a", "12p", "5:30p". */
+/**
+ * A tick label's share of the chart, for keeping labels apart: about 5% a character at 130% (4.4% on the
+ * 411 dp emulator; a narrower phone needs more), a colon half that, and 3% between two labels.
+ */
+const CHAR = 0.05;
+const GAP = 0.03;
+const labelWidth = (s: string) => (s.length - (s.includes(':') ? 0.5 : 0)) * CHAR;
+
+/**
+ * Ticks for the chart: its start at the left edge, serve at the right edge, and between them every half hour
+ * (a window of 2 hr or less), every hour (4 hr or less) or every few hours so there are at most five, counted
+ * from the start's hour (or half hour). A tick whose label would run into its neighbor's at 130% is left
+ * out; if two between the ends would, the next wider step is used. "10a", "12p", "2:15p", "5:30p".
+ */
 export function laneTicks(from: number, to: number): { at: number; label: string }[] {
-  const hours = (to - from) / HR;
-  const step = Math.max(2, Math.ceil(hours / 4)) * HR;
-  const out: { at: number; label: string }[] = [];
-  // An hour tick closer than a tenth of the chart to serve would collide with the serve label.
-  for (let t = from; t < to - Math.max(40 * MIN, (to - from) / 10); t += step) out.push({ at: t, label: shortHour(t) });
-  out.push({ at: to, label: shortHour(to) });
-  return out;
+  const share = (t: number) => (t - from) / (to - from);
+  const first = { at: from, label: shortHour(from) };
+  const last = { at: to, label: shortHour(to) };
+  const leftEnd = labelWidth(first.label) + GAP;
+  const rightStart = 1 - labelWidth(last.label) - GAP;
+  for (const step of [30 * MIN, ...Array.from({ length: 24 }, (_, i) => (i + 1) * HR)]) {
+    if (step < (to - from) / 4) continue;
+    const unit = Math.min(step, HR);
+    // Counted from the start's whole hour (or half hour) on the wall clock, or the first one after it.
+    let t = quarterDown(from);
+    while (t < from || new Date(t).getMinutes() % (unit / MIN) !== 0) t += QUARTER;
+    if (t === from) t += step;
+    const between: { at: number; label: string; a: number; b: number }[] = [];
+    for (; t < to; t += step) {
+      const label = shortHour(t),
+        half = labelWidth(label) / 2,
+        x = share(t);
+      if (x - half >= leftEnd && x + half <= rightStart) between.push({ at: t, label, a: x - half, b: x + half });
+    }
+    if (between.every((x, i) => i === 0 || x.a - between[i - 1]!.b >= GAP))
+      return [first, ...between.map(({ at, label }) => ({ at, label })), last];
+  }
+  return [first, last];
 }
 
 /** "Today", "Tomorrow" or "Sat". */
