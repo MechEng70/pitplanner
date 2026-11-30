@@ -2,6 +2,7 @@
 // specs from data/cookers.json. A model with no checked specs, or "Not listed?", opens the manual form with
 // every spec blank, for the user to copy from the manual (CLAUDE.md: no smoker specs without a source).
 // StepSheet is the form's step and dial fields alone, for Other on the temp step question (T-082).
+// T-115: without Pro, only the Pit Boss rows and "Not listed?" are free; the other makes open the upgrade sheet.
 import { useState } from 'react';
 import type { SmokerProfile } from '../../../engine/types';
 import { kgToLb, type TempUnit } from '../../../engine/units';
@@ -41,6 +42,9 @@ import {
   type CatalogSmoker,
   type SmokerType,
 } from '@/lib/gear';
+import { isProCooker } from '@/lib/pro';
+import { useStore } from '@/lib/store';
+import { ProUpgrade } from '@/screens/shared/ProUpgrade';
 
 /** What the manual form starts from: nothing, or the name and type of a catalog model without checked specs. */
 interface FormStart {
@@ -60,30 +64,43 @@ export function SmokerPicker({
   onPick: (s: SmokerProfile) => void;
   onClose: () => void;
 }) {
+  const { pro } = useStore();
   const [form, setForm] = useState<FormStart | null>(null);
+  // T-115: the locked smoker whose upgrade sheet is open over the picker. It closes back to the picker,
+  // bought or not, and nothing is picked: with Pro on the user taps the smoker again.
+  const [locked, setLocked] = useState<string | null>(null);
   // The form takes the picker's place: the list is not under it, so Close ends the whole flow.
   if (form) return <SmokerForm start={form} units={units} onSave={onPick} onClose={onClose} />;
   return (
-    <Sheet
-      title="Pick your smoker"
-      onClose={onClose}
-      flush
-      tall
-      footer={<DashedButton label="Not listed? Enter it yourself" onPress={() => setForm({ type: 'pellet' })} />}
-    >
-      <PickerList selectedId={selectedId} onPick={onPick} onManual={setForm} />
-    </Sheet>
+    <>
+      <Sheet
+        title="Pick your smoker"
+        onClose={onClose}
+        flush
+        tall
+        footer={<DashedButton label="Not listed? Enter it yourself" onPress={() => setForm({ type: 'pellet' })} />}
+      >
+        <PickerList selectedId={selectedId} isPro={pro.isPro} onPick={onPick} onManual={setForm} onLocked={setLocked} />
+      </Sheet>
+      <ProUpgrade reason={locked ? { kind: 'smoker', name: locked } : null} onClose={() => setLocked(null)} />
+    </>
   );
 }
 
 function PickerList({
   selectedId,
+  isPro,
   onPick,
   onManual,
+  onLocked,
 }: {
   selectedId?: string;
+  /** Pro is on: no row is locked. */
+  isPro: boolean;
   onPick: (s: SmokerProfile) => void;
   onManual: (start: FormStart) => void;
+  /** A locked row was tapped (its name, as the row shows it). */
+  onLocked: (name: string) => void;
 }) {
   const { close } = useSheet();
   const [q, setQ] = useState('');
@@ -99,9 +116,13 @@ function PickerList({
     ...smokerTypes.filter(([t]) => catalogSmokers.some(e => e.type === t)).map(([t, i]) => ({ id: t, label: i.chip })),
   ];
 
+  // Without Pro, the other makes are locked (T-115, mockup 03): dimmed, tagged, and a tap opens the upgrade
+  // sheet, also on the row already chosen (a saved smoker keeps working; only picking it again is locked).
+  const isLocked = (e: CatalogSmoker) => !isPro && isProCooker(e.id);
   const pick = (e: CatalogSmoker) => {
     const s = smokerFromCatalog(e.id);
-    if (s) close(() => onPick(s));
+    if (isLocked(e)) onLocked(catalogName(e));
+    else if (s) close(() => onPick(s));
     else onManual({ id: e.id, name: catalogName(e), type: e.type });
   };
   return (
@@ -115,7 +136,14 @@ function PickerList({
       {groups.flatMap(({ t, info, list }) => [
         <GroupLabel key={t} label={info.group} note={info.note} />,
         ...list.map(e => (
-          <PickRow key={e.id} label={catalogName(e)} selected={e.id === selectedId} onPress={() => pick(e)} />
+          <PickRow
+            key={e.id}
+            label={catalogName(e)}
+            selected={e.id === selectedId}
+            pro={isLocked(e)}
+            dimmed={isLocked(e)}
+            onPress={() => pick(e)}
+          />
         )),
       ])}
       {groups.length === 0 ? (

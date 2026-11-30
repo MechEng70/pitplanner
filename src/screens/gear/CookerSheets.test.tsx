@@ -8,7 +8,8 @@ import { SHEET_OUT_MS } from '@/components/kit/sheet';
 import type { Units } from '@/lib/format';
 import { rules } from '@/lib/rules';
 import { planInput, useStore } from '@/lib/store';
-import { fakeAlarms, fakeResume } from '@/platform/fakes';
+import { NO_PRO } from '@/lib/pro';
+import { fakeAlarms, fakeBilling, fakeResume, type FakeBilling } from '@/platform/fakes';
 import type { CookerKind } from '@/screens/shared/AddCooker';
 import { cookGear, cookInput } from '@/test/cook';
 import { NOW, storeWrapper, testRepos } from '@/test/store';
@@ -57,15 +58,33 @@ function GearTab({ alarms, resume }: { alarms: ReturnType<typeof fakeAlarms>; re
   );
 }
 
-async function show({ gear = cookGear, units }: { gear?: Cookers; units?: Units } = {}) {
+/**
+ * `pro`: Pro bought (T-115: the picker's other makes need it). Without it the user is free; the first-open
+ * look for old data (T-113) is marked done, so the saved gear does not make them grandfathered.
+ */
+async function show({
+  gear = cookGear,
+  units,
+  pro = false,
+  billing = fakeBilling({ price: '$4.99' }),
+}: { gear?: Cookers; units?: Units; pro?: boolean; billing?: FakeBilling } = {}) {
   const { repos } = testRepos();
   repos.cookers.save(gear, NOW);
+  repos.pro.save({ ...NO_PRO, checked: true, purchased: pro }, NOW);
   if (units) repos.settings.setUnits(units, NOW);
   const alarms = fakeAlarms();
   jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-  await render(<GearTab alarms={alarms} resume={fakeResume()} />, { wrapper: storeWrapper(repos, () => NOW, alarms) });
+  await render(<GearTab alarms={alarms} resume={fakeResume()} />, {
+    wrapper: storeWrapper(repos, () => NOW, alarms, billing),
+  });
+  await flush();
   return { repos };
 }
+/** Lets the store's promises (the price, a purchase) land. */
+const flush = () =>
+  act(async () => {
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+  });
 
 /** Exact text, with the no-break spaces a Num puts inside a value. */
 const text = (s: string) => new RegExp(`^${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s')}$`);
@@ -357,7 +376,7 @@ describe('Smoker: the picker and manual form of Setup, from the Smoker sheet', (
   });
 
   test('closing the picker keeps the smoker; closing the Smoker sheet after a pick saves nothing', async () => {
-    const { repos } = await show();
+    const { repos } = await show({ pro: true }); // T-115: the Big Green Egg needs Pro
     await fireEvent.press(row(/^Pit Boss Sportsman 850/));
     await press('Smoker', 'button', 'Model');
     await press('Pick your smoker', 'button', 'Close');
@@ -425,6 +444,92 @@ describe('Smoker: the picker and manual form of Setup, from the Smoker sheet', (
     expect(s.hopperLb).toBeCloseTo(19.84, 2);
     expect(repos.cookers.load().griddle).toEqual(cookGear.griddle);
     expect(within(row(/^Backyard pellet/)).getByText(text('Pellet smoker, 9 kg hopper'))).toBeOnTheScreen();
+  });
+});
+
+// T-115 (mockup 03; Jason's answer to question 9): the picker from Gear locks the other makes as in Setup. A
+// smoker of another make that is already saved keeps working and is not tagged in Gear's rows or sheets.
+describe('Smoker: the Pro locks in the picker from Gear (T-115)', () => {
+  const dialog = (title: string) => screen.queryAllByLabelText(title).find(e => e.props.role === 'dialog');
+  const option = (name: string) => sheet('Pick your smoker').getByRole('option', { name });
+  const tagged = (name: string) => within(option(name)).queryByTestId('pro-tag') != null;
+  const upgrade = () => within(dialog('Pit Planner Pro')!);
+  const choose = (name: string) =>
+    fireEvent.press(
+      within(sheet('Smoker').getByLabelText('What steps does your smoker set in?')).getByRole('radio', { name }),
+    );
+  const traeger: Cookers = {
+    ...cookGear,
+    smoker: { ...cookGear.smoker!, id: 'traeger-pro-780', name: 'Traeger Pro 780' },
+  };
+
+  test('free: Model opens the picker with the other makes tagged; a tap opens the sheet and closes back to it', async () => {
+    const { repos } = await show();
+    await fireEvent.press(row(/^Pit Boss Sportsman 850/));
+    await press('Smoker', 'button', 'Model');
+    expect(tagged('Traeger Pro 780')).toBe(true);
+    expect(tagged('Big Green Egg')).toBe(true);
+    expect(tagged('Pit Boss 850')).toBe(false);
+    await fireEvent.press(option('Traeger Pro 780'));
+    expect(upgrade().getByText('Traeger Pro 780 is a Pro smoker.')).toBeOnTheScreen();
+    await fireEvent.press(upgrade().getByRole('button', { name: 'Close' }));
+    await settle();
+    expect(dialog('Pit Planner Pro')).toBeUndefined();
+    expect(dialog('Pick your smoker')).toBeDefined();
+    expect(
+      within(sheet('Smoker').getByRole('button', { name: 'Model' })).getByText('Pit Boss Sportsman 850'),
+    ).toBeTruthy();
+    expect(repos.cookers.load()).toEqual(cookGear);
+  });
+
+  test('free: Add a cooker > Smoker opens the same locked picker', async () => {
+    await show({ gear: { griddle: cookGear.griddle } });
+    await fireEvent.press(row(/^Add a cooker$/));
+    await press('Add a cooker', 'button', 'Smoker');
+    await settle();
+    expect(tagged('Weber Smokey Mountain')).toBe(true);
+    await fireEvent.press(option('Weber Smokey Mountain'));
+    expect(upgrade().getByText('Weber Smokey Mountain is a Pro smoker.')).toBeOnTheScreen();
+  });
+
+  test('free: a saved Traeger shows in Gear untagged and keeps working; in the picker its row is tagged', async () => {
+    const { repos } = await show({ gear: traeger });
+    expect(within(row(/^Traeger Pro 780/)).queryByTestId('pro-tag')).toBeNull();
+    await fireEvent.press(row(/^Traeger Pro 780/));
+    expect(sheet('Smoker').queryByTestId('pro-tag')).toBeNull();
+    const model = sheet('Smoker').getByRole('button', { name: 'Model' });
+    expect(String(within(model).getByText('Traeger Pro 780').props.className ?? '')).not.toContain('text-ink-3');
+    await press('Smoker', 'button', 'Model');
+    expect(option('Traeger Pro 780')).toBeSelected();
+    expect(tagged('Traeger Pro 780')).toBe(true);
+    await fireEvent.press(option('Traeger Pro 780'));
+    expect(upgrade().getByText('Traeger Pro 780 is a Pro smoker.')).toBeOnTheScreen();
+    await fireEvent.press(upgrade().getByRole('button', { name: 'Close' }));
+    await settle();
+    await press('Pick your smoker', 'button', 'Close');
+    await settle();
+    await choose('25F');
+    await press('Smoker', 'button', 'Save smoker');
+    await settle();
+    expect(repos.cookers.load().smoker).toEqual({ ...traeger.smoker, tempStepF: 25 });
+    expect(within(row(/^Traeger Pro 780/)).queryByTestId('pro-tag')).toBeNull();
+  });
+
+  test('buying from the sheet, then Done: the picker is still open with the rows unlocked', async () => {
+    const billing = fakeBilling({ price: '$4.99', buyResult: 'purchased' });
+    const { repos } = await show({ billing });
+    await fireEvent.press(row(/^Pit Boss Sportsman 850/));
+    await press('Smoker', 'button', 'Model');
+    await fireEvent.press(option('Traeger Pro 780'));
+    await fireEvent.press(upgrade().getByRole('button', { name: 'Get Pro, $4.99' }));
+    await flush();
+    await fireEvent.press(upgrade().getByRole('button', { name: 'Done' }));
+    await settle();
+    expect(repos.pro.load().purchased).toBe(true);
+    expect(dialog('Pick your smoker')).toBeDefined();
+    expect(sheet('Pick your smoker').queryAllByTestId('pro-tag')).toHaveLength(0);
+    await fireEvent.press(option('Traeger Pro 780'));
+    expect(sheet('Traeger Pro 780').getByLabelText('Lowest temp (F)')).toBeTruthy(); // its form, no sheet
   });
 });
 

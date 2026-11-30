@@ -3,6 +3,7 @@ import { Text } from '@/components/kit';
 import { SHEET_OUT_MS } from '@/components/kit/sheet';
 import type { Repos } from '@/db/repos';
 import { defaultGriddle, defaultOven, smokerFromCatalog } from '@/lib/gear';
+import { NO_PRO } from '@/lib/pro';
 import { NOW, storeWrapper, testRepos } from '@/test/store';
 import { Setup, type AlertsStep } from './Setup';
 import { SetupGate } from './SetupGate';
@@ -18,6 +19,13 @@ async function show(props: Parameters<typeof Setup>[0] = {}, repos: Repos = test
     </SetupGate>,
     { wrapper: storeWrapper(repos) },
   );
+  return repos;
+}
+/** A store with Pro bought (T-115: a smoker of another make is picked only with Pro on). */
+function proRepos(purchased = true): Repos {
+  const { repos } = testRepos();
+  // `checked`: the first-open look for old data (T-113) has run, so it changes nothing here.
+  repos.pro.save({ ...NO_PRO, checked: true, purchased }, NOW);
   return repos;
 }
 const button = (name: string) => screen.getByRole('button', { name });
@@ -102,7 +110,7 @@ describe('Setup step 2: cookers (mockup 01)', () => {
   });
 
   test('an unverified model leaves hopper and grate blank on the card unless the user typed them', async () => {
-    const repos = await show();
+    const repos = await show({}, proRepos()); // T-115: the Traeger needs Pro
     await toCookers();
     await pickSmoker('Traeger Pro 780');
     await fireEvent.changeText(screen.getByLabelText('Lowest temp (F)'), '165');
@@ -281,6 +289,47 @@ describe('Finishing Setup', () => {
     expect(screen.getByRole('heading', { name: 'Welcome to Pit Planner' })).toBeOnTheScreen();
     expect(off).toHaveBeenCalled();
     expect(handler).toBeNull();
+  });
+});
+
+// T-115 (mockup 03): a new user without Pro meets the locked rows in Setup's picker and is never stuck.
+describe('Finishing Setup without Pro', () => {
+  const dialog = (title: string) => screen.queryAllByLabelText(title).find(e => e.props.role === 'dialog');
+  const free = () => proRepos(false);
+
+  test('a locked smoker opens the upgrade sheet; it closes back to the picker and a Pit Boss finishes Setup', async () => {
+    const repos = await show({}, free());
+    await toCookers();
+    await pickSmoker('Traeger Pro 780');
+    const upgrade = within(dialog('Pit Planner Pro')!);
+    expect(upgrade.getByText('Traeger Pro 780 is a Pro smoker.')).toBeOnTheScreen();
+    await fireEvent.press(upgrade.getByRole('button', { name: 'Close' }));
+    await settle();
+    expect(dialog('Pit Planner Pro')).toBeUndefined();
+    expect(dialog('Pick your smoker')).toBeDefined();
+    expect(within(box('Smoker')).getByText('Pick your model')).toBeOnTheScreen(); // nothing picked
+    await fireEvent.press(screen.getByRole('option', { name: 'Pit Boss Sportsman 850' }));
+    await settle();
+    await press('Continue');
+    expect(repos.cookers.load()).toEqual({ smoker: smokerFromCatalog('pitboss-sportsman-850'), oven: defaultOven() });
+    expect(screen.getByText('The tabs')).toBeOnTheScreen();
+  });
+
+  test('Not listed? Enter it yourself finishes Setup without Pro', async () => {
+    const repos = await show({}, free());
+    await toCookers();
+    await fireEvent.press(box('Smoker'));
+    await press('Not listed? Enter it yourself');
+    await fireEvent.changeText(screen.getByLabelText('Name'), 'Backyard pellet');
+    await fireEvent.changeText(screen.getByLabelText('Lowest temp (F)'), '180');
+    await fireEvent.changeText(screen.getByLabelText('Highest temp (F)'), '500');
+    await fireEvent.changeText(screen.getByLabelText('Temp step (F)'), '5');
+    await press('Save smoker');
+    await settle();
+    expect(dialog('Pit Planner Pro')).toBeUndefined();
+    await press('Continue');
+    expect(repos.cookers.load().smoker).toMatchObject({ id: 'custom', name: 'Backyard pellet', tempStepF: 5 });
+    expect(screen.getByText('The tabs')).toBeOnTheScreen();
   });
 });
 
@@ -478,7 +527,7 @@ describe('the temp step question on the smoker card', () => {
   });
 
   test('shows for a model that is not verified, from what the user typed (5A)', async () => {
-    const repos = await show();
+    const repos = await show({}, proRepos()); // T-115: the Traeger needs Pro
     await toCookers();
     await pickSmoker('Traeger Pro 780');
     await fireEvent.changeText(screen.getByLabelText('Lowest temp (F)'), '165');
@@ -498,7 +547,7 @@ describe('the temp step question on the smoker card', () => {
     ['Weber Smokey Mountain', 'Drum smoker'],
     ["Oklahoma Joe's Highland", 'Offset smoker'],
   ])('is not asked for the %s: a %s has no steps (6A)', async (model, title) => {
-    await show();
+    await show({}, proRepos()); // T-115: these models need Pro
     await toCookers();
     await pickSmoker(model);
     await fireEvent.changeText(screen.getByLabelText('Lowest temp (F)'), '200');
