@@ -5,7 +5,7 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** Jason's answers to the Pro plan's questions (review page), then T-110, the first Pro task; snyk monitor on 2026-12-01; T-109 can start any time.
+- **Next:** building 0.3.1-beta.3 (Jason's go, 2026-11-30): T-110 and T-109 first, then T-111 to T-119 in the plan's order; snyk monitor on 2026-12-01.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -20,11 +20,10 @@ Only what blocks 0.3.1 (beta.3 and production) and needs Jason (Jason, 2026-11-3
 dashboard shows the first five and folds the rest. Remove an item when it is settled. Anything for 0.4.0 or
 later goes in "Later" below. Anything with nothing for Jason to do goes under Today or the Next line.
 
-- **The Pro plan's questions, the mockups and the T-108 pictures: one review page.** https://claude.ai/artifact/V76Mzq9AYMUHP4UA3ipYRz
-  (private). 21 questions, each with a recommended answer ("yes to all recommended" is a full answer); nine
-  mockup states at 115% and 130% with their draft words; the lane chart pictures after T-108 (about 5
-  minutes: no tick labels touch, no label cut, every food keeps its row, the label wording). The plan:
-  `docs/proposals/2026-11-30-pro-plan.md`. No Pro code is written before your answers.
+- **Your look at the T-108 chart pictures (about 5 minutes).** On
+  https://claude.ai/artifact/V76Mzq9AYMUHP4UA3ipYRz, the last section: no tick labels touch, no label is
+  cut, every food keeps its row, the line above the chart reads right. (The Pro questions on that page are
+  answered: yes to all recommended, with three changes, 2026-11-30.)
 - **Google's review of 0.3.1-beta.2 (closed track, submitted 2026-11-30 about 10:35 AM).** Tell Claude what
   Google says. The foreground service declaration was not asked for at upload; if Google asks, the text is
   in `docs/RELEASING.md` section 3c and the video link is https://photos.app.goo.gl/msd35YuJ2VkoJu1K6.
@@ -81,9 +80,10 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] T-108 merged with its "At merge" items (SPEC, the label shown whole or not at all, the engine suite's window test), gate passed, pushed (`015e775`); pictures at 115% and 130% on the review page (Claude)
 - [x] Pro mockups: nine states at 115% and 130% (Opus agent, 10:55 to 11:04; merged `18cd75e`) (Claude)
 - [x] The Pro plan (`docs/proposals/2026-11-30-pro-plan.md`), tasks T-110 to T-122, the review page (Claude)
-- [ ] Jason's answers to the plan's 21 questions and his look at the mockups and the T-108 pictures (Jason)
+- [x] Jason's answers to the plan's 21 questions: yes to all recommended, with three changes (INTERNET only if the merged manifest is free of it; the address question settled; "Every food: ...") (Jason)
+- [ ] Jason's look at the T-108 pictures on the review page (Jason)
+- [ ] Build 0.3.1-beta.3: T-109 to T-119, tests first, one merge at a time, the gate after each; pictures of every Pro state at 115% and 130% (Claude)
 - [ ] 2026-12-01, not before: `npm run snyk:monitor`, once (Claude)
-- [ ] After his answers: T-110, then T-111 beside T-114, T-115, T-117, T-118; T-109 any time (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
@@ -92,6 +92,8 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
+| T-110 | Opus 5.5 | T-110: Pro rules, `isPro`, the store, the dev fake | 2026-11-30 11:38 | | running, in its own worktree | `data/foods.json`, `data/cookers.json`, `src/lib/pro.ts`, `src/platform/types.ts`, `src/platform/pro.ts`, `src/platform/fakes.ts`, `src/db/repos/kv.ts`, `src/lib/store.tsx`, `app/dev/pro.tsx`, `engine/plan.test.ts`, their tests |
+| T-109 | Opus 5.5 | T-109: the Fire smoker tile keeps its time whole | 2026-11-30 11:38 | | running, in its own worktree | `src/components/kit/surfaces.tsx`, `num.tsx`, `src/screens/plan/PlanScreen.tsx`, `src/lib/format.ts`, their tests |
 
 
 ## Restart, thirty-second session (written Monday 2026-11-30, afternoon; read this first)

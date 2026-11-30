@@ -4752,8 +4752,7 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   time split, nothing cut.
 
 **Pro, 0.3.1-beta.3 (the launch build; Jason, 2026-11-30): T-110 to T-122.** Plan, decisions, draft words and the question list: `docs/proposals/2026-11-30-pro-plan.md`. Mockups:
-`docs/proposals/2026-11-30-pro-plan/` (nine states at 115% and 130%). No Pro code before Jason has answered
-the plan's questions. Order: T-110; then T-111 beside T-114, T-115, T-117, T-118 (one after another: they
+`docs/proposals/2026-11-30-pro-plan/` (nine states at 115% and 130%). **Jason answered on 2026-11-30: yes to all 21 recommended answers, with three changes** (the plan's top: `INTERNET` goes only if the merged release manifest is then free of it; the address question is settled; the upgrade sheet's first line is "Every food: ..."). The build started the same day. Order: T-110; then T-111 beside T-114, T-115, T-117, T-118 (one after another: they
 share the kit and the sheet); then T-112, T-113, T-119, T-116; T-120 and T-121 with Jason; T-122 at launch.
 Every task: tests failing first, the gate after the merge, pictures at 115% and 130% of each new state for
 Jason before it counts as done. No UI element beyond the approved mockups.
@@ -4923,6 +4922,11 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   "Update available" row in Gear, `state.update` in the store and its saved value, `src/platform/http.ts`
   if nothing else uses it. Remove `android.permission.INTERNET` from the release (blocked like the storage
   permissions; the dev build keeps it for Metro). Google Play updates the app.
+- **Jason's answer (2026-11-30) on the permission:** remove `INTERNET` only if the release build's merged
+  manifest is then free of it (check the bundle with `--verify`). If the billing library brings it back,
+  keep it and say so. No "no internet access" claim in the store listing either way. So the update check
+  comes out first; the permission is decided by the main session after T-111 is merged, from the release
+  manifest merger report.
 - **Files:** `src/lib/update.ts`, `updateLink.test.ts`, `updateWiring.ts`, `src/lib/store.tsx`,
   `src/screens/gear/GearScreen.tsx` and test, `src/platform/http.ts` and test, `app.config.ts`
   (`blockedPermissions`), `tools/manifest.test.mjs` (today it asserts the release keeps INTERNET: that test

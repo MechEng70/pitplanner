@@ -42,7 +42,7 @@ The pictures follow the built screens where they differ from the approved mockup
 - Food and smoker tag: "Pro"
 - Upgrade sheet lead line: "Tri-tip is a Pro food."
 - Upgrade sheet title: "Pit Planner Pro"
-- Lines: "All 8 foods: tri-tip, both ribs, pork butt, chicken breasts and whole turkey" / "Every smoker in the picker" / "Brisket, chicken wings, cook history and your cook rates stay free"
+- Lines: "Every food: tri-tip, both ribs, pork butt, chicken breasts and whole turkey" / "Every smoker in the picker" / "Brisket, chicken wings, cook history and your cook rates stay free"
 - Buttons: "Get Pro, $4.99" / "Restore purchase" / "Redeem a code"
 - Small print: "One payment through Google Play. No subscription."
 - Restore found nothing: "No purchase found on this Google account."
@@ -70,7 +70,7 @@ The pictures follow the built screens where they differ from the approved mockup
 Checked at 115% and 130% in the HTML. Nothing is cut off, nothing overlaps, and no number, price or time is split.
 Where text wraps it wraps between words. Numbers at 130%:
 
-- Upgrade sheet: the first line ("All 8 foods: ...") uses 323 of its 326 pt per line, so 3 pt to spare. The sheet
+- Upgrade sheet: the first line ("Every food: ...") uses 323 of its 326 pt per line, so 3 pt to spare. The sheet
   is 539 pt tall, 599 pt with the restore note and 623 pt with the offline note. It can be 820 pt tall, so
   nothing scrolls.
 - Start cook sheet: "Tri-tip and pork butt need Pit Planner Pro." uses 356 of 358 pt, one line. With a slightly
