@@ -26,6 +26,7 @@ import {
   IconButton,
   Num,
   Plus,
+  ProTag,
   Row,
   Screen,
   SelectField,
@@ -36,6 +37,7 @@ import {
   Tiles,
 } from '@/components/kit';
 import { fmtDay, fmtDuration, fmtPellets, fmtTime, fmtWeight, tx, type Units } from '@/lib/format';
+import { isProFood } from '@/lib/pro';
 import { countText, food, itemSummary, method, rules } from '@/lib/rules';
 import { planInput, useStore } from '@/lib/store';
 import type { PickDateTime } from '@/platform/types';
@@ -119,9 +121,11 @@ export function PlanScreen({
   onShare,
   onCookAgain,
 }: PlanScreenProps) {
-  const { state, setDraft } = useStore();
+  const { state, setDraft, pro } = useStore();
   const { draft, gear, units } = state;
   const empty = draft.items.length === 0;
+  // T-117: only the tag here; the row opens Food details as for any food, and only Start cook asks (PlanTab).
+  const proTag = (it: ItemInput) => !pro.isPro && isProFood(it.foodId);
 
   const built = useMemo((): { plan: Plan | null; error: string | null } => {
     if (state.draft.items.length === 0) return { plan: null, error: null };
@@ -268,9 +272,21 @@ export function PlanScreen({
               <Row gap={14} align="start">
                 <Fill>
                   <Stack gap={2}>
-                    <Text variant="bodyL" weight="500">
-                      {info.name}
-                    </Text>
+                    {/* T-117 (mockup 04): a Pro food on a free phone's plan carries the tag beside its name.
+                        The name and the tag wrap as a pair: at 130% a long name puts the tag on the next line;
+                        the name is never cut and the times at the right keep their place. */}
+                    {proTag(it) ? (
+                      <Row gap={8} wrap>
+                        <Text variant="bodyL" weight="500">
+                          {info.name}
+                        </Text>
+                        <ProTag />
+                      </Row>
+                    ) : (
+                      <Text variant="bodyL" weight="500">
+                        {info.name}
+                      </Text>
+                    )}
                     <Text variant="label" tone={info.known ? 'secondary' : 'warn'} clamp={2}>
                       {info.summary}
                     </Text>

@@ -473,6 +473,28 @@ describe('Plan tab with an opened file', () => {
     expect(sheet('Conflicts')).toBeNull();
   });
 
+  // T-117 (Jason, 2026-11-30): a shared plan with Pro foods on a free phone. Opening it is not locked: the sheet
+  // shows every food, Use this plan puts them all on Plan with their times, and nothing asks for Pro until
+  // Start cook (StartCook.test.tsx).
+  test('free phone: a shared plan with tri-tip and pork butt opens and is used whole; nothing asks for Pro', async () => {
+    const proMenu = [
+      MENU[0],
+      { id: 't', foodId: 'tritip', methodId: 'reverse', quantity: 2.5 },
+      { id: 'p', foodId: 'butt', methodId: 'smoked', quantity: 8 },
+    ];
+    const { repos: r } = await open(withGriddle, { text: fileText({ items: proMenu }) });
+    expect(sheet('Open shared plan')).toBeOnTheScreen();
+    expect(screen.getByText(/^Tri-tip/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Pork butt/)).toBeOnTheScreen();
+    expect(r.pro.load().purchased).toBe(false);
+    await fireEvent.press(button('Use this plan'));
+    await settle();
+    expect(r.settings.draft()!.items.map(i => i.foodId)).toEqual(['brisket', 'tritip', 'butt']);
+    for (const name of ['Brisket', 'Tri-tip', 'Pork butt']) expect(button(`${name}, edit`)).toBeOnTheScreen();
+    expect(sheet('This plan has Pro foods')).toBeNull();
+    expect(sheet('Pit Planner Pro')).toBeNull();
+  });
+
   test('closing the sheet leaves the plan as it was', async () => {
     const { repos: r, onOpenedDone } = await open(withGriddle, { text: fileText() }, saturday.items);
     await fireEvent.press(button('Close'));

@@ -1,12 +1,15 @@
 // Start cook from Plan (T-021): the alert check, one cook and one alarm set per tap, and a running cook that
-// is never replaced (T-064).
+// is never replaced (T-064). T-117: with a Pro food on the plan and no Pro, Start cook asks for Pro first.
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
+import type { ItemInput } from '../../../engine/types';
 import { SHEET_OUT_MS } from '@/components/kit/sheet';
 import { SNACKBAR_MS, SnackbarProvider, SnackbarSlot } from '@/components/kit/snackbar';
-import { fakeAlarms, fakeResume } from '@/platform/fakes';
+import { fakeAlarms, fakeBilling, fakeResume } from '@/platform/fakes';
 import { AT_1023, cookAt, cookGear, cookMenu } from '@/test/cook';
 import { EVENT_LOG_KEY, parseEventLog } from '@/lib/eventLog';
+import { NO_PRO } from '@/lib/pro';
+import { newItem } from '@/lib/rules';
 import { useStore } from '@/lib/store';
 import { storeWrapper, testRepos } from '@/test/store';
 import { PlanTab } from './PlanTab';
@@ -18,19 +21,26 @@ beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 const settle = () => act(() => jest.advanceTimersByTime(SHEET_OUT_MS));
 
-async function show(opts: { cooking?: boolean; volume?: number } = {}) {
+/**
+ * Plan with `items` (the cook of mockup 12 unless given) over a real database. `pro` (default on): the store
+ * has Pro. Mockup 12's menu holds chicken breasts, a Pro food, so the tests of the start flow itself run as a
+ * Pro user; the T-117 tests at the end say when the phone is free.
+ */
+async function show(opts: { cooking?: boolean; volume?: number; pro?: boolean; items?: ItemInput[] } = {}) {
   const r = testRepos();
   r.repos.cookers.save(cookGear, NOW);
   r.repos.rates.setRate('brisket', 0.75, NOW);
   r.repos.settings.setDraft(
-    { mode: 'readyBy', at: Date.UTC(2026, 10, 14, 22, 0), pitTempF: 225, items: cookMenu },
+    { mode: 'readyBy', at: Date.UTC(2026, 10, 14, 22, 0), pitTempF: 225, items: opts.items ?? cookMenu },
     NOW,
   );
+  if (opts.pro ?? true) r.repos.pro.save({ ...NO_PRO, checked: true, purchased: true }, NOW);
   if (opts.cooking) r.repos.activeCook.save(cookAt(AT_1023), NOW);
   const alarms = fakeAlarms();
   if (opts.volume != null) alarms.volume = { volume: opts.volume, max: 16 };
   const resume = fakeResume();
   const onCookStarted = jest.fn();
+  const billing = fakeBilling({ price: '$4.99', buyResult: 'purchased', ownedAnswer: 'none' });
   await render(
     <SnackbarProvider>
       <PlanTab
@@ -43,9 +53,11 @@ async function show(opts: { cooking?: boolean; volume?: number } = {}) {
       <DropCook />
       <SnackbarSlot />
     </SnackbarProvider>,
-    { wrapper: storeWrapper(r.repos, () => NOW, alarms) },
+    { wrapper: storeWrapper(r.repos, () => NOW, alarms, billing) },
   );
-  return { repos: r.repos, alarms, resume, onCookStarted };
+  // Play's price lands.
+  await act(async () => {});
+  return { repos: r.repos, alarms, resume, onCookStarted, billing };
 }
 /**
  * The cook ending from another screen while Plan stays mounted, as the tabs keep it: End cook then Save to
@@ -338,5 +350,181 @@ describe('low alarm volume at Start cook', () => {
     await flush();
     expect(repos.activeCook.load()).not.toBeNull();
     expect(screen.queryByText('Alarm volume is low')).toBeNull();
+  });
+});
+
+// T-117 (Jason, 2026-11-30; mockup 05): a shared plan with Pro foods. A free user sees all of it; Start cook asks
+// for Pro, with no cook saved, no alarm set and no alert check. Not now leaves the plan as it was; Pro bought or
+// restored in the sheet starts the cook at once, through the usual alert check.
+describe('a plan with Pro foods on a free phone (T-117)', () => {
+  const brisket = cookMenu[0]!;
+  const wings = cookMenu[1]!;
+  const tritip = newItem('tritip', cookGear, 't');
+  const butt = newItem('butt', cookGear, 'p');
+  const breasts = newItem('breasts', cookGear, 'c');
+  const shared = [brisket, tritip, butt];
+  const asks = () => screen.queryByRole('heading', { name: 'This plan has Pro foods' });
+  const sheet = () => within(screen.getByLabelText('This plan has Pro foods'));
+  const nothingStarted = (r: Awaited<ReturnType<typeof show>>) => {
+    expect(r.repos.activeCook.load()).toBeNull();
+    expect(r.alarms.calls).toEqual([]);
+    expect(r.onCookStarted).not.toHaveBeenCalled();
+  };
+  const tapStart = async () => {
+    await fireEvent.press(button('Start cook'));
+    await flush();
+  };
+  const closeWith = async (name: string) => {
+    await fireEvent.press(sheet().getByRole('button', { name }));
+    await settle();
+    await flush();
+  };
+
+  test('Start cook opens "This plan has Pro foods" naming them; no cook, no alarm, no alert check', async () => {
+    const r = await show({ pro: false, items: shared });
+    await tapStart();
+    expect(asks()).toBeOnTheScreen();
+    expect(sheet().getByText('Tri-tip and pork butt need Pit Planner Pro.')).toBeOnTheScreen();
+    expect(sheet().getByRole('button', { name: 'Get Pro, $4.99' })).toBeOnTheScreen();
+    expect(sheet().getByRole('button', { name: 'Restore purchase' })).toBeOnTheScreen();
+    expect(sheet().getByRole('button', { name: 'Not now' })).toBeOnTheScreen();
+    // Jason, 2026-11-30 (question 8): one question per sheet, no "remove them and start".
+    expect(sheet().queryByText(/remove/i)).toBeNull();
+    nothingStarted(r);
+    expect(screen.queryByLabelText('Alerts may not ring')).toBeNull();
+  });
+
+  test('the Pro sheet comes before the alert check: with a permission off, it shows alone', async () => {
+    const r = await show({ pro: false, items: shared });
+    r.alarms.granted = { ...r.alarms.granted, batteryUnrestricted: false };
+    await tapStart();
+    expect(asks()).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Alerts may not ring')).toBeNull();
+    nothingStarted(r);
+  });
+
+  test('Not now closes the sheet and leaves the plan exactly as it was; Start cook asks again', async () => {
+    const r = await show({ pro: false, items: shared });
+    const before = r.repos.settings.draft();
+    await tapStart();
+    await closeWith('Not now');
+    expect(asks()).toBeNull();
+    expect(r.repos.settings.draft()).toEqual(before);
+    expect(button('Start cook')).toBeEnabled();
+    nothingStarted(r);
+    await tapStart();
+    expect(asks()).toBeOnTheScreen();
+  });
+
+  test('a single Pro food whose name is plural agrees: "Chicken breasts need Pit Planner Pro."', async () => {
+    await show({ pro: false, items: [brisket, breasts] });
+    await tapStart();
+    expect(sheet().getByText('Chicken breasts need Pit Planner Pro.')).toBeOnTheScreen();
+  });
+
+  test('a single Pro food that is not plural: "Tri-tip needs Pit Planner Pro."', async () => {
+    await show({ pro: false, items: [brisket, tritip] });
+    await tapStart();
+    expect(sheet().getByText('Tri-tip needs Pit Planner Pro.')).toBeOnTheScreen();
+  });
+
+  test('Get Pro, then Done: the cook starts once, its alarms set once, and the Cook tab opens', async () => {
+    const r = await show({ pro: false, items: shared });
+    await tapStart();
+    await fireEvent.press(sheet().getByRole('button', { name: 'Get Pro, $4.99' }));
+    await flush();
+    expect(r.billing.calls.buy).toBe(1);
+    expect(sheet().getByText('Pro is on. Thank you.')).toBeOnTheScreen();
+    // Nothing starts until the sheet has closed.
+    nothingStarted(r);
+    await closeWith('Done');
+    expect(asks()).toBeNull();
+    const cook = r.repos.activeCook.load()!;
+    expect(cook.startedAt).toBe(NOW);
+    expect(cook.input.items.map(i => i.id)).toEqual(['b', 't', 'p']);
+    expect(replaced(r.alarms.calls)).toBe(1);
+    expect(r.onCookStarted).toHaveBeenCalledTimes(1);
+  });
+
+  test('Restore purchase finds Pro, then Done: the cook starts', async () => {
+    const r = await show({ pro: false, items: shared });
+    r.billing.answers.ownedAnswer = 'owned';
+    await tapStart();
+    await fireEvent.press(sheet().getByRole('button', { name: 'Restore purchase' }));
+    await flush();
+    expect(sheet().getByText('Pro is back on.')).toBeOnTheScreen();
+    await closeWith('Done');
+    expect(r.repos.activeCook.load()).not.toBeNull();
+    expect(replaced(r.alarms.calls)).toBe(1);
+    expect(r.onCookStarted).toHaveBeenCalledTimes(1);
+  });
+
+  test('bought with an alert permission off: the usual alert check shows next, and nothing starts yet', async () => {
+    const r = await show({ pro: false, items: shared });
+    r.alarms.granted = { ...r.alarms.granted, batteryUnrestricted: false };
+    await tapStart();
+    await fireEvent.press(sheet().getByRole('button', { name: 'Get Pro, $4.99' }));
+    await flush();
+    await closeWith('Done');
+    expect(asks()).toBeNull();
+    expect(screen.getByLabelText('Alerts may not ring')).toBeOnTheScreen();
+    nothingStarted(r);
+  });
+
+  test('a restore that finds nothing, then closed: no cook', async () => {
+    const r = await show({ pro: false, items: shared });
+    await tapStart();
+    await fireEvent.press(sheet().getByRole('button', { name: 'Restore purchase' }));
+    await flush();
+    expect(sheet().getByText('No purchase found on this Google account.')).toBeOnTheScreen();
+    await closeWith('Close');
+    expect(asks()).toBeNull();
+    nothingStarted(r);
+  });
+
+  test('a double tap on Start cook opens one sheet; bought, it starts one cook', async () => {
+    const r = await show({ pro: false, items: shared });
+    const start = button('Start cook');
+    await act(async () => {
+      fireEvent.press(start);
+      fireEvent.press(start);
+    });
+    await flush();
+    expect(screen.getAllByRole('heading', { name: 'This plan has Pro foods' })).toHaveLength(1);
+    await fireEvent.press(sheet().getByRole('button', { name: 'Get Pro, $4.99' }));
+    await flush();
+    await closeWith('Done');
+    expect(asks()).toBeNull();
+    expect(replaced(r.alarms.calls)).toBe(1);
+    expect(r.onCookStarted).toHaveBeenCalledTimes(1);
+  });
+
+  test('with Pro on from the start, Start cook runs the usual flow with no sheet', async () => {
+    const r = await show({ pro: true, items: shared });
+    await tapStart();
+    expect(asks()).toBeNull();
+    expect(r.repos.activeCook.load()).not.toBeNull();
+    expect(replaced(r.alarms.calls)).toBe(1);
+    expect(r.onCookStarted).toHaveBeenCalledTimes(1);
+    expect(r.billing.calls.buy).toBe(0);
+  });
+
+  test('brisket and wings only: a free phone starts as today', async () => {
+    const r = await show({ pro: false, items: [brisket, wings] });
+    await tapStart();
+    expect(asks()).toBeNull();
+    expect(r.repos.activeCook.load()).not.toBeNull();
+    expect(replaced(r.alarms.calls)).toBe(1);
+    expect(r.onCookStarted).toHaveBeenCalledTimes(1);
+  });
+
+  test('a running cook with Pro foods on a free phone is never touched', async () => {
+    const r = await show({ pro: false, cooking: true });
+    const before = r.repos.activeCook.load()!;
+    expect(button('Start cook')).toBeDisabled();
+    await tapStart();
+    expect(asks()).toBeNull();
+    expect(r.repos.activeCook.load()).toEqual(before);
+    expect(r.alarms.calls).toEqual([]);
   });
 });
