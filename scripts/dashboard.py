@@ -2,7 +2,7 @@
 """Writes dashboard.html (repo root) from the docs. Never edit the HTML by hand.
 
 Reads docs/design/TASKS.md (phases, tasks, status lines), docs/ROADMAP.md (which release each task is in, the
-goal and risks of each release), docs/HANDOFF.md (its "Dashboard" section: the Next line, Waiting on Jason,
+goal and risks of each release), docs/HANDOFF.md (its "Dashboard" section: the Next line, Waiting on Jason, Later,
 Testing needed from you, Today, Agents), docs/design/USAGE.md (the usage log), build/gate/last.tsv and
 last.log (the last tools/check.sh run), tools/device/out/report.txt (the last device run), package.json and
 the git tags (version), and ~/.claude/usage-snapshot.json (written by the status line). Standard library only.
@@ -37,6 +37,7 @@ TIMER_UNIT = "pitplanner-dashboard"
 STALE_SECONDS = 30 * 60
 IDLE_STOP_SECONDS = 12 * 3600
 WAIT_SHOWN = 5
+LATER_HEADING = "Later (0.4.0 and up)"  # HANDOFF subsection, shown folded under Waiting on Jason
 
 
 def read(rel: str) -> str:
@@ -591,6 +592,23 @@ def meter(label: str, used: float | None, resets: float | None, now: float, budg
             f'<div class="sub">Resets {esc(fmt_time(resets))} (in <span class=num>{esc(fmt_left(resets, now))}</span>){btxt}{extra}</div></div>')
 
 
+def waiting_html(waiting: list[str], later: list[str]) -> str:
+    """The Waiting on Jason box: what blocks the current release, open (the first WAIT_SHOWN, then "n more");
+    under it HANDOFF's Later items, folded, with a count (Jason, 2026-11-30)."""
+    def ul(items: list[str]) -> str:
+        return '<ul class="items">' + "".join(f"<li>{inline_md(w)}</li>" for w in items) + "</ul>"
+    if not waiting and not later:
+        return '<div class="card sub">Nothing right now.</div>'
+    h = ['<div class="card waitbox">']
+    h.append(ul(waiting[:WAIT_SHOWN]) if waiting else '<div class="sub">Nothing right now.</div>')
+    if len(waiting) > WAIT_SHOWN:
+        h.append(f'<details><summary class="sub">{len(waiting) - WAIT_SHOWN} more</summary>{ul(waiting[WAIT_SHOWN:])}</details>')
+    if later:
+        h.append(f'<details><summary class="sub">{esc(LATER_HEADING)}: {len(later)}</summary>{ul(later)}</details>')
+    h.append("</div>")
+    return "".join(h)
+
+
 def render() -> str:
     now = time.time()
     tasks_md = read("docs/design/TASKS.md")
@@ -615,6 +633,7 @@ def render() -> str:
     title_line = handoff_title(handoff)
     _, wait_body = handoff_section(handoff, "Waiting on Jason")
     waiting = bullets(wait_body)
+    later = bullets(handoff_section(handoff, LATER_HEADING)[1])
     _, test_body = handoff_section(handoff, "Testing needed from you")
     tests = handoff_tests(test_body)
     today_head, today_body = handoff_section(handoff, "Today")
@@ -682,16 +701,7 @@ def render() -> str:
 
     # 3 Waiting on Jason
     h.append("<h2>Waiting on Jason</h2>")
-    if waiting:
-        def li(w: str) -> str:
-            return f"<li>{inline_md(w)}</li>"
-        h.append('<div class="card waitbox"><ul class="items">' + "".join(li(w) for w in waiting[:WAIT_SHOWN]) + "</ul>")
-        if len(waiting) > WAIT_SHOWN:
-            h.append(f'<details><summary class="sub">{len(waiting) - WAIT_SHOWN} more</summary><ul class="items">'
-                     + "".join(li(w) for w in waiting[WAIT_SHOWN:]) + "</ul></details>")
-        h.append("</div>")
-    else:
-        h.append('<div class="card sub">Nothing right now.</div>')
+    h.append(waiting_html(waiting, later))
 
     # 4 Testing needed from you
     h.append("<h2>Testing needed from you</h2>")

@@ -41,7 +41,9 @@
   usage (5-hour and weekly bars, today's budget, throttle state), Waiting on Jason, Testing needed from you,
   Today. Collapsed below: releases at a glance, tasks by phase, gate and device run, agents, usage log.
   Keep HANDOFF's "Dashboard" section current: the `- **Next:**` line (the status line shows it too), Waiting
-  on Jason (remove an item when settled), Testing needed from you (every hands-on test Jason owes: the
+  on Jason (only what blocks the current release, 0.3.1 today, and needs Jason; remove an item when settled;
+  anything for 0.4.0 or later goes in "Later (0.4.0 and up)", which the page shows folded under it with a
+  count; anything with nothing for Jason to do goes under Today or Next: Jason, 2026-11-30), Testing needed from you (every hands-on test Jason owes: the
   minutes it needs him, the steps, what he judges against which picture or text, what is not his; removed
   when he reports it), Today with its date (an old date shows as nothing for today), Agents (running only: a done agent's row
   goes once its work is merged or not needed; Jason, 2026-11-23). A task's status
