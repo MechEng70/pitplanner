@@ -11,6 +11,7 @@ import { withBackupRules } from './plugins/withBackupRules.ts';
 import { withFontScaleConfigChange } from './plugins/withFontScaleConfigChange.ts';
 import { withGradleMemory } from './plugins/withGradleMemory.ts';
 import { withPitplanIntents } from './plugins/withPitplanIntents.ts';
+import { withPortraitNotRequired } from './plugins/withPortraitNotRequired.ts';
 import { withReleaseSigning } from './plugins/withReleaseSigning.ts';
 import { colors } from './src/theme/tokens.ts';
 
@@ -91,5 +92,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ),
     ),
   );
-  return withBackupRules(app);
+  // T-104: the app stays portrait (orientation above); Play is told portrait is not a required feature.
+  return withPortraitNotRequired(withBackupRules(app));
 };

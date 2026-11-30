@@ -22,6 +22,7 @@ the first table and the "Time and tokens" section.
 | T-089 | Opus 5.5 | agent | 2026-11-23 19:56 | 2026-11-23 20:04 | S | n/a | n/a | 66 | n/a | wide open (66% vs 100% budget, day 7) | Remove brine; parked |
 | T-108 | Opus 5.5 | agent | 2026-11-23 19:56 | 2026-11-23 20:04 | S | n/a | n/a | 66 | n/a | wide open | Lanes start at now; parked |
 | T-105 integrate and device | Opus 5.5 | main | 2026-11-23 19:40 | 2026-11-23 20:30 | M | n/a | 24 | 66 | 68 | wide open | Merge, docs, snackbar wiring, gate, emulator checks, pictures, answers on 0.3.x tasks, docs and restart prompt |
+| T-104 | Fable 5.2 | main | 2026-11-30 09:12 | 2026-11-30 09:19 | S | 1 | 3 | 3 | 4 | wide open (3% vs 100% budget, day 7; 5-hour under 70%) | Portrait not required: config plugin, tests failing first; gate passed on the second run (first: 12 Jest timeouts at load 13, cold cache) |
 
 ## Time and tokens (counted 2026-11-18; carried from the old dashboard, not recounted)
 

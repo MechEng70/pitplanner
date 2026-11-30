@@ -85,3 +85,15 @@ test('T-105: the ring service and its two permissions come from pit-alarms, and 
   assert.match(service, /android:exported="false"/);
   assert.match(service, /android:directBootAware="true"/);
 });
+
+test('regression (T-104): portrait is not a required feature in either variant, and the app stays portrait', () => {
+  // Play reads a required android.hardware.screen.portrait out of android:screenOrientation="portrait" unless
+  // the manifest says required="false" (plugins/portraitNotRequired.ts).
+  for (const [variant, m] of Object.entries(manifests)) {
+    const portrait = (m['uses-feature'] ?? []).filter(f => f.$['android:name'] === 'android.hardware.screen.portrait');
+    assert.equal(portrait.length, 1, `${variant}: one uses-feature line for portrait`);
+    assert.equal(portrait[0].$['android:required'], 'false', variant);
+    const main = m.application[0].activity.find(a => a.$['android:name'] === '.MainActivity');
+    assert.equal(main?.$['android:screenOrientation'], 'portrait', variant);
+  }
+});

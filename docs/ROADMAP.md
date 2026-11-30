@@ -19,7 +19,7 @@ Not on this page: T-066 (the user guide) is 0.3.0 (Jason, 2026-11-17). Its text 
 from the fidelity PNGs after the device checks. If they are not ready for Monday's release they go to 0.3.1.
 
 - **T-102** Google Play readiness: **done, shipped as 0.3.1-beta.1 on 2026-11-20** (a GitHub prerelease, and
-  on Google Play's closed track, US only, in Google's review). The battery permission Play restricts is
+  on Google Play's closed track, US only; Google approved it and it is live: Jason, 2026-11-21). The battery permission Play restricts is
   removed and "No battery limits" opens Pit Planner's App info; full-screen alerts off is a row only, never
   a fault; `tools/release.sh --bundle` builds the bundle Play takes. Details: TASKS T-102.
 - **T-103** Alerts survive "Manage app if unused" (Android app hibernation) (Jason, 2026-11-20; 0.3.x,
@@ -29,8 +29,8 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   once when one that was on is now off, with the fix buttons. Why: the setting is on by default on his OnePlus and on the emulators, and a
   smoker app can sit unused all winter. Blocked on: the spike's report; then a SPEC line, a mockup and his
   wording.
-- **T-104** Google Play: portrait is not a required feature (Jason, 2026-11-20; 0.3.1, small; not before
-  Tuesday 2026-11-24; goes into 0.3.1-beta.2, with T-105). A config plugin adds `uses-feature
+- **T-104** Google Play: portrait is not a required feature: **done 2026-11-30, in 0.3.1-beta.2** with
+  T-105 (Jason, 2026-11-20; 0.3.1, small). A config plugin adds `uses-feature
   android.hardware.screen.portrait` with `required="false"`; the app stays portrait; a regression test.
   Why: Play warns that the feature is required (from `orientation: 'portrait'`), which blocks
   landscape-only devices. Blocked on: nothing.
@@ -159,8 +159,6 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   Blocked on: asking the tester.
 - **Risk:** Play review may question the `systemExempted` ring service of T-105 (Google calls the type
   reserved for system apps; alarm apps are allowed it). A different type means a new build.
-- **Risk:** Google's docs do not say what happens to beta.1's review if beta.2 is uploaded while beta.1 is
-  still in review.
 - **Risk:** nothing here has a date. 0.3.x is for fixes; Home Assistant (0.4.0) starts after it by Jason's rule.
 - **Risk:** half of the items wait on Jason's wording or look, so the order depends on when he has time.
 
@@ -231,8 +229,8 @@ No version yet, or "0.5.0 or later".
 
 - **T-057** Clear the build-tool Snyk findings (SE-001). Why: the Snyk scope limit must go. Blocked on:
   nothing, but held until 0.3.0 ships (Jason, 2026-11-17). Deadline 2027-02-01 (SE-001 agrees).
-- **T-039** Remove `legacy/`. Why: dead reference code. Queued for Friday 2026-11-27 (Jason, 2026-11-23; he is
-  off Thursday). Blocked on: his word that day that 0.3.0 had no rollback.
+- **T-039** Remove `legacy/`. Why: dead reference code. Held, date to be set (Jason, 2026-11-30). Blocked on:
+  the date, and his word that day that 0.3.0 had no rollback.
 - **T-051** Publish `sensor.pit_planner_cook` (HA phase 2). Why: automations outside the app. Blocked on: T-050.
 - **T-052** Home Assistant blueprint. Why: ready-made notification. Blocked on: T-051.
 - **T-053** Probe suggestions and pit-drop prompt (HA phase 3). Why: Next up offers Done, never automatic.
@@ -262,8 +260,9 @@ No task, no version. Nothing here is scheduled.
 
 - **No task.** Pit Planner Pro (Jason, 2026-11-23): a paid tier to cover the store fees; beta testers get Pro
   forever; the first Play Store version has some limits; Pro hidden from GitHub, which publishes the free app
-  only. Why: Apple's $99 a year and Google's $25. Blocked on: the discussion on Friday 2026-11-27 (notes:
-  `docs/proposals/2026-11-23-pro-version.md`).
+  only. Why: Apple's $99 a year and Google's $25. Decided (Jason, 2026-11-30): Pro goes in 0.3.1-beta.3,
+  which becomes the production release. No Pro work before its planning, which comes after 0.3.1-beta.2 is
+  released (notes so far: `docs/proposals/2026-11-23-pro-version.md`).
 
 - **No task.** Dial smokers with fixed presets and "pick by controller". Why: presets work in the engine but
   not in the picker's catalog. First case is Jason's own Pit Boss Sportsman 820 with Wi-Fi (PB0820SPW) with a

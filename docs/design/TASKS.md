@@ -2685,9 +2685,10 @@ Android back closes the top sheet first; copy per CLAUDE.md.
   check Gear, Cook rates and history.
 
 ### T-039 Remove `legacy/`
-- **Jason (Mon 2026-11-23): queued for Friday 2026-11-27** (he is off Thursday for Thanksgiving). 0.3.0
-  shipped 2026-11-19, so the week is up; confirm with him that day that there was no rollback.
-- **Status:** todo, Friday 2026-11-27.
+- **Jason (Mon 2026-11-30): still held; date to be set.** It did not run on Friday 2026-11-27 (queued for
+  that day on 2026-11-23). 0.3.0 shipped 2026-11-19, so the week is up; confirm with him on the day that
+  there was no rollback.
+- **Status:** todo, held; date to be set.
 - **Goal:** delete the Capacitor reference code once 0.3.0 has been out a week with no rollback.
 - **Files:** `legacy/**`, `.semgrepignore`, `.snyk`, `.prettierignore`, docs that mention it,
   `src/theme/tokens.test.ts` (it reads `legacy/src/ui/ui.css`: freeze the expected values in the test first).
@@ -4380,8 +4381,9 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   `8cd827048f430c4a17f05dc0f60e1c179ead87c3d42890b5204de69246a591f9`). The bundle, built by him from the
   same commit, is `release/pitplanner-0.3.1-beta.1.aab` (SHA-256
   `cb18b34cc75eca2237be9d8373f63ed10b5efb6eb8e0dd62aabad6ab1a258f9a`) with its mapping file. He uploaded it
-  the same day: on Play's closed track, submitted for review at about 12:30 PM (15 changes), waiting on
-  Google's review. Play's portrait warning was acknowledged and goes to beta.2 (T-104).
+  the same day: on Play's closed track, submitted for review at about 12:30 PM (15 changes). Google approved
+  it for the closed track and it is live (Jason, 2026-11-21; recorded 2026-11-30). Play's portrait warning
+  was acknowledged and goes to beta.2 (T-104).
 - **What passed:** the gate (engine 253, gate self-test 159, Jest 1002 in 86 suites, Kotlin 127, Semgrep
   and Snyk clean); the rig's `alarm` and `gear` at 115%; the locked-reboot test on the release APK, 6 of 6;
   his look at the pictures (`tools/device/out/t102-alerts-115-2026-11-20/`); his own check of the battery
@@ -4450,8 +4452,13 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 ### T-104 Google Play: portrait is not a required feature
 - **Jason (Fri 2026-11-20): 0.3.1, small. Not to be built until after Tuesday 2026-11-24.** Goes into
   0.3.1-beta.2, with T-105 (Jason, 2026-11-23).
-- **Status:** todo, 0.3.1-beta.2 (with T-105). The build plan is in HANDOFF ("0.3.1-beta.2 plan") and waits
-  on Jason's go-ahead.
+- **Status:** done, in 0.3.1-beta.2 (with T-105). Built Mon 2026-11-30, main session:
+  `plugins/portraitNotRequired.ts` (pure) and `plugins/withPortraitNotRequired.ts`, applied last in
+  `app.config.ts`. Tests failing first: `plugins/portraitNotRequired.test.ts` (5) and one in
+  `tools/manifest.test.mjs` (both variants hold the line with `required="false"`, the activity still
+  portrait). Gate passed (engine 253, gate self-test 166, Jest 1021, Kotlin 167, Semgrep and Snyk clean)
+  on the second run; the first failed on 12 Jest timeouts at load 13 with a cold cache, no test changed.
+  The `aapt2 dump badging` result on the built bundle is in HANDOFF, "Restart, thirty-first session".
 - **Why:** Play Console warns that `android.hardware.screen.portrait` is a required feature, which keeps the
   app from landscape-only devices. It comes from `orientation: 'portrait'` in `app.config.ts`: the activity
   gets `android:screenOrientation="portrait"`, and Play reads a required feature out of that. The merged
@@ -4642,6 +4649,14 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   10 AM to 4 PM, "Today, 10 AM to 4 PM".
 - **Seen 2026-11-23 (before T-108, the snackbar pictures at 130%):** a lane segment's label is cut off
   ("wrappe" for "wrapped") when the segment is narrow. Not a number, but check it in the T-108 pictures.
+- **At merge, added 2026-11-30 (Jason: at 130% the Brisket lane label truncates to "wrappe"):** the branch
+  does not fix it. Checked 2026-11-30: its `Lanes.tsx` change is the overlap band only; the label is still
+  one line, clipped at the segment's edge with no ellipsis, shown when the segment is at least 10% of the
+  chart (`LABEL_MIN`), whatever the font size. The shorter window makes segments wider, so it may not show
+  in the T-108 pictures, but a narrow segment can still cut a word. At merge: a screen test failing first
+  (a label that does not fit at 130% is not drawn cut), then the fix (hide a label that does not fit, by
+  measured width or a font-scale-aware minimum), and the Brisket lane checked in the 130% picture. How a
+  label that does not fit should look (hidden, or a shorter word) is Jason's call against mockup 12.
 - **Decided (Jason, 2026-11-23):** during a cook the chart starts a little before now (about 15 min) and
   ends at serve. Steps already past drop off the left. Early in a cook it looks as today; late in a cook
   what is left fills the width. Not chosen: a 3 hour minimum, swipe to scroll, or leaving it to T-040.

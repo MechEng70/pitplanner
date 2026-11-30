@@ -18,23 +18,18 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 Most urgent first. The dashboard shows the first five and folds the rest. Remove an item when it is settled.
 
-- **Your look at the "Alarm volume is low" pictures (T-105).** Pictures 9 and 10 on
-  https://claude.ai/artifact/YbkxRrZVbhfpj4SBDq5qW7 (115% and 130%). Comment on what needs a change; no
-  comment means fine. Needed before the beta.2 release.
-- **Your yes to build and publish 0.3.1-beta.2 (Tuesday, after T-104).** Claude builds the APK and the bundle
-  with the release script; the GitHub prerelease goes on your yes; you upload the bundle to Play after
-  Google finishes beta.1's review.
+- **Your yes to publish 0.3.1-beta.2 on GitHub (built and checked 2026-11-30).** The APK and the bundle are
+  in `release/`; the checks are in "Restart, thirty-first session". On your yes: the tag, the push and the
+  GitHub prerelease. Then your phone check (Testing needed, below).
 - **Before beta.2 goes to Play: the foreground service declaration in Play Console.** Policy > App content >
   Foreground service permissions. The text to paste is in `docs/RELEASING.md` section 3c; you add the video
-  link (a test alert ringing, then Done).
-- **Friday 2026-11-27: the Pro discussion.** Notes so far: `docs/proposals/2026-11-23-pro-version.md` (cover
-  the store fees; testers get Pro forever; the first Play version has some limits; Pro hidden from GitHub).
-- **Waiting on Google's review of 0.3.1-beta.1 (closed test, submitted 2026-11-20 about 12:30 PM).**
-  0.3.1-beta.1 (301301) is on the closed track and in Google's review, with 15 changes. Nothing to do until
-  Google answers. Tell Claude what Google says. The portrait warning was acknowledged and is fixed in beta.2
-  (T-104).
-- **Friday 2026-11-27: T-039, remove `legacy/` (queued; you are off Thursday).** That morning, your word that
-  0.3.0 had no rollback; then about an hour of Claude's work, nothing for you to test.
+  link (a test alert ringing, then Done). Then you upload `release/pitplanner-0.3.1-beta.2.aab`: beta.1 is
+  approved and live, so nothing else holds it.
+- **Pro decided 2026-11-30; beta.3 planning next.** Pro goes in 0.3.1-beta.3, which becomes the production
+  release. No Pro work before your planning prompt, which comes after this release. Notes so far:
+  `docs/proposals/2026-11-23-pro-version.md`.
+- **T-039, remove `legacy/`: held, date to be set.** On the day, your word that 0.3.0 had no rollback; then
+  about an hour of Claude's work, nothing for you to test.
 - **2026-12-01: snyk monitor is owed (held for Snyk's monthly limit).** On 2026-12-01: npm run snyk:monitor,
   once. It is held until then for Snyk's monthly limit.
 - **The disk cleanup list to approve.**
@@ -42,7 +37,8 @@ Most urgent first. The dashboard shows the first five and folds the rest. Remove
   End cook's subtitle in the app ("Turns off all alerts" is not true; drop it?), the INSTALL line about Oven
   for holding, and guide section 6's Smoker line. The 23 guide changes are merged (your OK, 2026-11-23).
 - **T-108's chart label, with its pictures after beta.2 is built:** when the chart ends before serve it reads
-  "Today, 6 AM to 12 PM" (the agent's proposal); at serve it stays "Today, 2:15 PM to serve".
+  "Today, 6 AM to 12 PM" (the agent's proposal); at serve it stays "Today, 2:15 PM to serve". Also at its
+  merge: the Brisket lane label cut to "wrappe" at 130% (the branch does not fix it; TASKS T-108 "At merge").
 - **Drafts coming for your OK (0.3.1):** T-084's pop-up wording; mockups for T-085, T-088 and T-090, each
   with Claude's draft words.
 - **0.3.1: your look at the new 130% layout (Cook finished Use / Keep, Setup's test alert).** 0.3.1: your look
