@@ -1,11 +1,11 @@
-// Typed settings in kv: units, one-time flags, the last update check, the plan draft. A missing or corrupt
-// value reads as its default (units F and lb, no flags) or null (update, draft: the store makes a new one).
+// Typed settings in kv: units, one-time flags, the plan draft. A missing or corrupt value reads as its default
+// (units F and lb, no flags) or null (draft: the store makes a new one). An install from before T-119 also
+// holds an "update" row (the GitHub update check, removed): nothing reads it, so it changes nothing.
 
 import { parseDraft, type Draft } from '../../lib/draft.ts';
 import type { Units } from '../../lib/format.ts';
 import { DEFAULT_UI, parseUiState, type UiState } from '../../lib/uiState.ts';
-import { releaseLink, type UpdateInfo } from '../../lib/update.ts';
-import { isNum, isObj, isStr } from './json.ts';
+import { isObj } from './json.ts';
 import type { KvRepo } from './kv.ts';
 
 export interface Flags {
@@ -30,16 +30,6 @@ export function parseFlags(raw: unknown): Flags | null {
   return out;
 }
 
-/**
- * The update link is checked on read by the same rule as on save (releaseLink, T-035): a link an alpha saved
- * before that check reads as no link, like a missing one (Gear then opens the releases page).
- */
-export function parseUpdate(raw: unknown): UpdateInfo | null {
-  if (!isObj(raw) || !isNum(raw.checkedAt)) return null;
-  const strOrNull = (v: unknown) => (isStr(v) ? v : null);
-  return { checkedAt: raw.checkedAt, latest: strOrNull(raw.latest), url: releaseLink(raw.url) };
-}
-
 /** Every setter quarantines an unreadable stored value before replacing it (quarantine.ts). */
 export function settingsRepo(kv: KvRepo) {
   return {
@@ -47,8 +37,6 @@ export function settingsRepo(kv: KvRepo) {
     setUnits: (u: Units, now: number) => kv.set('units', u, now, parseUnits),
     flags: (): Flags => kv.get('flags', parseFlags) ?? {},
     setFlags: (f: Flags, now: number) => kv.set('flags', f, now, parseFlags),
-    update: (): UpdateInfo | null => kv.get('update', parseUpdate),
-    setUpdate: (u: UpdateInfo, now: number) => kv.set('update', u, now, parseUpdate),
     draft: (): Draft | null => kv.get('draft', parseDraft),
     /** `corrupt`: a draft was saved but cannot be loaded (the Plan screen says so; it stays until replaced). */
     readDraft: (): { value: Draft | null; corrupt: boolean } => kv.read('draft', parseDraft),

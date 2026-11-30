@@ -85,7 +85,8 @@ describe('a full 0.2.0 install', () => {
       rateLocks: { brisket: true },
     });
     expect(r.settings.flags()).toEqual({ rateHintShown: true });
-    expect(r.settings.update()).toEqual({ checkedAt: STARTED, latest: null, url: null });
+    // 0.2.0's saved update check is not brought over (T-119).
+    expect(db.get('SELECT value FROM kv WHERE key = ?', ['update'])).toBeFalsy();
     // A cook from before Undo (T-063) loads with nothing to take back.
     expect(r.activeCook.load()).toEqual({ ...legacyCook(STARTED), ringAgain: {}, undo: null, warningsSeen: [] });
     expect(r.history.list()).toEqual(legacyRecords);
@@ -312,7 +313,7 @@ describe('partial import', () => {
     expect(importNotice(report, F)?.body).toBe(NOTICE_BODY.partial);
   });
 
-  test('unreadable flags or update check are quarantined but not worth a notice', () => {
+  test('unreadable flags are quarantined but not worth a notice; an unreadable update check is ignored', () => {
     const prefs = { ...legacyPrefs(STARTED), flags: '[', update: '"soon"' };
     const legacy = fakeLegacy(prefs, legacyHistoryJson());
     const report = importLegacy(db, legacy.store, NOW);
@@ -322,23 +323,23 @@ describe('partial import', () => {
         .quarantined()
         .map(q => q.origin)
         .sort(),
-    ).toEqual(['legacy:flags', 'legacy:update']);
+    ).toEqual(['legacy:flags']);
     expect(legacy.calls).toEqual(['prefs', 'history']);
   });
 
-  // T-035 (security pass finding 8): Gear opens the saved update link, so a link 0.2.0 saved comes over only
-  // when it is one of Pit Planner's own GitHub release links.
-  test("0.2.0's saved update link comes over only when it is a Pit Planner release link on GitHub", () => {
-    const github = 'https://github.com/MechEng70/pitplanner/releases/download/v0.2.0/pitplanner-0.2.0.apk';
-    const saved = (url: string) => JSON.stringify({ checkedAt: STARTED, latest: 'v0.2.0', url });
-    importLegacy(db, withPref('update', saved(github)).store, NOW);
-    expect(r.settings.update()).toEqual({ checkedAt: STARTED, latest: 'v0.2.0', url: github });
-
-    db = testDb();
-    expect(openMigrated(db, migrations).ok).toBe(true);
-    r = repos(db);
-    importLegacy(db, withPref('update', saved('https://evil.example/pitplanner.apk')).store, NOW);
-    expect(r.settings.update()).toEqual({ checkedAt: STARTED, latest: 'v0.2.0', url: null });
+  // T-119 (Jason, 2026-11-30): the app has no update check, so 0.2.0's saved one is left behind: not imported,
+  // not quarantined, not in the notice, whatever it holds.
+  test.each([
+    [
+      'a Pit Planner release link',
+      'https://github.com/MechEng70/pitplanner/releases/download/v0.2.0/pitplanner-0.2.0.apk',
+    ],
+    ['any other link', 'https://evil.example/pitplanner.apk'],
+  ])("0.2.0's saved update check (%s) is ignored with no error", (_, url) => {
+    const saved = JSON.stringify({ checkedAt: STARTED, latest: 'v0.2.0', url });
+    const report = importLegacy(db, withPref('update', saved).store, NOW);
+    expect(report).toMatchObject({ status: 'done', lost: [] });
+    expect(db.get('SELECT value FROM kv WHERE key = ?', ['update'])).toBeFalsy();
     expect(r.quarantined()).toEqual([]);
   });
 });
@@ -356,8 +357,9 @@ describe('fresh start', () => {
     });
     expect(legacy.calls).toEqual([]);
     expect(r.cookers.count()).toBe(0);
-    // Every unreadable value is kept for Export my data.
-    expect(r.quarantined()).toHaveLength(Object.keys(prefs).length + 1);
+    // Every unreadable value is kept for Export my data, but the update check's, which is not read (T-119).
+    expect(r.quarantined()).toHaveLength(Object.keys(prefs).length);
+    expect(r.quarantined().map(q => q.origin)).not.toContain('legacy:update');
   });
 
   test('the old files cannot even be read: fresh, nothing saved, so the next start tries again', () => {

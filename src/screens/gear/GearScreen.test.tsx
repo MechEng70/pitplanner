@@ -4,9 +4,7 @@ import type { Cookers } from '../../../engine/types';
 import { SHEET_OUT_MS } from '@/components/kit/sheet';
 import { takeDebugPass } from '@/lib/debugPass';
 import { NO_PRO, type ProState } from '@/lib/pro';
-import { useUpdateCheck } from '@/lib/updateWiring';
-import { fakeAlarms, fakeBilling, fakeHttp, fakeResume, type FakeHttp } from '@/platform/fakes';
-import type { AppLinks } from '@/platform/types';
+import { fakeAlarms, fakeBilling, fakeResume } from '@/platform/fakes';
 import { cookGear } from '@/test/cook';
 import { NOW, storeWrapper, testRepos } from '@/test/store';
 import { GearScreen } from './GearScreen';
@@ -19,29 +17,13 @@ afterEach(() => {
 });
 const settle = () => act(() => jest.advanceTimersByTime(SHEET_OUT_MS));
 
-const DAY = 24 * 3_600_000;
-/** The time the update check reads; a test moves it forward. */
-const clock = { now: NOW };
-const checkClock = () => clock.now;
-beforeEach(() => {
-  clock.now = NOW;
-});
-
-/** The update check as the root layout runs it (T-032), over a scripted GitHub. */
-function UpdateCheck(p: { http: FakeHttp; onResume: AppLinks['onResume']; version: string }) {
-  useUpdateCheck(p.http.get, p.onResume, p.version, checkClock);
-  return null;
-}
-
 /**
  * The Gear tab over a real database. `handlers` false: as the route shows it today, without T-027 and T-028.
- * `http`: the update check runs too, at launch and on `resume.resume()`.
  */
 async function show({
   gear = cookGear,
   handlers = true,
   seed,
-  http,
   version = '0.3.0',
   pro,
   price = '$4.99',
@@ -49,8 +31,7 @@ async function show({
   gear?: Cookers;
   handlers?: boolean;
   seed?: (r: ReturnType<typeof testRepos>['repos']) => void;
-  http?: FakeHttp;
-  /** The installed version, for the screen and the update check. */
+  /** The installed version, for the version line. */
   version?: string;
   /** The saved Pro state (T-110); left out, Pro is off. */
   pro?: Partial<ProState>;
@@ -70,17 +51,14 @@ async function show({
   const onHistory = jest.fn();
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await render(
-    <>
-      {http ? <UpdateCheck http={http} onResume={resume.onResume} version={version} /> : null}
-      <GearScreen
-        version={version}
-        permissions={alarms}
-        alarms={alarms}
-        onResume={resume.onResume}
-        onDebug={onDebug}
-        {...(handlers ? { onCooker, onHistory } : {})}
-      />
-    </>,
+    <GearScreen
+      version={version}
+      permissions={alarms}
+      alarms={alarms}
+      onResume={resume.onResume}
+      onDebug={onDebug}
+      {...(handlers ? { onCooker, onHistory } : {})}
+    />,
     { wrapper: storeWrapper(repos, () => NOW, alarms, billing) },
   );
   // Play's price lands.
@@ -90,7 +68,7 @@ async function show({
 
 /** Exact text, with the no-break spaces a Num puts inside a value. */
 const text = (s: string) => new RegExp(`^${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s')}$`);
-// The letters in a row's avatar ("hr", "new") are hidden from TalkBack, but the test renderer still counts
+// The letters in a row's avatar ("hr", "pro") are hidden from TalkBack, but the test renderer still counts
 // them in the row's name, so those rows are matched without `^`.
 const row = (name: RegExp) => screen.getByRole('button', { name });
 
@@ -109,7 +87,7 @@ describe('rows (mockup 16)', () => {
     expect(within(row(/^Units/)).getByText('Fahrenheit, pounds')).toBeOnTheScreen();
     expect(within(row(/Pit Planner Pro/)).getByText(text('All foods and every smoker, $4.99'))).toBeOnTheScreen();
     expect(row(/^Pit Planner 0\.3\.0$/)).toBeOnTheScreen();
-    // All three cookers are there, so there is nothing to add; no update was found.
+    // All three cookers are there, so there is nothing to add.
     expect(screen.queryByText('Add a cooker')).toBeNull();
     expect(screen.queryByText('Update available')).toBeNull();
   });
@@ -377,207 +355,30 @@ describe('Alerts', () => {
   });
 });
 
-describe('Update available (the check is T-032)', () => {
-  test('a newer release found by the last check is a link to its download', async () => {
-    const { open } = await show({
-      seed: r =>
-        r.settings.setUpdate(
-          {
-            checkedAt: NOW,
-            latest: 'v0.4.0',
-            url: 'https://github.com/MechEng70/pitplanner/releases/download/v0.4.0/pitplanner.apk',
-          },
-          NOW,
-        ),
-    });
-    const link = screen.getByRole('link', { name: /Update available/ });
-    expect(
-      within(link).getByText('Version 0.4.0. Download it in your browser, then open it to install.'),
-    ).toBeOnTheScreen();
-    await fireEvent.press(link);
-    expect(open).toHaveBeenCalledWith(
-      'https://github.com/MechEng70/pitplanner/releases/download/v0.4.0/pitplanner.apk',
-    );
-  });
-
-  test('the release this build is does not show the row', async () => {
-    await show({ seed: r => r.settings.setUpdate({ checkedAt: NOW, latest: 'v0.3.0', url: null }, NOW) });
-    expect(screen.queryByText('Update available')).toBeNull();
-  });
-});
-
-describe('the update check (T-032)', () => {
-  const release = (tag: string) => ({
-    tag_name: tag,
-    html_url: `https://github.com/MechEng70/pitplanner/releases/tag/${tag}`,
-    prerelease: tag.includes('-'),
-    draft: false,
-    assets: [
-      {
-        name: `pitplanner-${tag.slice(1)}.apk`,
-        browser_download_url: `https://github.com/MechEng70/pitplanner/releases/download/${tag}/pitplanner-${tag.slice(1)}.apk`,
-      },
+// T-119 (Jason, 2026-11-30): Google Play updates the app. Gear has no "Update available" row, whatever an older
+// build's update check saved (the row stays in the database; nothing reads it).
+describe('no update row', () => {
+  test.each([
+    ['nothing saved', undefined],
+    [
+      'a newer release',
+      { checkedAt: NOW, latest: 'v0.4.0', url: 'https://github.com/MechEng70/pitplanner/releases/tag/v0.4.0' },
     ],
-  });
-  const resumed = (resume: { resume(): void }) => act(async () => resume.resume());
-
-  const LIST = [release('v0.3.1'), release('v0.4.0-beta.1'), release('v0.3.0'), release('v0.3.0-rc.1')];
-
-  test('a newer release shows the row with its download, and is saved', async () => {
-    const { open, repos } = await show({ http: fakeHttp({ ok: true, json: LIST }) });
-    const link = await screen.findByRole('link', { name: /Update available/ });
-    // A final install is offered the newer final, not the newer beta.
-    expect(
-      within(link).getByText('Version 0.3.1. Download it in your browser, then open it to install.'),
-    ).toBeOnTheScreen();
-    await fireEvent.press(link);
-    expect(open).toHaveBeenCalledWith(
-      'https://github.com/MechEng70/pitplanner/releases/download/v0.3.1/pitplanner-0.3.1.apk',
-    );
-    expect(repos.settings.update()).toEqual({
-      checkedAt: NOW,
-      latest: 'v0.3.1',
-      url: 'https://github.com/MechEng70/pitplanner/releases/download/v0.3.1/pitplanner-0.3.1.apk',
-    });
-  });
-
-  test('a final install is not told about a prerelease', async () => {
-    const http = fakeHttp({ ok: true, json: [release('v0.4.0-beta.1'), release('v0.3.1-rc.1'), release('v0.3.0')] });
-    const { repos } = await show({ http });
-    expect(http.requests).toHaveLength(1);
-    expect(repos.settings.update()).toMatchObject({ checkedAt: NOW, latest: 'v0.3.0' });
-    expect(screen.queryByText('Update available')).toBeNull();
-  });
-
-  test('a final install does not show a prerelease an earlier check saved', async () => {
-    await show({ seed: r => r.settings.setUpdate({ checkedAt: NOW, latest: 'v0.4.0-beta.1', url: null }, NOW) });
-    expect(screen.queryByText('Update available')).toBeNull();
-  });
-
-  test('a prerelease install is told about a newer prerelease', async () => {
-    const { open } = await show({ http: fakeHttp({ ok: true, json: LIST }), version: '0.3.0-beta.1' });
-    const link = await screen.findByRole('link', { name: /Update available/ });
-    expect(
-      within(link).getByText('Version 0.4.0-beta.1. Download it in your browser, then open it to install.'),
-    ).toBeOnTheScreen();
-    await fireEvent.press(link);
-    expect(open).toHaveBeenCalledWith(
-      'https://github.com/MechEng70/pitplanner/releases/download/v0.4.0-beta.1/pitplanner-0.4.0-beta.1.apk',
-    );
-  });
-
-  test('a prerelease install is told about its final release', async () => {
-    const http = fakeHttp({ ok: true, json: [release('v0.3.0'), release('v0.3.0-rc.1'), release('v0.3.0-beta.2')] });
-    await show({ http, version: '0.3.0-beta.1' });
-    const link = await screen.findByRole('link', { name: /Update available/ });
-    expect(
-      within(link).getByText('Version 0.3.0. Download it in your browser, then open it to install.'),
-    ).toBeOnTheScreen();
-  });
-
-  test('the same release shows no row', async () => {
-    const http = fakeHttp({ ok: true, json: [release('v0.3.0'), release('v0.3.0-rc.1'), release('v0.2.0')] });
-    const { repos } = await show({ http });
-    expect(http.requests).toHaveLength(1);
-    expect(repos.settings.update()).toMatchObject({ checkedAt: NOW, latest: 'v0.3.0' });
-    expect(screen.queryByText('Update available')).toBeNull();
-  });
-
-  test('a network error shows no row, saves nothing and shows nothing else', async () => {
-    const http = fakeHttp(new TypeError('Network request failed'));
-    const { repos } = await show({ http });
-    expect(http.requests).toHaveLength(1);
-    expect(repos.settings.update()).toBeNull();
-    expect(screen.queryByText('Update available')).toBeNull();
-    expect(screen.getByRole('heading', { name: 'App' })).toBeOnTheScreen();
-  });
-
-  test('a network error keeps the update found before, and the time it was found', async () => {
-    const http = fakeHttp(new TypeError('Network request failed'));
-    const found = {
-      checkedAt: NOW - DAY,
-      latest: 'v0.4.0',
-      url: 'https://github.com/MechEng70/pitplanner/releases/download/v0.4.0/pitplanner.apk',
-    };
-    const { open, repos } = await show({ http, seed: r => r.settings.setUpdate(found, NOW) });
-    expect(http.requests).toHaveLength(1);
-    expect(repos.settings.update()).toEqual(found);
-    await fireEvent.press(screen.getByRole('link', { name: /Update available/ }));
-    expect(open).toHaveBeenCalledWith(
-      'https://github.com/MechEng70/pitplanner/releases/download/v0.4.0/pitplanner.apk',
-    );
-  });
-
-  test('one anonymous request at launch, then none on resume until a day has passed', async () => {
-    const http = fakeHttp({ ok: true, json: [release('v0.3.0')] });
-    const { resume } = await show({ http });
-    expect(http.requests).toEqual([
-      {
-        url: 'https://api.github.com/repos/MechEng70/pitplanner/releases?per_page=30',
-        headers: { Accept: 'application/vnd.github+json' },
-      },
+    ['a newer prerelease', { checkedAt: NOW, latest: 'v0.4.0-beta.1', url: null }],
+    ['the same release', { checkedAt: NOW, latest: 'v0.3.0', url: null }],
+    ['an unreadable value', 'soon'],
+  ])('%s: no Update available row; the App card and the version line as usual', async (_, old) => {
+    await show({ seed: old === undefined ? undefined : r => r.kv.set('update', old, NOW) });
+    expect(screen.queryByText(/Update available/)).toBeNull();
+    expect(screen.queryByText(/Download it in your browser/)).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getAllByText(/^(Alerts|Units|Home Assistant|Pit Planner Pro)$/).map(e => e.props.children)).toEqual([
+      'Alerts',
+      'Units',
+      'Home Assistant',
+      'Pit Planner Pro',
     ]);
-    await resumed(resume);
-    clock.now = NOW + DAY - 1;
-    await resumed(resume);
-    expect(http.requests).toHaveLength(1);
-    expect(screen.queryByText('Update available')).toBeNull();
-
-    // The next day a release is out: the resume finds it.
-    http.answer = { ok: true, json: [release('v0.3.1'), release('v0.3.0')] };
-    clock.now = NOW + DAY;
-    await resumed(resume);
-    expect(http.requests).toHaveLength(2);
-    expect(await screen.findByRole('link', { name: /Update available/ })).toBeOnTheScreen();
-    await resumed(resume);
-    expect(http.requests).toHaveLength(2);
-  });
-
-  test('a check made less than a day ago, by an earlier run of the app, is not repeated at launch', async () => {
-    const http = fakeHttp({ ok: true, json: [release('v0.4.0')] });
-    const { resume } = await show({
-      http,
-      seed: r => r.settings.setUpdate({ checkedAt: NOW - DAY + 60_000, latest: 'v0.3.0', url: null }, NOW),
-    });
-    await resumed(resume);
-    expect(http.requests).toHaveLength(0);
-    expect(screen.queryByText('Update available')).toBeNull();
-  });
-
-  test('a failed check is tried again at each resume, once; the first answer starts the day', async () => {
-    const http = fakeHttp(new TypeError('Network request failed'));
-    const { resume, repos } = await show({ http });
-    // One attempt per launch or resume: nothing retries on its own while the app stays open.
-    await act(() => jest.advanceTimersByTime(3_600_000));
-    expect(http.requests).toHaveLength(1);
-    await resumed(resume);
-    expect(http.requests).toHaveLength(2);
-    http.answer = { ok: false, json: null }; // rate limited
-    await resumed(resume);
-    expect(http.requests).toHaveLength(3);
-    expect(repos.settings.update()).toBeNull();
-
-    http.answer = { ok: true, json: [release('v0.3.1')] };
-    clock.now = NOW + 60_000;
-    await resumed(resume);
-    expect(http.requests).toHaveLength(4);
-    expect(repos.settings.update()).toMatchObject({ checkedAt: NOW + 60_000, latest: 'v0.3.1' });
-    expect(await screen.findByRole('link', { name: /Update available/ })).toBeOnTheScreen();
-    clock.now = NOW + 60_000 + DAY - 1;
-    await resumed(resume);
-    expect(http.requests).toHaveLength(4);
-  });
-
-  test('two resumes while a check is still out make one request', async () => {
-    let answer: (v: { ok: boolean; json: unknown }) => void = () => {};
-    const http = fakeHttp();
-    const slow = { ...http, get: jest.fn(() => new Promise<{ ok: boolean; json: unknown }>(r => (answer = r))) };
-    const { resume } = await show({ http: slow });
-    await resumed(resume);
-    await resumed(resume);
-    expect(slow.get).toHaveBeenCalledTimes(1);
-    await act(async () => answer({ ok: true, json: [release('v0.4.0')] }));
-    expect(await screen.findByRole('link', { name: /Update available/ })).toBeOnTheScreen();
+    expect(row(/^Pit Planner 0\.3\.0$/)).toBeOnTheScreen();
   });
 });
 

@@ -2,7 +2,7 @@
 // version. The Units row and the Home Assistant row without a chevron are the 0.2.0 screen's (Jason approved
 // both). A cooker's sheet (`onCooker`, T-027) comes in as a prop the route does not pass yet; until then
 // those rows do nothing. Cook rates opens Cook history (`onHistory`, T-028; HistoryScreen.tsx).
-// The "Update available" row shows what the last update check saved (`state.update`); the check is T-032.
+// No "Update available" row: Google Play updates the app (T-119; Jason, 2026-11-30).
 // Export my data and Restore from a file (T-036; Jason, 2026-11-16, mockup 16): the data file
 // (src/lib/dataFile.ts) through the share sheet, and back through the system file picker, a confirm sheet and
 // the store's restore. Refusals, a failed share and the restored counts show in a sheet with OK
@@ -43,7 +43,6 @@ import { rateRows, ratesSummary } from '@/lib/historyView';
 import { confirmText, leftOutText, refusalText, restoredText, type Refusal } from '@/lib/restoreText';
 import { rules } from '@/lib/rules';
 import { useStore, type ProView } from '@/lib/store';
-import { availableUpdate, RELEASES_PAGE } from '@/lib/update';
 import {
   allGranted,
   type AlarmService,
@@ -118,7 +117,6 @@ export function GearScreen({
   const close = () => setOpen(null);
   const missing = KINDS.filter(k => !gear[k]);
 
-  const update = availableUpdate(state.update, version);
   const rateLine = ratesSummary(
     rateRows(rules, state.history, gear.smoker?.id ?? 'none', state.rates, state.totalHours, state.rateLocks),
     units,
@@ -275,19 +273,6 @@ export function GearScreen({
       <Stack gap={8}>
         <Heading label="App" />
         <GroupCard>
-          {update ? (
-            <ListRow
-              leading={
-                <IconAvatar tone="ok">
-                  <AvatarText text="new" />
-                </IconAvatar>
-              }
-              title="Update available"
-              wrap
-              subtitle={`Version ${update}. Download it in your browser, then open it to install.`}
-              href={state.update?.url ?? RELEASES_PAGE}
-            />
-          ) : null}
           <ListRow
             leading={
               <IconAvatar tone={!status || allGranted(status) ? 'ok' : 'warn'}>
@@ -373,7 +358,7 @@ const AVATAR_TEXT = {
 } as const;
 
 /**
- * Letters in place of an icon in an IconAvatar ("hr", "new", "pro"; ui.css .avatar-text). Decoration, like an
+ * Letters in place of an icon in an IconAvatar ("hr", "pro"; ui.css .avatar-text). Decoration, like an
  * icon: hidden from TalkBack, so the row reads as its title and line.
  */
 function AvatarText({ text, tone = 'ok' }: { text: string; tone?: keyof typeof AVATAR_TEXT }) {
