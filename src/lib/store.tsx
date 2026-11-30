@@ -114,6 +114,13 @@ export interface Store {
   restorePro: () => Promise<void>;
   /** Redeem a code: opens Play's redeem page. The purchase arrives through the billing's `onChange`. */
   redeemPro: () => Promise<void>;
+  /**
+   * At launch and when the app comes back to the front (T-112, src/lib/proWiring.ts): a purchase, or a payment
+   * still pending, is checked with Play again. A clear answer is taken (a refund turns the purchase off, a
+   * finished payment turns Pro on); no answer changes nothing. A free install, and one that had the app before
+   * Pro, never asks.
+   */
+  recheckPro: () => Promise<void>;
   clearProNote: () => void;
   /**
    * Dev builds only (app/dev/pro.tsx): write `state` and use `billing` in place of the one the app was given.
@@ -158,7 +165,7 @@ export interface Store {
   restoreData: (data: RestoreData) => RestoreResult;
 }
 
-type ProAction = 'buyPro' | 'restorePro' | 'redeemPro' | 'clearProNote' | 'devPro';
+type ProAction = 'buyPro' | 'restorePro' | 'redeemPro' | 'clearProNote' | 'devPro' | 'recheckPro';
 
 const Ctx = createContext<Store | null>(null);
 
@@ -186,13 +193,38 @@ const NO_BILLING: BillingService = {
   onChange: () => () => {},
 };
 
+/**
+ * The saved Pro state, and at the first open of a Pro build the one question of T-113 (Jason, 2026-11-30):
+ * did this install have the app before Pro? It did when the database already holds a cooker or a past cook
+ * (a 0.2.0 import has run by now: app/_layout.tsx imports before the store loads). Asked once: the answer is
+ * saved with `checked`, so a cooker saved later, in Setup or by a restore from a file, never turns Pro on.
+ * If the data cannot be read the question is left for the next start.
+ */
+function loadPro(repos: Repos, now: number): ProState {
+  const saved = repos.pro.load();
+  if (saved.checked) return saved;
+  let hasData: boolean;
+  try {
+    hasData = repos.cookers.count() > 0 || repos.history.list().length > 0;
+  } catch {
+    return saved;
+  }
+  const next = reducePro(saved, { type: 'grandfather', hasData }, now);
+  try {
+    repos.pro.save(next, now);
+  } catch {
+    // Asked again at the next start.
+  }
+  return next;
+}
+
 export function StoreProvider({ repos, clock = Date.now, alarms, billing = NO_BILLING, children }: Props) {
   const [state, setState] = useState(() => loadState(repos, clock()));
   // Writers read the latest state here, so two changes in one event both build on each other.
   const latest = useRef(state);
   // Alarm syncs run one after another, so the phone ends with the set of the last change.
   const syncing = useRef<Promise<void>>(Promise.resolve());
-  const [proState, setProState] = useState(() => repos.pro.load());
+  const [proState, setProState] = useState(() => loadPro(repos, clock()));
   const proLatest = useRef(proState);
   const [price, setPrice] = useState<string | null>(null);
   const [note, setNote] = useState<ProNote | null>(null);
@@ -455,6 +487,11 @@ export function StoreProvider({ repos, clock = Date.now, alarms, billing = NO_BI
       },
       /** A purchase changed outside a call (a redeemed code, a pending one finished): ask Play again. */
       async recheck() {
+        apply({ type: 'owned', answer: await owned() });
+      },
+      async recheckPro() {
+        const s = proLatest.current;
+        if (!s.purchased && !s.pending) return;
         apply({ type: 'owned', answer: await owned() });
       },
     };

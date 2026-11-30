@@ -77,3 +77,15 @@ test('a table that cannot be read is reported and the rest still exports', () =>
 test('the file name has the UTC date and time', () => {
   expect(exportFileName(Date.UTC(2026, 10, 12, 22, 5))).toBe('pitplanner-export-2026-11-12-2205.json');
 });
+
+// T-113 (Jason, 2026-11-30): the Pro state does not travel in Export my data. Otherwise one exported file would
+// carry "had the app before Pro" to anyone it is sent to.
+test('the Pro state is not in the export', () => {
+  const db = testDb();
+  expect(openMigrated(db, migrations).ok).toBe(true);
+  const r = repos(db);
+  r.settings.setUnits({ temp: 'C', weight: 'kg' }, NOW);
+  r.pro.save({ grandfathered: true, checked: true, purchased: true, pending: false, verifiedAt: NOW }, NOW);
+  const kv = exportDump(db, NOW + 1, '0.3.1').tables.kv!;
+  expect(kv.map(row => row.key)).toEqual(['units']);
+});

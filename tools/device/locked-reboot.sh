@@ -11,7 +11,7 @@
 # Jason's limit, 2026-11-16: on the pitplanner-lock emulator only, "nowhere else: not the main emulator, not
 # my phone" (clear_app_data below checks the target itself). The script never talks to a phone.
 # Steps: start the emulator, set the PIN once, install the APK, clear its data, Setup with a griddle, open a
-# plan file made for this run (chicken breasts, serve a little over an hour out) from the Files app, Start cook;
+# plan file made for this run (chicken wings on the griddle, a free food; serve a little over an hour out) from the Files app, Start cook;
 # write down the alarms; restart the emulator; while it is locked: the same alarms are registered, the app
 # did not crash, and the first step that comes due posts its alert on the step channel; then unlock and end.
 # `adb reboot` ends a headless emulator, so the restart is avd.sh stop and start.
@@ -138,14 +138,16 @@ log "    installed, data cleared, notifications allowed, font scale 1.15"
 
 # --- 2. Setup, the plan file, Start cook --------------------------------------------------------------------
 # Serve a little over an hour out, on a 5 minute mark: under an hour the app moves a shared plan to the same
-# weekday next week (suggestServe). With an 18 minute rest the breasts' steps are prep at 60 minutes before
-# serve, the griddle at 45, on at 30 and off at 18, so the first one is due 3 to 8 minutes from now.
-SERVE_MS=$(((($(date +%s) + 63 * 60) / 300 + 1) * 300 * 1000))
+# weekday next week (suggestServe). A free food (T-117: a clean install has no Pro, and Start cook on a plan
+# with a Pro food asks for it): chicken wings on the griddle, rest 5 minutes. Its steps are the griddle at 50
+# minutes before serve, on at 35 and off at 5, so with Setup done the first one is due a few minutes from now
+# (the same clock time as the breasts plan this replaced, whose first step was 45 minutes before a serve set
+# 5 minutes earlier).
+SERVE_MS=$(((($(date +%s) + 68 * 60) / 300 + 1) * 300 * 1000))
 node -e '
   const [, serveAt, out] = process.argv;
   const plan = { app: "pit-planner", version: 1, serveAt: new Date(Number(serveAt)).toISOString(), pitTempF: 225,
-    items: [{ id: "c", foodId: "breasts", methodId: "griddle", quantity: 4,
-      options: { thickness: "pounded" }, restMin: 18 }] };
+    items: [{ id: "w", foodId: "wings", methodId: "griddle", quantity: 2, options: {}, restMin: 5 }] };
   require("fs").writeFileSync(out, JSON.stringify(plan, null, 2));
 ' "$SERVE_MS" "$OUT/$PLAN_FILE"
 A push "$OUT/$PLAN_FILE" "/sdcard/Download/$PLAN_FILE" >/dev/null || die "could not push the plan file"

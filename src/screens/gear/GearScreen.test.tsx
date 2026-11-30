@@ -41,7 +41,9 @@ async function show({
   const { repos } = testRepos();
   repos.cookers.save(gear, NOW);
   repos.rates.setRate('brisket', 0.75, NOW);
-  if (pro) repos.pro.save({ ...NO_PRO, checked: true, ...pro }, NOW);
+  // Always marked as asked (T-113): a store with saved cookers that was never asked would count as one that
+  // had the app before Pro.
+  repos.pro.save({ ...NO_PRO, checked: true, ...pro }, NOW);
   seed?.(repos);
   const billing = fakeBilling({ price });
   const alarms = fakeAlarms();

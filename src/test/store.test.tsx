@@ -9,6 +9,7 @@ import { NO_PRO, type ProState } from '@/lib/pro';
 import { fakeBilling, type FakeBilling } from '@/platform/fakes';
 import { NOW, storeWrapper, testRepos } from '@/test/store';
 import { newCook } from '@/lib/cook';
+import { HISTORY_RECORD } from '@/lib/fixtures/finishedCook';
 import { saturday } from '@/lib/fixtures/saturday';
 import { defaultGriddle } from '@/lib/gear';
 import type { CookRecord } from '@/lib/history';
@@ -227,7 +228,7 @@ describe('Pit Planner Pro in the store (T-110)', () => {
   test('a new install is not Pro; the price comes from Play', async () => {
     const billing = fakeBilling({ price: '$4.99' });
     const { store } = await mountPro(billing);
-    expect(store().pro).toEqual({ isPro: false, state: NO_PRO, price: '$4.99', note: null });
+    expect(store().pro).toEqual({ isPro: false, state: { ...NO_PRO, checked: true }, price: '$4.99', note: null });
     expect(billing.calls.price).toBe(1);
   });
 
@@ -269,19 +270,21 @@ describe('Pit Planner Pro in the store (T-110)', () => {
   test('buy, canceled: nothing changes and no note', async () => {
     const billing = fakeBilling({ buyResult: 'unavailable' });
     const { db, store } = await mountPro(billing);
+    const saved = proRow(db); // the first-open answer (T-113), written at mount
     await act(() => store().buyPro());
     expect(store().pro.note).toBe('offline');
     billing.answers.buyResult = 'canceled';
     await act(() => store().buyPro());
-    expect(store().pro).toMatchObject({ isPro: false, note: null, state: NO_PRO });
-    expect(proRow(db)).toEqual([]);
+    expect(store().pro).toMatchObject({ isPro: false, note: null, state: { ...NO_PRO, checked: true } });
+    expect(proRow(db)).toEqual(saved);
   });
 
   test.each(['unavailable', 'error'] as const)('buy, %s: "offline", nothing changes', async result => {
     const { db, store } = await mountPro(fakeBilling({ buyResult: result }));
+    const saved = proRow(db); // the first-open answer (T-113), written at mount
     await act(() => store().buyPro());
-    expect(store().pro).toMatchObject({ isPro: false, note: 'offline', state: NO_PRO });
-    expect(proRow(db)).toEqual([]);
+    expect(store().pro).toMatchObject({ isPro: false, note: 'offline', state: { ...NO_PRO, checked: true } });
+    expect(proRow(db)).toEqual(saved);
   });
 
   test('a double tap on Get Pro buys once', async () => {
@@ -376,4 +379,106 @@ describe('Pit Planner Pro in the store (T-110)', () => {
 test('useStore outside the provider is a bug', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   await expect(renderHook(() => useStore())).rejects.toThrow('useStore outside StoreProvider');
+});
+
+// T-113 (Jason, 2026-11-30): everyone with the app before Pro gets Pro, by the data the install already has.
+// Asked once, at the first open of a Pro build, after any 0.2.0 import (which runs before the store loads).
+describe('who had the app before Pro (T-113)', () => {
+  const mount = async (r = testRepos(), billing = fakeBilling({ price: '$4.99' })) => {
+    const hook = await renderHook(() => useStore(), { wrapper: storeWrapper(r.repos, () => NOW, undefined, billing) });
+    await act(async () => {});
+    return { ...r, billing, store: () => hook.result.current };
+  };
+
+  test('a new install: asked once, not Pro, and the answer is saved', async () => {
+    const { store, repos } = await mount();
+    expect(store().pro.isPro).toBe(false);
+    expect(repos.pro.load()).toEqual({ ...NO_PRO, checked: true });
+  });
+
+  test('an install that already holds a cooker: Pro for good, saved, and Play is never asked', async () => {
+    const r = testRepos();
+    r.repos.cookers.save(gear, NOW);
+    const { store, repos, billing } = await mount(r);
+    expect(store().pro.isPro).toBe(true);
+    expect(repos.pro.load()).toEqual({ ...NO_PRO, checked: true, grandfathered: true });
+    expect(billing.calls.owned).toBe(0);
+    expect(billing.calls.buy).toBe(0);
+  });
+
+  test('an install that holds only a past cook: Pro', async () => {
+    const r = testRepos();
+    r.repos.history.save(HISTORY_RECORD, NOW);
+    const { store } = await mount(r);
+    expect(store().pro.state.grandfathered).toBe(true);
+  });
+
+  test('asked only once: a free install that saves a cooker later (Setup, or a restore from a file) stays free', async () => {
+    const r = testRepos();
+    await mount(r); // the first open: no data
+    r.repos.cookers.save(gear, NOW + 1);
+    r.repos.history.save(HISTORY_RECORD, NOW + 1);
+    const { store, repos } = await mount(r); // the next start
+    expect(store().pro.isPro).toBe(false);
+    expect(repos.pro.load()).toEqual({ ...NO_PRO, checked: true });
+  });
+
+  test('a buyer who was never asked (the state came from an older build) keeps the purchase', async () => {
+    const r = testRepos();
+    r.repos.pro.save({ ...NO_PRO, purchased: true, verifiedAt: NOW }, NOW);
+    const { store } = await mount(r);
+    expect(store().pro.state).toEqual({ ...NO_PRO, checked: true, purchased: true, verifiedAt: NOW });
+  });
+});
+
+// T-112: at launch and when the app comes back to the front, a purchase (or a pending one) is checked with
+// Play again. Only a clear answer changes anything; a free or grandfathered install never asks.
+describe('Pro is checked with Play again (T-112)', () => {
+  const mount = async (state: ProState, ownedAnswer: 'owned' | 'pending' | 'none' | 'unknown') => {
+    const r = testRepos();
+    r.repos.pro.save(state, NOW);
+    const billing = fakeBilling({ price: '$4.99', ownedAnswer });
+    const hook = await renderHook(() => useStore(), { wrapper: storeWrapper(r.repos, () => NOW, undefined, billing) });
+    await act(async () => {});
+    return { ...r, billing, store: () => hook.result.current };
+  };
+  const bought: ProState = { ...NO_PRO, checked: true, purchased: true, verifiedAt: NOW - 1000 };
+  const recheck = (store: () => ReturnType<typeof useStore>) => act(() => store().recheckPro());
+
+  test('a refund seen for certain turns the purchase off, with no note', async () => {
+    const { store, repos, billing } = await mount(bought, 'none');
+    await recheck(store);
+    expect(billing.calls.owned).toBe(1);
+    expect(store().pro.isPro).toBe(false);
+    expect(store().pro.note).toBeNull();
+    expect(repos.pro.load().purchased).toBe(false);
+  });
+
+  test('no answer from Play (offline, an error) changes nothing', async () => {
+    const { store, repos } = await mount(bought, 'unknown');
+    await recheck(store);
+    expect(store().pro.isPro).toBe(true);
+    expect(repos.pro.load()).toEqual(bought);
+  });
+
+  test('a pending payment that Play has finished turns Pro on', async () => {
+    const { store } = await mount({ ...NO_PRO, checked: true, pending: true }, 'owned');
+    await recheck(store);
+    expect(store().pro.isPro).toBe(true);
+    expect(store().pro.state.pending).toBe(false);
+  });
+
+  test('a free install does not ask Play', async () => {
+    const { store, billing } = await mount({ ...NO_PRO, checked: true }, 'owned');
+    await recheck(store);
+    expect(billing.calls.owned).toBe(0);
+    expect(store().pro.isPro).toBe(false);
+  });
+
+  test('an install that had the app before Pro does not ask Play, and nothing can turn it off', async () => {
+    const { store, billing } = await mount({ ...NO_PRO, checked: true, grandfathered: true }, 'none');
+    await recheck(store);
+    expect(billing.calls.owned).toBe(0);
+    expect(store().pro.isPro).toBe(true);
+  });
 });

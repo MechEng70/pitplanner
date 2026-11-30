@@ -71,7 +71,8 @@ async function show(
   opts: { cookers?: Cookers; history?: boolean; cooking?: boolean; at?: number; pro?: boolean } = {},
 ) {
   const r = testRepos();
-  if (opts.pro) r.repos.pro.save({ ...NO_PRO, checked: true, purchased: true }, NOW);
+  // Marked as asked either way (T-113): saved cookers would make an unasked install Pro.
+  r.repos.pro.save({ ...NO_PRO, checked: true, purchased: !!opts.pro }, NOW);
   r.repos.cookers.save(opts.cookers ?? gear, NOW);
   r.repos.rates.setRate('brisket', 0.75, NOW);
   const draft: Draft = { mode: 'readyBy', at: opts.at ?? saturday.at, pitTempF: 225, items };

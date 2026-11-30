@@ -5,6 +5,7 @@
 
 import type { Db, SqlValue } from './db.ts';
 import { userVersion } from './migrate.ts';
+import { PRO_KEY } from './repos/kv.ts';
 
 type Row = Record<string, SqlValue>;
 
@@ -40,7 +41,9 @@ export function exportDump(db: Db, now: number, appVersion: string): ExportDump 
     .filter(name => PLAIN_NAME.test(name));
   for (const name of names) {
     try {
-      dump.tables[name] = db.all<Row>(`SELECT * FROM "${name}"`);
+      const rows = db.all<Row>(`SELECT * FROM "${name}"`);
+      // The Pro state stays on the phone (T-113): an exported file must not carry it to another install.
+      dump.tables[name] = name === 'kv' ? rows.filter(row => row.key !== PRO_KEY) : rows;
     } catch (e) {
       dump.errors[name] = e instanceof Error ? e.message : String(e);
     }

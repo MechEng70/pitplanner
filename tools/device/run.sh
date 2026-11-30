@@ -20,7 +20,7 @@ set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 cd "$DEVICE_DIR" || exit 1
 
-ALL=(smoke sheet-keyboard stable-controls db migration-error db-unopenable legacy-import alarm plan plan-3button plan-sheets food-details survive cook cook-options cook-finished setup gear history shared shared-soon live-warnings fast-cook followups turkey)
+ALL=(smoke sheet-keyboard stable-controls db migration-error db-unopenable legacy-import alarm plan plan-3button plan-sheets food-details survive cook cook-options cook-finished setup gear history shared shared-soon live-warnings fast-cook followups turkey pro)
 TESTS=()
 NOBUILD=""
 REPEAT=1
@@ -2097,6 +2097,151 @@ test_followups() {
     else plan_miss "the developer's address on the debug screen"; fi
   else plan_miss "Send to developer on the debug screen"; fi
   if [ $ok = 1 ]; then result "PASS  followups $s"; else result "FAIL  followups $s"; fi
+}
+
+# T-110 to T-118: Pit Planner Pro, every state of docs/proposals/2026-11-30-pro-plan/ on the real screens.
+# Emulator only, on an empty database (a new install is not Pro) with the mockup cookers and menu (brisket and
+# wings are free, chicken breasts is a Pro food). The states come from the dev link
+# pitplanner://dev/pro?state=..., which puts a scripted billing in: the emulator has no Play account and
+# cannot buy (real purchases: docs/RELEASING.md 7b). Pictures, in mockup order: pro-add-food (01),
+# pro-upgrade-sheet (02), pro-picker (03), pro-plan (04), pro-start-cook (05), pro-gear-free (06),
+# pro-gear-on (07), pro-restore-none (08), pro-offline (09), and pro-gear-before (Pro from before Pro).
+pro_tags() { grep -o 'text="Pro"' "$1" | wc -l; }
+pro_state() { open_route "dev/pro?state=$1"; open_route "${2:-plan}"; sleep 1; }
+back() { A shell input keyevent KEYCODE_BACK; sleep 1; }
+test_pro() {
+  local s="$1" dir="$2" ok=1 want n
+  if ! is_emulator; then result "SKIP  pro $s: emulator only"; return; fi
+  fresh_seed mockup || { db_back; result "FAIL  pro $s: app did not open on an empty database"; return; }
+
+  # Not Pro. Plan (mockup 04): everything shows; the Pro food carries the tag, the free ones do not.
+  pro_state free
+  if look "$dir/pro-plan.xml" && says "$dir/pro-plan.xml" "Chicken breasts" && says "$dir/pro-plan.xml" "Brisket"; then
+    n=$(pro_tags "$dir/pro-plan.xml")
+    [ "$n" = 1 ] || plan_miss "one Pro tag on Plan, beside Chicken breasts (found $n)"
+    shot "$dir/pro-plan.png"
+  else plan_miss "Plan with the mockup menu, not Pro"; fi
+
+  # Start cook asks for Pro (mockup 05): no cook, no alarm.
+  tap "Start cook" 1 | tee -a "$REPORT"
+  if look "$dir/pro-start-cook.xml" && says "$dir/pro-start-cook.xml" "This plan has Pro foods"; then
+    for want in "Chicken breasts need Pit Planner Pro." "Restore purchase" "Not now"; do
+      says "$dir/pro-start-cook.xml" "$want" || plan_miss "$want (Start cook sheet)"
+    done
+    grep -qE 'Get Pro, \$4\.99' "$dir/pro-start-cook.xml.txt" || plan_miss "Get Pro, \$4.99 (Start cook sheet)"
+    says "$dir/pro-start-cook.xml" "Redeem a code" && plan_miss "no Redeem a code on the Start cook sheet"
+    n=$(app_alarms | grep -c .)
+    [ "$n" = 0 ] || plan_miss "no alarms after Start cook without Pro (the phone holds $n)"
+    shot "$dir/pro-start-cook.png"
+    tap "Not now" 1 | tee -a "$REPORT"
+    look "$dir/pro-start-closed.xml" && ! says "$dir/pro-start-closed.xml" "This plan has Pro foods" && has_text "$dir/pro-start-closed.xml" "Start cook" ||
+      plan_miss "Plan as it was after Not now"
+  else plan_miss "the sheet \"This plan has Pro foods\" after Start cook"; fi
+
+  # Add food (mockup 01): six tagged rows; a tap on one opens the upgrade sheet (mockup 02), not Food details.
+  tap "Add food" 1 | tee -a "$REPORT"
+  if look "$dir/pro-add-food.xml" && says "$dir/pro-add-food.xml" "Search foods"; then
+    n=$(pro_tags "$dir/pro-add-food.xml")
+    # The list is longer than the screen at 130%: at least the rows on screen are tagged, never the free ones.
+    [ "$n" -ge 3 ] && [ "$n" -le 6 ] || plan_miss "the Pro tags in Add food (found $n on screen, 6 in the list)"
+    shot "$dir/pro-add-food.png"
+    tap "Tri-tip" 1 | tee -a "$REPORT"
+    if look "$dir/pro-upgrade-sheet.xml" && says "$dir/pro-upgrade-sheet.xml" "Tri-tip is a Pro food."; then
+      for want in "Pit Planner Pro" "Every food: tri-tip, both ribs, pork butt, chicken breasts and whole turkey" \
+        "Every smoker in the picker" "Brisket, chicken wings, cook history and your cook rates stay free" \
+        "Restore purchase" "Redeem a code" "One payment through Google Play. No subscription."; do
+        says "$dir/pro-upgrade-sheet.xml" "$want" || plan_miss "$want (upgrade sheet)"
+      done
+      grep -qE 'Get Pro, \$4\.99' "$dir/pro-upgrade-sheet.xml.txt" || plan_miss "Get Pro, \$4.99 (upgrade sheet)"
+      says "$dir/pro-upgrade-sheet.xml" "Method" && plan_miss "no Food details for a locked food"
+      shot "$dir/pro-upgrade-sheet.png"
+      back
+    else plan_miss "the upgrade sheet after a tap on Tri-tip"; fi
+    back
+  else plan_miss "Add food"; fi
+
+  # Gear, the Pro row (mockup 06), then the picker (mockup 03) and its sheet.
+  pro_state free gear
+  scroll_bottom | tee -a "$REPORT"
+  if look "$dir/pro-gear-free.xml" && says "$dir/pro-gear-free.xml" "Pit Planner Pro"; then
+    grep -qE 'All foods and every smoker, \$4\.99' "$dir/pro-gear-free.xml.txt" || plan_miss "All foods and every smoker, \$4.99 (Gear)"
+    says "$dir/pro-gear-free.xml" "Buy me a bag of pellets" && plan_miss "no pellets row in Gear"
+    says "$dir/pro-gear-free.xml" "Update available" && plan_miss "no Update available row in Gear"
+    shot "$dir/pro-gear-free.png"
+  else plan_miss "the Pit Planner Pro row in Gear"; fi
+  on_screen "Cookers" UP
+  tap "Pit Boss Sportsman 850" 1 | tee -a "$REPORT"
+  tap "Model" 1 | tee -a "$REPORT"
+  sleep 1
+  if look "$dir/pro-picker.xml" && says "$dir/pro-picker.xml" "Pick your smoker"; then
+    for want in "Pit Boss 820" "Traeger Pro 780" "Not listed? Enter it yourself"; do
+      says "$dir/pro-picker.xml" "$want" || plan_miss "$want (picker)"
+    done
+    n=$(pro_tags "$dir/pro-picker.xml")
+    [ "$n" -ge 3 ] || plan_miss "the Pro tags in the picker (found $n on screen)"
+    shot "$dir/pro-picker.png"
+    tap "Traeger Pro 780" 1 | tee -a "$REPORT"
+    if look "$dir/pro-picker-sheet.xml" && says "$dir/pro-picker-sheet.xml" "Traeger Pro 780 is a Pro smoker."; then
+      shot "$dir/pro-picker-sheet.png"
+      back
+      look "$dir/pro-picker-back.xml" && says "$dir/pro-picker-back.xml" "Pick your smoker" || plan_miss "the picker still open after the sheet closed"
+    else plan_miss "the upgrade sheet after a tap on a locked smoker"; fi
+    back
+  else plan_miss "the smoker picker from Gear"; fi
+  back
+
+  # Restore purchase finds nothing (mockup 08).
+  pro_state restore-none gear
+  scroll_bottom | tee -a "$REPORT"
+  tap "Pit Planner Pro" 1 | tee -a "$REPORT"
+  tap "Restore purchase" 1 | tee -a "$REPORT"
+  if look "$dir/pro-restore-none.xml" && says "$dir/pro-restore-none.xml" "No purchase found on this Google account."; then
+    says "$dir/pro-restore-none.xml" "is a Pro food" && plan_miss "no first line on the sheet opened from Gear"
+    shot "$dir/pro-restore-none.png"
+  else plan_miss "\"No purchase found on this Google account.\" after Restore purchase"; fi
+  back
+
+  # Google Play cannot be reached (mockup 09): no price anywhere, and Get Pro says so.
+  pro_state offline gear
+  scroll_bottom | tee -a "$REPORT"
+  if look "$dir/pro-gear-offline.xml" && says "$dir/pro-gear-offline.xml" "All foods and every smoker"; then
+    says "$dir/pro-gear-offline.xml" "4.99" && plan_miss "no price in Gear when Play gives none"
+  else plan_miss "the Pro row with no price"; fi
+  tap "Pit Planner Pro" 1 | tee -a "$REPORT"
+  tap "Get Pro" 1 | tee -a "$REPORT"
+  if look "$dir/pro-offline.xml" && says "$dir/pro-offline.xml" "Can't reach Google Play. Try again when you're online."; then
+    says "$dir/pro-offline.xml" "4.99" && plan_miss "no price on the sheet when Play gives none"
+    shot "$dir/pro-offline.png"
+  else plan_miss "\"Can't reach Google Play.\" after Get Pro"; fi
+  back
+
+  # Pro on (mockup 07): the row says so and is not a button; nothing is tagged or locked.
+  pro_state pro gear
+  scroll_bottom | tee -a "$REPORT"
+  if look "$dir/pro-gear-on.xml" && says "$dir/pro-gear-on.xml" "On. Thank you."; then
+    says "$dir/pro-gear-on.xml" "All foods and every smoker" && plan_miss "no price line with Pro on"
+    shot "$dir/pro-gear-on.png"
+  else plan_miss "\"On. Thank you.\" in Gear with Pro on"; fi
+  open_route "plan"
+  if look "$dir/pro-plan-on.xml" && says "$dir/pro-plan-on.xml" "Chicken breasts"; then
+    [ "$(pro_tags "$dir/pro-plan-on.xml")" = 0 ] || plan_miss "no Pro tag on Plan with Pro on"
+  else plan_miss "Plan with Pro on"; fi
+  tap "Add food" 1 | tee -a "$REPORT"
+  if look "$dir/pro-add-food-on.xml" && says "$dir/pro-add-food-on.xml" "Search foods"; then
+    [ "$(pro_tags "$dir/pro-add-food-on.xml")" = 0 ] || plan_miss "no Pro tag in Add food with Pro on"
+  else plan_miss "Add food with Pro on"; fi
+  back
+
+  # Pro from before Pro: its own line.
+  pro_state grandfathered gear
+  scroll_bottom | tee -a "$REPORT"
+  if look "$dir/pro-gear-before.xml" && says "$dir/pro-gear-before.xml" "On. You had Pit Planner before Pro. Thank you."; then
+    shot "$dir/pro-gear-before.png"
+  else plan_miss "\"On. You had Pit Planner before Pro. Thank you.\" in Gear"; fi
+
+  open_route "dev/pro?state=reset"
+  db_done "$dir"
+  if [ $ok = 1 ]; then result "PASS  pro $s"; else result "FAIL  pro $s"; fi
 }
 
 # T-059 Whole turkey (emulator only: Jason has not asked for it on the phone). Food details for a new turkey on

@@ -34,7 +34,9 @@ async function show(opts: { cooking?: boolean; volume?: number; pro?: boolean; i
     { mode: 'readyBy', at: Date.UTC(2026, 10, 14, 22, 0), pitTempF: 225, items: opts.items ?? cookMenu },
     NOW,
   );
-  if (opts.pro ?? true) r.repos.pro.save({ ...NO_PRO, checked: true, purchased: true }, NOW);
+  // Free stores are marked as asked (T-113): with saved cookers, an unasked install would count as one that
+  // had the app before Pro.
+  r.repos.pro.save({ ...NO_PRO, checked: true, purchased: opts.pro ?? true }, NOW);
   if (opts.cooking) r.repos.activeCook.save(cookAt(AT_1023), NOW);
   const alarms = fakeAlarms();
   if (opts.volume != null) alarms.volume = { volume: opts.volume, max: 16 };

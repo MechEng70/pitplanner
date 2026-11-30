@@ -17,6 +17,7 @@ import { importLegacy, importNotice, markNoticeSeen } from '@/db/legacyImport';
 import { repos } from '@/db/repos';
 import { useAlarmWiring } from '@/lib/alarmWiring';
 import { useEventLogWiring } from '@/lib/eventLogWiring';
+import { useProCheck } from '@/lib/proWiring';
 import { StoreProvider } from '@/lib/store';
 import { alarmService } from '@/platform/alarms';
 import { playBilling } from '@/platform/billing';
@@ -59,6 +60,12 @@ function EventLogWiring() {
   return null;
 }
 
+/** A purchase, or a payment still pending, is checked with Google Play at launch and on resume (T-112). */
+function ProCheck() {
+  useProCheck(onResume);
+  return null;
+}
+
 /** A .pitplan opened from another app (T-030): the Plan tab opens and shows the Shared plan sheet. */
 function OpenedPlans({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -95,6 +102,7 @@ export default function RootLayout() {
         <StoreProvider repos={data} alarms={alarmService} billing={playBilling}>
           <AlarmWiring />
           <EventLogWiring />
+          <ProCheck />
           <OpenedPlans>
             <Stack
               screenOptions={{ headerShown: false, contentStyle: { backgroundColor: navTheme.colors.background } }}
