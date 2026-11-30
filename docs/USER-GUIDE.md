@@ -227,9 +227,9 @@ Banners sit at the top of Live cook.
 
 ### The alert on your lock screen
 
-<!-- SCREENSHOT: lock-screen-alert | The step alert on the lock screen with the Done and +15 min buttons, status bar cropped -->
+<!-- SCREENSHOT: lock-screen-alert | The step alert on the lock screen of a locked phone, under the clock, status bar cropped -->
 
-<img src="guide/lock-screen-alert.png" alt="Two step alerts opened on a locked phone, one with its Done and +15 min buttons" width="320">
+<img src="guide/lock-screen-alert.png" alt="A step alert on the lock screen of a locked phone, under the clock" width="320">
 
 Each step rings as a real alarm, even with the phone asleep or locked. The alert has two buttons:
 

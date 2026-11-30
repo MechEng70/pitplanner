@@ -225,4 +225,20 @@ Read-only: `settings get`, `dumpsys`, logcat (recorded live, not cleared). Jason
 So the sound fails on any phone with no system alarm tone, and OxygenOS turns the channel's vibration into
 one buzz. The sound never loops (no FLAG_INSISTENT). A step alert repeats only through the 10-minute re-posts.
 
-Fixed in T-105 (0.3.1-beta.2); the phone check is pending.
+Fixed in T-105 (0.3.1-beta.2); the phone check is below.
+
+## Sound and vibration on the OnePlus CPH2583, 0.3.1-beta.2, 2026-11-30 (T-105, Jason's phone check)
+
+Jason at the phone, by ear and hand; no adb reads (`tools/device/PHONE-BLOCKED` holds). He installed the
+0.3.1-beta.2 APK himself with `adb install -r` over the Play copy; the data was kept.
+
+| Check | Result |
+|---|---|
+| Test alert, unlocked | Pass. The tone looped and the buzz repeated. |
+| Test alert, locked | Pass. The same. |
+| Test alert, phone on silent | Pass. It still rang. |
+| Test alert, Do Not Disturb on | Pass. It still rang. |
+| "Alarm volume is low" at Start cook | Not tested on the phone. It did not show, because his alarm volume is above half: expected. Seen on the emulator's dev build at 115% and 130% (2026-11-23). |
+| A real step and its repeat, Done on the lock screen | Not in his report. Emulator, release build, 2026-11-30: Done on the lock screen ended the ring and the repeat. |
+| A restart with a step due before the first unlock | Not in his report. Emulator, release build, 2026-11-30: locked-reboot test PASS, 6 of 6. |
+| Log reads (`dumpsys audio`, the vibrator log) | Not done. |

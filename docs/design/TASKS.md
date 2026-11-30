@@ -4333,6 +4333,15 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   `rn-15-cook-finished-rate.png`, `rn-18-griddle.png`, and the lock-screen one is `<img>` but short). Make
   all of them `<img ... width="320">` with the height left to the picture. Done on top of the T-099 branch
   once it is merged.
+- **(1) done Mon 2026-11-30, 10:33 AM:** `docs/guide/lock-screen-alert.png` re-shot from the 0.3.1-beta.2
+  release APK on the emulator `pitplanner` (Android 16, 115%): the emulator locked, the screen on, the clock
+  (10:33, Mon, Nov 30) and under it a real step alert, "Brisket: Brisket on the smoker, unwr..." (Android
+  cuts the line on the lock screen). 1080x2248 like the other guide pictures, status bar cropped, shown 320
+  wide. The alt text and the screenshot note now say what it shows. A first take (the alert expanded, which
+  on Android 16 opens the panel with the quick settings tiles, no clock) was turned down by Jason the same
+  day and is not used. **For Jason:** the picture shows the alert closed, so Done and +15 min are not in
+  it; the text under it says "The alert has two buttons". Draft, if he wants a line: "Tap the arrow on the
+  alert to show them." Not added.
 - **Carried from 0.3.0 (Jason, 2026-11-19): 0.3.1.** The open wording findings are under T-066. Section 11
   says nothing about the alarm ring log on the debug screen (his call: leave for 0.3.1). The guide also
   says twice, a paragraph apart, to use "Not listed? Enter it yourself" for a smoker that is not listed.
@@ -4480,8 +4489,14 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Status:** in progress, 0.3.1-beta.2 (with T-104). T-105a merged (`bbdf694`), T-105b built (`ed17e31`), the gate
   passed, the emulator checks passed on the dev build (2026-11-23: rig `alarm`, `gear`, `cook` at 115%; the
   ring service starts, holds the foreground about a minute and stops at the cap, `steps_v2`, no crash);
-  snackbar pictures on the review page for Jason. Next: the release build's emulator checks, the release, then
-  Jason's phone check.
+  snackbar pictures on the review page: fine, no changes (Jason, 2026-11-30). 0.3.1-beta.2 built 2026-11-30
+  (APK and bundle) and checked on the emulator with the release APK: the upgrade from beta.1 (data kept,
+  `steps_v1` deleted on first open, `steps_v2` made silent), a test alert (ring service in the foreground,
+  type `systemExempted`, 60 s, then stopped; the alert stayed), a real step on the locked emulator (Done
+  from the lock screen ends the ring and the repeat), and the locked-reboot test. Results: HANDOFF,
+  "Restart, thirty-first session". Jason's phone check: done 2026-11-30, the tone loops and the buzz repeats,
+  also on silent and Do Not Disturb ("Phone check done" below). Next: Jason uploads the bundle to Play (no
+  GitHub prerelease: Jason, 2026-11-30).
 - **Why:** on his OnePlus CPH2583 (OxygenOS, Android 16, 0.3.1-beta.1 from Play) step alerts make no sound
   and buzz once. Seen on a real step (11:20) and on two test alerts (11:36 locked, 11:37 unlocked); Jason
   heard nothing and felt one buzz each time. Bee Timer, on the same phone, had the same three faults and the
@@ -4593,6 +4608,14 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
      section 10 ("no alert until the first unlock") are revised.
   5. Start cook with the alarm volume under half (as he keeps it): "Alarm volume is low" shows once;
      Raise opens the sound settings; back in the app nothing shows again.
+- **Phone check done (Jason, Mon 2026-11-30):** OnePlus CPH2583, 0.3.1-beta.2 installed by him with
+  `adb install -r` over the Play copy, data kept. Steps 1 and 2 pass: a test alert, unlocked and locked: the
+  tone looped and the buzz repeated; on silent and on Do Not Disturb it still rang. Step 5 was not tested on
+  the phone: "Alarm volume is low" did not show because his alarm volume is above half, which is what it
+  should do. Not in his report: step 3 (a real step and its repeat, Done on the lock screen) and step 4 (a
+  restart with a step due before the first unlock); both passed on the emulator's release build the same
+  day (HANDOFF, "Restart, thirty-first session"). No log reads were made on the phone (`PHONE-BLOCKED`
+  holds).
 
 ### T-106 Alerts sheet: alert volume (alarm or ringer) and how long a step rings
 - **Jason (Sat 2026-11-21): 0.5.0.** Follows T-105, which ships alarm volume (with the low-volume check)

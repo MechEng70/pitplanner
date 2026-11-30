@@ -1,11 +1,11 @@
-# Handoff (2026-11-30: T-104 done; the 0.3.1-beta.2 release build is next; T-089 and T-108 built and parked; Pro decided for beta.3; T-039 held)
+# Handoff (2026-11-30: T-104 done; 0.3.1-beta.2 built and checked, waiting for Jason's upload to Play; no GitHub releases from now on; T-089 and T-108 built and parked; Pro decided for beta.3; T-039 held; cleanup inventory waits for approval)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** the 0.3.1-beta.2 release build and its emulator checks (T-104 done 2026-11-30), then Jason's yes for the GitHub prerelease.
+- **Next:** Jason uploads 0.3.1-beta.2 to Play's closed track (built 2026-11-30; emulator checks and his phone check passed); then the T-089 and T-108 merges.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -18,13 +18,31 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 Most urgent first. The dashboard shows the first five and folds the rest. Remove an item when it is settled.
 
-- **Your yes to publish 0.3.1-beta.2 on GitHub (built and checked 2026-11-30).** The APK and the bundle are
-  in `release/`; the checks are in "Restart, thirty-first session". On your yes: the tag, the push and the
-  GitHub prerelease. Then your phone check (Testing needed, below).
-- **Before beta.2 goes to Play: the foreground service declaration in Play Console.** Policy > App content >
-  Foreground service permissions. The text to paste is in `docs/RELEASING.md` section 3c; you add the video
-  link (a test alert ringing, then Done). Then you upload `release/pitplanner-0.3.1-beta.2.aab`: beta.1 is
-  approved and live, so nothing else holds it.
+- **Upload 0.3.1-beta.2 to Play (Jason, with the reviewer chat).** Closed track; built and checked
+  2026-11-30, and your phone check passed the same day. First the foreground
+  service declaration: Policy > App content > Foreground service permissions, text in `docs/RELEASING.md`
+  section 3c; the video is `release/pitplanner-0.3.1-beta.2-fgs-demo.mp4` (you host it and paste the link).
+  Then upload `release/pitplanner-0.3.1-beta.2.aab` (SHA-256 `c739beb0...fe54`) with the Play text from
+  `docs/release-notes/0.3.1-beta.2.md`. No GitHub prerelease (your decision, 2026-11-30): beta.2 reaches
+  testers only through Play.
+- **Two `release/` folders held from the cleanup: delete them?** `release/manual-bundle-2026-11-20/`
+  (121.9 MB, your hand build of 0.3.0, never uploaded) and
+  `release/superseded/0.3.1-beta.1-first-build-3ee20f4/` (228.0 MB, given to nobody). Both rows were
+  approved, but each holds a mapping file and the second is named for beta.1, which your approval said not
+  to touch. Neither is the build on Play. Name them and they go.
+- **The test cook on the emulator `pitplanner`: discard it?** Started 2026-11-30 for the guide picture (the
+  release build, brisket, serve 8:33 PM). Discarding is a deletion, so it waits for your word.
+- **The lock-screen picture in the guide shows the alert closed** (no Done and +15 min in it), under the
+  clock, as you asked. The text below it says "The alert has two buttons". Add "Tap the arrow on the alert
+  to show them."? Picture: `docs/guide/lock-screen-alert.png`.
+- **Plan tab at 115%: the "Fire smoker" tile breaks "11:10 PM" as "11:10 P" / "M".** Seen on the release
+  build (`tools/device/out/seen-2026-11-30/plan-fire-tile-115.png`). A task for 0.3.x?
+- **Your word on a tag and a push.** `v0.3.1-beta.2` is not tagged and `main` is not pushed (local `main`
+  is ahead of `origin/main` `1e35215`).
+- **No GitHub releases: what it leaves open.** The app's update check and 0.2.0's read GitHub releases, so
+  installs that came from GitHub (0.2.0, 0.3.0, the beta.1 APK) are never told about a newer version;
+  INSTALL, the guide's section 9, the README and SPEC still describe GitHub installs. For the beta.3
+  planning. The existing GitHub releases are untouched until your explicit yes.
 - **Pro decided 2026-11-30; beta.3 planning next.** Pro goes in 0.3.1-beta.3, which becomes the production
   release. No Pro work before your planning prompt, which comes after this release. Notes so far:
   `docs/proposals/2026-11-23-pro-version.md`.
@@ -32,7 +50,6 @@ Most urgent first. The dashboard shows the first five and folds the rest. Remove
   about an hour of Claude's work, nothing for you to test.
 - **2026-12-01: snyk monitor is owed (held for Snyk's monthly limit).** On 2026-12-01: npm run snyk:monitor,
   once. It is held until then for Snyk's monthly limit.
-- **The disk cleanup list to approve.**
 - **Three small questions from the guide review (T-099).** On https://claude.ai/artifact/Y9vcqREP3FKLpN5rGkPdQf:
   End cook's subtitle in the app ("Turns off all alerts" is not true; drop it?), the INSTALL line about Oven
   for holding, and guide section 6's Smoker line. The 23 guide changes are merged (your OK, 2026-11-23).
@@ -66,20 +83,7 @@ Every hands-on test Jason owes, kept current; remove a test when he reports it. 
 `- **Minutes:**`, `- **When:**`, and `- **Do:**`, `- **Judge:**` (what he judges, against which picture or
 text), `- **Not yours:**`, each with sub-bullets.
 
-#### T-105: step alerts ring out loud on your OnePlus (0.3.1-beta.2)
-- **Minutes:** about 15, at the phone.
-- **When:** after 0.3.1-beta.2 is on your phone (the GitHub APK installs over the Play copy: same key).
-- **Do:**
-  - Gear, Alerts, Send a test alert in 10 sec; lock the phone. Then the same unlocked.
-  - The same with the phone on silent, then on Do Not Disturb.
-  - Start a cook with the alarm volume as you keep it (under half): "Alarm volume is low" shows once; tap Raise.
-  - A step and its repeat: tap Done on the lock screen.
-- **Judge:**
-  - The tone is heard and loops, and the buzz repeats, for about a minute or until you swipe or tap Done.
-  - On silent and Do Not Disturb it still rings, at the alarm volume.
-  - Done stops sound and buzz at once. Raise opens the sound settings.
-- **Not yours:** the log reads (`dumpsys audio`, the vibrator log) are Claude's, only after your yes to the
-  list (`PHONE-BLOCKED` holds); the locked restart check is on the emulator.
+Nothing owed today. T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done").
 
 ### Today (2026-11-30)
 
@@ -90,12 +94,16 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] Dashboard timer started (Claude)
 - [x] Jason's news recorded: beta.1 approved and live on Play; snackbar pictures fine; Pro decided for beta.3; T-039 held; "wrappe" at 130% added to T-108's "At merge" (Claude)
 - [x] T-104: the portrait plugin, tests failing first; the gate passed (`70dfbeb`) (Claude)
-- [x] Release notes drafted; release dry run clean; emulator `pitplanner` holds beta.1 (301301) for the upgrade check (Claude)
-- [ ] Memory for the release build: 10.5 GB available at 9:20 AM, about 14 GB needed (Jason closes apps, or runs the build)
-- [ ] 0.3.1-beta.2 (301302): the APK, the bundle, `--verify` on both (Claude)
-- [ ] Emulator, release APK: upgrade from beta.1, locked reboot, the new lock-screen guide picture (Claude)
-- [ ] Jason's yes, then the tag, the push and the GitHub prerelease (Jason)
-- [ ] Docs and the restart prompt; dashboard timer stopped (Claude)
+- [x] Memory for the release build: Jason closed apps (10.5 GB available, then 18.7 GB) (Jason)
+- [x] 0.3.1-beta.2 (301302): the APK, the bundle, `--verify` on both; only the two foreground service permissions are new; portrait is not required (Claude)
+- [x] Emulator, release APK: upgrade from beta.1, a test alert, a real step and Done on the lock screen, locked reboot PASS 6 of 6 (Claude)
+- [x] No GitHub releases from now on (Jason): RELEASING, the release notes and HANDOFF say so (Claude)
+- [x] The guide's lock-screen picture re-shot on the lock screen with the clock (the first take, the opened panel, turned down by Jason) (Claude)
+- [x] The Play foreground service video: `release/pitplanner-0.3.1-beta.2-fgs-demo.mp4` (Claude)
+- [x] Cleanup inventory, approved by Jason, then done: 528.7 MB freed, 53 tracked files removed, two `release/` folders held (Claude)
+- [x] Phone check of beta.2 on the OnePlus: the tone loops, the buzz repeats, also on silent and Do Not Disturb (Jason)
+- [ ] Upload 0.3.1-beta.2 to Play, with the declaration and the video (Jason)
+- [x] Docs and the restart section; dashboard timer stopped (Claude)
 
 ### Agents
 
@@ -107,7 +115,101 @@ Running agents only, one row each. A row is removed once the agent is done and i
 | T-108 | Opus 5.5 | T-108: Cook tab lanes start at now, 6 hour cap (added 20:31); parked until beta.2 is built | 2026-11-23 19:56 | 2026-11-23 20:33 | done, parked (`3af747b`): `worktree-agent-abf30bfb2a8411379` (`41418c1`) | `src/lib/cookView.ts`, `src/components/kit/Lanes.tsx`, their tests, `CookScreen.test.tsx` |
 
 
-## Restart, thirtieth session (written Monday 2026-11-23, 8:30 PM; read this first)
+## Restart, thirty-first session (written Monday 2026-11-30; read this first)
+
+**Where things stand.** 0.3.1-beta.2 (T-104 and T-105 only, version code 301302) is built and checked. It
+goes out through Google Play's closed track only: Jason uploads the bundle. **No GitHub release or
+prerelease, for this build or any later one (Jason, 2026-11-30).** The releases already on GitHub are not
+to be touched; their removal comes later, on his explicit yes. `docs/RELEASING.md` says so (top, sections 7
+and 8). Nothing is pushed and nothing is tagged: `origin/main` is at `1e35215`.
+
+**What was built (2026-11-30, from `6e27280`, `npm run release -- --version 0.3.1-beta.2`, then `--bundle`):**
+- `release/pitplanner-0.3.1-beta.2.aab`, SHA-256
+  `c739beb086699d324772e4a02f288ee12199f6e21270d72d4166a201692ffe54`, with its mapping file and merger
+  report beside it. This is what goes to Play.
+- `release/pitplanner-0.3.1-beta.2.apk`, SHA-256
+  `c3fb38c0836f53d1bf199cd267bd22c70ad6850aa3bfd41c3de2b200b2cad7be`. For the emulator tests only.
+- `release/pitplanner-0.3.1-beta.2-fgs-demo.mp4` (29.8 s, 720x1498, status bar cropped, no sound): the
+  video for Play's foreground service declaration. Emulator, release build: Gear, Alerts, Send a test alert
+  in 10 sec, lock, the alert arrives on the lock screen, expand, Done.
+- The gate passed in both runs (engine 253, gate self-test 166, Jest 1021, Kotlin 167, Semgrep and Snyk
+  clean). `--verify` on both files: cert ok, version 0.3.1-beta.2 / 301302, app config ok.
+- Permissions against beta.1 (bundle and APK): only `FOREGROUND_SERVICE` and
+  `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` are new. `aapt2 dump badging`: beta.2 lists
+  `uses-feature-not-required: name='android.hardware.screen.portrait'`; beta.1 listed it as `uses-feature`
+  with "one or more activities have specified a portrait orientation". T-104 does what it was for.
+- Memory: the build needs Jason to close apps first (10.5 GB available was not enough; 18.7 GB after he
+  closed Chrome and FreeCAD; the lowest during the two builds was 10.3 GB).
+
+**Emulator, release APK (Android 16, 115%):**
+- Upgrade from beta.1 on `pitplanner` (`adb install -r` over 301301): Success; Gear reads "Pit Planner
+  0.3.1-beta.2"; the cookers, the brisket rate and the plan are kept; `steps_v1` is deleted on the first
+  open and `steps_v2` is there with no sound; no crash.
+- A test alert: posts on `steps_v2` with Done and +15 min; `RingService` runs in the foreground (type
+  0x400, `systemExempted`) for 60 s ("ring cap reached"), then stops; the alert stays; no crash.
+- A real step, emulator locked: "Smoker: Fire the smoker to 225F." rang at 9:53 AM; Done from the lock
+  screen removed the alert, ended the ring and left no repeat; the keyguard stayed up. +15 min on a missed
+  step set it again 15 minutes on and moved the later steps.
+- Locked reboot on `pitplanner-lock` (`tools/device/locked-reboot.sh`): PASS, 6 of 6 (locked after the
+  restart, no crash, 5 alarms registered again, the 10:15 step rang while locked, its repeat set, the app
+  opens on the cook after unlock).
+- The emulator's `USE_FULL_SCREEN_INTENT` is at its default (not granted), so a locked alert shows as a
+  notification, not full screen.
+
+**What Jason does next (Waiting on Jason, above):** the Play declaration (RELEASING 3c, with the video),
+then the upload with the Play text from `docs/release-notes/0.3.1-beta.2.md`. His phone check is done
+(2026-11-30, on the APK he installed himself with `adb install -r` over the Play copy): a test alert rings
+and buzzes on repeat, unlocked and locked, on silent and on Do Not Disturb (TASKS T-105, "Phone check
+done"; `docs/alarm-testing.md`).
+
+**After that, in order:**
+1. Merge T-089, then T-108, one at a time, the gate after each, with their "At merge" lists in TASKS. T-108's
+   now includes the lane label cut to "wrappe" at 130% (the branch does not fix it) and the pictures for
+   Jason's look.
+2. `npm run snyk:monitor`, once, on or after 2026-12-01 (not before).
+3. The Pro and 0.3.1-beta.3 planning: Jason sends the prompt. No Pro work before it. beta.3 becomes the
+   production release.
+4. The two `release/` folders held from the cleanup, if Jason names them (Waiting on Jason).
+5. T-039 (remove `legacy/`): held, date to be set.
+
+**Left on the emulators (test data; nothing was deleted):**
+- `pitplanner`: the release app is 0.3.1-beta.2 with a brisket cook running (started 2026-11-30 for the
+  guide picture: the plan's Start at was set to 9:53 AM, serve 8:33 PM; steps come due through the evening).
+  Discarding it is a deletion: ask Jason. The dev build was closed with a force-stop (its cook from
+  2026-11-23 is still in its data and posts "Missed while the phone was off" alerts when it runs again).
+  The lock screen is switched off again, as the rig expects.
+- `pitplanner-lock`: 0.3.1-beta.2 with the locked-reboot test's cook.
+- `pitplanner-api35`: the real 0.2.0, as set up on 2026-11-23.
+
+**The guide's lock-screen picture (T-099):** `docs/guide/lock-screen-alert.png` is new: the release build
+on the locked emulator, the clock and a real step alert ("Brisket", 10:33 AM), status bar cropped, 1080x2248.
+The alert is closed in it; expanding an alert on Android 16's lock screen opens the panel with the quick
+settings tiles, which Jason turned down as a guide picture.
+
+**Cleanup, done 2026-11-30 on Jason's approval** (`docs/proposals/2026-11-30-cleanup-inventory.md`, top):
+528.7 MB freed on disk; 53 tracked files removed (47 `docs/fidelity` pictures, `docs/fidelity-audit.md`,
+`docs/t037-checklist.md`, `docs/after-readout-checklist.md`, three old proposals: older text in this file
+and in TASKS still names them, as history); the seven older worktree folders removed. **Parked branches
+now have no worktree:** `worktree-agent-a161bd82cecaed287` (catalog), `a4d0fb0875a099229` (T-044),
+`a9241eb3e2b1eb08c` (T-042 mockups), `a18cf3154316a2542` and `a06dd404e2acfae2a` (fish), `a00d9697f70d1c24c`
+(wings); `git worktree add` brings one back. The per-ABI branch `a5e4bcdedac780e57` is deleted (it was at
+`71f1271`). T-089 and T-108 keep their worktrees. `/sdcard/w.xml` and `/sdcard/u.xml` are gone from the
+emulators. Two `release/` folders are held (Waiting on Jason).
+
+**A phone was seen connected to the computer at 10:36 AM** (serial `5ece07c1`, Jason's own install of
+beta.2). `tools/device/PHONE-BLOCKED` holds: no command was sent to it; every adb call today named the
+emulator's serial.
+
+**Seen today, not fixed (for Jason):**
+- Plan tab at 115%, release build: the "Fire smoker" tile breaks a four-digit time as "11:10 P" / "M"
+  (`tools/device/out/seen-2026-11-30/plan-fire-tile-115.png`). No task yet.
+- The gate's first run of the day failed on 12 Jest timeouts (the first test of 12 screen suites, 5000 ms,
+  load 13, cold cache); the second run passed with nothing changed. The same shape as DASH-7's.
+- The app's update check reads GitHub releases; with no new GitHub release, installs that came from GitHub
+  are never told about a newer version. INSTALL, the guide's section 9, the README and SPEC still describe
+  GitHub installs. For the beta.3 planning.
+
+## Restart, thirtieth session (written Monday 2026-11-23, 8:30 PM; superseded by the section above)
 
 **Where 0.3.1-beta.2 stands.** Jason, 2026-11-23: beta.2 is T-104 and T-105 only; T-105 at alarm volume (B)
 with the "Alarm volume is low" snackbar. Built and on `main` (local; `origin/main` is at `1e35215`, pushed

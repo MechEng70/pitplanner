@@ -23,6 +23,8 @@ the first table and the "Time and tokens" section.
 | T-108 | Opus 5.5 | agent | 2026-11-23 19:56 | 2026-11-23 20:04 | S | n/a | n/a | 66 | n/a | wide open | Lanes start at now; parked |
 | T-105 integrate and device | Opus 5.5 | main | 2026-11-23 19:40 | 2026-11-23 20:30 | M | n/a | 24 | 66 | 68 | wide open | Merge, docs, snackbar wiring, gate, emulator checks, pictures, answers on 0.3.x tasks, docs and restart prompt |
 | T-104 | Fable 5.2 | main | 2026-11-30 09:12 | 2026-11-30 09:19 | S | 1 | 3 | 3 | 4 | wide open (3% vs 100% budget, day 7; 5-hour under 70%) | Portrait not required: config plugin, tests failing first; gate passed on the second run (first: 12 Jest timeouts at load 13, cold cache) |
+| 0.3.1-beta.2 build and checks | Fable 5.2 | main | 2026-11-30 09:19 | 2026-11-30 10:20 | L | 3 | n/a | 4 | n/a | wide open (4% vs 100% budget, day 7) | APK and bundle, verify, upgrade from beta.1, test alert, locked reboot, lock-screen picture (re-shot 10:33), Play video; no GitHub release (Jason) |
+| Cleanup inventory and step 2 | Fable 5.2 | main | 2026-11-30 10:10 | 2026-11-30 10:38 | M | n/a | 16 | n/a | 6 | wide open | Inventory, Jason's approval, 528.7 MB freed, 53 tracked files removed, emulator leftovers; phone check recorded; no agents |
 
 ## Time and tokens (counted 2026-11-18; carried from the old dashboard, not recounted)
 

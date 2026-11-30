@@ -4,8 +4,13 @@ A checklist to cut a release from a cold start. Everything here is what the scri
 (`tools/release.sh`, `plugins/version.ts`, `tools/device/upgrade020.sh`, `package.json`). Design background:
 `docs/design/TECH-DESIGN.md` section 12.
 
-Releases are built on Jason's machine (no EAS, no CI) and go out as GitHub Releases on
-`MechEng70/pitplanner`. Pushing, tagging and publishing each need Jason's yes.
+Releases are built on Jason's machine (no EAS, no CI) and go out through Google Play. Jason uploads the
+bundle himself. Pushing and tagging each need Jason's yes.
+
+**No GitHub releases (Jason, 2026-11-30).** From 0.3.1-beta.2 on, nothing is published on GitHub: no release,
+no prerelease. A build reaches testers only through Play (the closed track for now). The
+releases already on `MechEng70/pitplanner` (up to v0.3.1-beta.1) are left as they are: do not edit or delete
+them; their removal comes later, on Jason's explicit yes.
 
 ## Never in the repo
 
@@ -13,7 +18,8 @@ Releases are built on Jason's machine (no EAS, no CI) and go out as GitHub Relea
 - Keystore passwords, the key alias value, Snyk and GitHub tokens, the Snyk org ID. Snyk and `gh` read their
   own CLI config.
 - APKs, bundles (`.aab`) and their mapping files. `release/` is git-ignored; they live there on the build
-  machine. APKs go to GitHub Releases, bundles to Google Play.
+  machine. Bundles go to Google Play. APKs are for the emulator tests only (sections 5 and 5b); they are
+  not given to anyone.
 
 Add files to a commit by path. Never `git add -A` or `git add .`.
 
@@ -41,9 +47,9 @@ all of these, so 0.2.0 upgrades in place.
 Which kind to use:
 
 - **alpha:** internal builds, not given to anyone. Built with `--version` (below), from any branch state.
-- **beta, rc:** builds for testers. Published on GitHub as a prerelease. Testers get betas (Jason,
-  2026-11-15): send a tester the beta APK once; from then on their app offers later betas and the final.
-- **final:** published as a normal release.
+- **beta, rc:** builds for testers. They go to Play's closed track (Jason, 2026-11-30; until 0.3.1-beta.1
+  they were GitHub prereleases, with the beta APK sent to a tester once).
+- **final:** the production release on Play.
 
 ## 1. Before you start
 
@@ -245,39 +251,38 @@ tools/device/locked-reboot.sh release/pitplanner-<version>.apk
 
 ## 6. Tag and push (Jason's yes first)
 
-- [ ] `git tag v<version>` on the commit that was built. The tag must match `package.json` (`v0.3.0`).
+- [ ] `git tag v<version>` on the commit that was built. The tag must match `package.json` (`v0.3.0`), or
+      the `--version` the build was given.
 - [ ] `git push origin main` and `git push origin v<version>`.
 
-## 7. GitHub Release
+## 7. Google Play (Jason uploads; no GitHub release)
 
-- [ ] Put the APK's SHA-256 in `docs/release-notes/<version>.md` (commit it before tagging, or add it to the
-      release text on GitHub).
-- [ ] Final release:
-      `gh release create v<version> release/pitplanner-<version>.apk --notes-file docs/release-notes/<version>.md`
-- [ ] Alpha, beta or rc given to testers: the same command with `--prerelease`.
+Nothing is published on GitHub (Jason, 2026-11-30; see the top of this page). Do not run `gh release create`.
 
-Why it matters: 0.2.0's update check asks GitHub for `/releases/latest`, which leaves out prereleases and
-drafts. A final release must not be marked prerelease, or people on 0.2.0 never see "Update available".
-Betas are marked prerelease so they do not show up for everyone.
+- [ ] The foreground service declaration is saved in Play Console (section 3c).
+- [ ] Jason uploads `release/pitplanner-<version>.aab` to the track (closed testing for a beta) and pastes
+      the "Play text" from `docs/release-notes/<version>.md` as the release notes (500 characters at most).
+- [ ] The bundle's SHA-256 is in `docs/release-notes/<version>.md`.
+- [ ] After Play's review, phones get the build from Play. Claude does not install the APK in `release/`
+      on a phone. Jason may put it on his own phone himself (it is signed with the same key as the Play
+      copy, so `adb install -r` keeps the data), as he did for 0.3.1-beta.2's phone check.
 
-From 0.3.0 on (T-032, `src/lib/update.ts`) the app reads the list of releases, at most once a day, on
-launch and on resume. An install of a final release is offered final releases only. An install of a
-prerelease (alpha, beta, rc) is offered anything newer: a later beta, an rc or the final.
+What this leaves open (for Jason; nothing is changed in the app yet):
 
-The update check links to the first release file whose name ends in `.apk`, so attach exactly one APK.
-
-If an install fails, the tester writes to the address in `docs/INSTALL.md` (the one the debug screen uses,
-`DEVELOPER_EMAIL` in `src/lib/debugReport.ts`). Keep the two the same.
-
-A Google Drive copy of the APK is optional.
+- The app's own update check (T-032, `src/lib/update.ts`) reads the list of GitHub releases, at most once a
+  day. With no new GitHub release it finds nothing newer, so an install that came from GitHub (0.2.0, 0.3.0,
+  the 0.3.1-beta.1 APK) is never told about a newer version. 0.2.0 asks GitHub for `/releases/latest`, the
+  same.
+- `docs/INSTALL.md`, the user guide's section 9 (Updates), the README and SPEC still describe installing
+  and updating from GitHub.
 
 ## 8. After the release
 
 - [ ] `npm run snyk:monitor` (it runs `snyk monitor --all-projects --exclude=reference,release,legacy,docs,modules`).
       Run it after a release or a push to `main`, never per task. It is not part of `npm run check`.
       **Paused until 2026-12-01:** do not run it before then. Run it once on the first push in December.
-- [ ] On a phone still on the previous version, open Gear and check the "Update available" row shows the
-      new version and opens the download. It checks at most once a day.
+- [ ] The phone on the Play track shows the new version in Gear after Play delivers it. (The "Update
+      available" row reads GitHub and no longer applies: section 7.)
 - [ ] Update `docs/HANDOFF.md` and the task's status line in `docs/design/TASKS.md`.
 
 ## If something fails
