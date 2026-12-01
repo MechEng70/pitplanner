@@ -1,4 +1,4 @@
-# Handoff (2026-12-01, 9:18 AM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; `pitplanner_pro` is active; 25 promo codes made; the rest waits until about 2026-12-08, in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; the gate passes after a lockfile bump for 4 Snyk findings new today in build tools (`cross-spawn`, `ws`); `main` is pushed; no GitHub releases; T-039 held)
+# Handoff (2026-12-01, 9:35 AM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; `pitplanner_pro` is active; 25 promo codes made; the rest waits until about 2026-12-08, in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; the gate passes after a lockfile bump for 4 Snyk findings new today in build tools (`cross-spawn`, `ws`); `v0.3.1-beta.3` is tagged locally on `73f82eb`; the 0.3.2 mockups (37 questions) and the Home Assistant review (27 questions) wait for Jason on the local branch `proposals-2026-12-01`; `main` has local commits not pushed; no GitHub releases; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
@@ -53,9 +53,14 @@ the Next line.
 
 Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here blocks 0.3.1.
 
-- **Home Assistant mockups (15 questions plus 5) and the six T-044 choices.** Step 0 passed 2026-11-18. Also
-  the five extra mockup questions kept from the deleted duplicate set, your wording for the connect error,
-  and a .local address test on your phone.
+- **0.3.2 mockups (T-084, T-085, T-088): 37 questions, M1 to M37.** Review page:
+  https://claude.ai/artifact/RBhQhMuBe3JdRVtxFs67Ms. Files on the local branch `proposals-2026-12-01`,
+  `docs/proposals/0.3.2-mockups/` (README and 14 pictures). Not for 0.4.0: it sits here because it does not
+  block 0.3.1.
+- **Home Assistant for 0.4.0: 27 questions, H1 to H27, on the same review page** (the 15 mockup questions,
+  the 5 kept from the deleted duplicate set, T-044's six choices, the connect error wording). File on the same
+  branch: `docs/proposals/2026-12-01-ha-review.md`, with the 20 pictures. Step 0 passed 2026-11-18. After your
+  answers: a .local address test on your phone, about 10 minutes.
 - **Home Assistant: a throwaway token, to test deleting the token on Disconnect.** Made as the pitplanner
   user. Step 0 did not try it, because the call would end the token in use.
 - **Fish (sources question 5 first).**
@@ -117,7 +122,10 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] The gate passed all six steps on `c5bb120`; main pushed (Claude)
 - [x] Jason's answers: beta.3 goes to production as built and the Gear pictures stay (RELEASING 5c, Waiting item 6); the usage headline in CLAUDE.md; Waiting item 1 in five sub-lines (Claude)
 - [x] `v0.3.1-beta.3` tagged on `73f82eb`, local only; the tag is pushed on review day with Jason's yes; a beta.4, if needed, branches from it (Claude)
-- [ ] Two Opus agents, docs and pictures only, started 9:23 AM: 0.3.2 mockups (T-084, T-085, T-088) and the 0.4.0 Home Assistant review page; then one branch (not main) and one review page; nothing to main and nothing pushed until Jason says so (Claude)
+- [x] Two Opus agents, docs and pictures only, 9:23 AM to 9:32 AM: the 0.3.2 mockups (7 states at 115% and 130%, 37 questions) and the Home Assistant review page (20 pictures, 27 questions); both on the local branch `proposals-2026-12-01` (`80760b0`, `e51ab67`), not on main, not pushed; the agents' worktrees and branches removed (Claude)
+- [x] The review page with both sets published: https://claude.ai/artifact/RBhQhMuBe3JdRVtxFs67Ms (Claude)
+- [x] Dashboard: the sub-lines of a Waiting on Jason item show as a list; tests failing first, the gate passed (`fea89ba`), local (Claude)
+- [ ] Jason's answers to M1 to M37 and H1 to H27; then his word on merging the branch (Jason)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
@@ -126,8 +134,6 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
-| mockups-0.3.2 | Opus 5.5 | 0.3.2 mockups and draft wording: T-084, T-085, T-088 (docs and pictures only; not merged to main) | 2026-12-01 9:23 AM | | running | `docs/proposals/0.3.2-mockups/` |
-| ha-review | Opus 5.5 | 0.4.0 Home Assistant review page: 20 mockups, 15 plus 5 questions, T-044's six choices (docs only; not merged to main) | 2026-12-01 9:23 AM | | running | `docs/proposals/2026-12-01-ha-review.md`, `docs/proposals/2026-12-01-ha-review/` |
 
 
 ## Added Tuesday 2026-12-01: the Play Console steps are done; the rest waits until about 2026-12-08
@@ -166,6 +172,21 @@ Also on 2026-12-01: `npm run snyk:monitor` ran (exit 0, 27 snapshots, `1bb9f85`)
 have reached your monthly limit of 200 private tests", so the count had not reset by 8:44 AM on the 1st. The
 dashboard's Testing card keeps wrapped lines whole (`23cc3b2`) and "Releases at a glance" starts folded
 (`8279584`).
+
+**Proposals branch (2026-12-01): `proposals-2026-12-01`, local, off `main` at `fea89ba`, not merged, not
+pushed; Jason says when.** Its worktree is `.claude/worktrees/proposals-2026-12-01` (so the pictures are files
+on disk). Two commits: `80760b0`, the 0.3.2 mockups and draft wording for T-084, T-085 and T-088
+(`docs/proposals/0.3.2-mockups/`, 7 states at 115% and 130%, 37 questions), and `e51ab67`, the Home Assistant
+review page (`docs/proposals/2026-12-01-ha-review.md` and 20 pictures, 27 questions). One review page holds
+both sets, numbered M1 to M37 and H1 to H27: https://claude.ai/artifact/RBhQhMuBe3JdRVtxFs67Ms. Its build
+script is not in the repo. Found on the way: the T-044 branch (`worktree-agent-a4d0fb0875a099229`, local only)
+has a real-looking Home Assistant host name in three test files; it is swapped for the example address
+before that branch is merged or pushed. SPEC section 5 and failure mode 8 say the conflict banner re-times
+nothing: both change if T-088's fixes are approved. The mockups agent's times for T-088's fixes are its own
+working, not engine output.
+
+`v0.3.1-beta.3` is tagged on `73f82eb`, local only; it is pushed on review day with Jason's yes, and a
+beta.4, if one is needed, branches from it. 0.3.1-beta.3 goes to production as built.
 
 Usage count (2026-12-01): `python3 scripts/usage_count.py --write` recounts USAGE's "Time and tokens" from
 the commits and this project's transcripts (`c5bb120`); the dashboard shows its headline under Usage. Rerun
