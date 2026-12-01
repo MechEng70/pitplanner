@@ -1,4 +1,4 @@
-# Handoff (2026-12-01, 9:50 AM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; `pitplanner_pro` is active; 25 promo codes made; the rest waits until about 2026-12-08, in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; the gate passes after a lockfile bump for 4 Snyk findings new today in build tools (`cross-spawn`, `ws`); `v0.3.1-beta.3` is tagged locally on `73f82eb`; the 0.3.2 mockups (38 questions) and the Home Assistant review (28 questions) wait for Jason on the local branch `proposals-2026-12-01`; `main` has local commits not pushed; no GitHub releases; T-039 held)
+# Handoff (2026-12-01, 2:05 PM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; `pitplanner_pro` is active; 25 promo codes made; the rest waits until about 2026-12-08, in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; the gate passes after a lockfile bump for 4 Snyk findings new today in build tools (`cross-spawn`, `ws`); `v0.3.1-beta.3` is tagged locally on `73f82eb`; Jason answered both question lists (recorded on the local branch `proposals-2026-12-01`); the 0.3.2 stack is built and gated on local branches (T-123, T-088, T-084, T-085, T-126 and two rig fixes), pictures in `tools/device/out/0.3.2/`, merged only on Jason's word after beta.3 is approved; the Home Assistant branch `ha-0.4.0` has T-044 clean and T-045 building; the Home Assistant host name is in the public history of `main` since 2026-11-12, Jason to decide; `main` has local commits not pushed; no GitHub releases; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
@@ -35,7 +35,7 @@ the Next line.
 - **2. Send 0.3.1-beta.3 for review from Publishing overview, and say the word for the `pro-privacy` branch
   the same day.** The build (301303) is uploaded and saved on Closed testing - Alpha; Publishing overview
   shows 1 change not submitted. The privacy change is committed in `~/Documents/git/pitplanner-site` on the
-  local branch `pro-privacy` (`cfcf877`, two commits), not merged and not pushed. On your word that day
+  local branch `pro-privacy` (`3f0eedb`, two commits on the site's `5457a1c`), not merged and not pushed. On your word that day
   Claude sets its effective date to that day, merges it to `main` and pushes, which puts it live. Also that
   day, with your yes: Claude tags `v0.3.1-beta.3` on `73f82eb` and pushes the tag (`docs/RELEASING.md` 6).
 - **3. The day Google approves beta.3: the tester email,** without codes. A code goes to any tester who
@@ -135,12 +135,20 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] T-088 built and gated: branch `build-0.3.2-t088-conflict-fixes` (`2a1ee2d`), 7 engine tests and 25 Jest tests; the gate passed all six steps on that commit (1284 Jest tests, 255 engine tests, 223 Kotlin tests). The builder's choices for Jason: in fix two the food pulled at the conflict's end stays put when serve moves (or the conflict comes back); Not yet on the wrap check gets the fixes too; the two-line tonal button lives in `WarningBanner.tsx`, not the kit (Claude, one Opus agent)
 - [x] Jason's review of T-123 and T-088 (2026-12-01): the builders' choices accepted. T-123: Setup's line starts "An early" (`3a56aca`, test first), the gate passed. T-088: rebased onto it (`108273d`); SPEC section 5 has the offer rules and the second Not yet timing (`2aa6feb`); the two engine tests fail against the function's first version in a scratch copy, as they should; "+15 min" from the alert gets the fixes too, a one-line change with tests first (`6939d50`); the gate passed on that tip (1287 Jest, 255 engine, 223 Kotlin tests) (Claude, the T-088 agent resumed)
 - [x] T-084 built and gated: branch `build-0.3.2-t084-plan-during-cook`, rebased onto the new T-088 tip (`25e19b3`), 48 new tests; the gate passed all six steps (1335 Jest tests). The builder's choices for Jason: the Start cook checks run before the running cook is dropped; the asked-once mark has three states; a change is a real difference in the plan; a past Serve step is never counted as done; the pop-up's Start over is greyed out while the plan cannot be cooked (Claude, one Opus agent)
-- [ ] Pictures before any merge, in one emulator session after the stack is built (the dev build made once), in `tools/device/out/0.3.2/` at 115% and 130%: T-123 in 24-hour (Plan, Live cook's lane axis and window line, Cook finished, the shared plan sheet, Setup) and one 12-hour Live cook; T-088's banner after Not yet on the wrap check in the brisket and wings case, both fixes showing (Claude, then Jason's look)
-- [x] T-085 built and gated: branch `build-0.3.2-t085-late-taps` (`1907305`), 60 new tests; the gate passed all six steps (1395 Jest, 255 engine, 223 Kotlin tests). No database migration: the first ring goes in the running cook's JSON; the upgrade test from 0.3.1 data passes (Claude, one Opus agent)
-- [x] The 0.3.2 stack is built: `build-0.3.2-t123-clock` (`3a56aca`), `build-0.3.2-t088-conflict-fixes` (`6939d50`), `build-0.3.2-t084-plan-during-cook` (`25e19b3`), `build-0.3.2-t085-late-taps` (`1907305`), each on the one before, the first on the proposals branch; the gate passed on every tip; worktrees `.claude/worktrees/t123-clock`, `t088-conflict`, `t084-plan`, `t085-late`; nothing merged to main, nothing pushed; they merge after beta.3 is approved, on Jason's word (Claude)
-- [ ] Jason's word on merging the proposals branch and the 0.3.2 branches (Jason)
-- [ ] Home Assistant, after the 0.3.2 agents finish and not at the same time as them (memory): on the parked T-044 branch swap the real host name in its three test files for `homeassistant.local` or `192.168.1.20`, squash it to one commit, and search that the name is nowhere in its history; then build T-045, T-046 and T-047 on top, in that order, with Jason's H answers as recorded (third answers, `5992a9f` on the proposals branch): the H21 check at the one place REST and WebSocket connections are made, with refusal tests for `http://ha.example.com` and `ws://ha.example.com` before any socket opens; the cleartext opt-in only on this branch; T-048 to T-050 held until after the emulator session and the two phone tests; nothing to main, no push (Jason's yes, 2026-12-01) (Claude)
-- [ ] Emulator session for the connect sheet: tell Jason first (he closes FreeCAD and Teams); the emulator's window on his screen at 115%, the connect sheet open, then the beep; Jason pastes a token he made for this test as the pitplanner user and deletes it in Home Assistant afterwards; cover the https name, the LAN IP, a wrong token and the found sensors; pictures in `tools/device/out/ha-emulator-2026-12-01/` (Claude, then Jason)
+- [x] The 0.3.2 pictures, from the dev build of the stack tip on the test emulator, in `tools/device/out/0.3.2/` (37 files): T-123 in 24-hour at 115% and 130% (Plan, Live cook, Cook finished, the shared plan sheet, Setup) and one 12-hour Live cook; T-084 (the Plan line, the pop-up, the confirm); T-085 (Cook finished, the flagged card, the Fix the time sheet; 130% also in 24-hour); T-088 (the banner with both fixes; 130% also in 24-hour). Jason and the reviewer: fine (Claude, then Jason)
+- [x] Rig: its Plan, Live cook and Cook finished time checks follow the emulator's clock setting (`6091bf8`, tests first); in 24-hour all six passes at 115% and 130% are green, in 12-hour the three at 115% are green (Claude)
+- [x] Cook finished: a duration or a time never breaks inside (`4a68999`), then T-126: one rule in the kit's `Nums` for whole durations, 12-hour and 24-hour times and rates, the local workaround removed, the banner's sentence through it too (`a87ad42`, `75ea67a`); tests first (Claude, Opus agents)
+- [x] T-085 follow-ups: a second upgrade test, a late tap made after the upgrade from 0.3.1 ends in the flagged card (`ba419f6`); the dev seed `seed=finished-late` for the pictures (`fffab22`) (Claude, the T-085 agent resumed)
+- [x] T-088: the time in a fix button's second line is drawn at that line's size (`e1e1c28`; the pictures showed it larger; test first) (Claude)
+- [x] The emulator died once (about 12:35 PM, under the load of agents' test runs during a rig run); the next run's Live cook pass at 115% then failed on the Pro sheet. Checked as Jason asked: the code read at `v0.3.1-beta.3` finds no race (the Pro row is read synchronously before the first screen; nothing from Play clears the grant), and 14 reboots on the release 0.3.1-beta.3 build never showed a free state (13 with the cook starting, one where the tap did not register). Cause: the rig's Cook finished pass had the dev build's real database set aside when the emulator died. beta.3 stays as built (Jason) (Claude)
+- [x] Rig: a database left set aside by a pass that died is put back before any test runs, and the log says so (`827575b`, 4 tests with a fake adb first); not yet tried on the emulator (Claude)
+- [x] Gates, all six steps green on every tip: `fffab22`, `75ea67a`, `e1e1c28`, `827575b` (1423 Jest, 255 engine, 223 Kotlin, 198 rig and gate tests on the last) (Claude)
+- [x] Site (Jason's yes to publish): the Buy me a bag of pellets links removed from the home page, How it works and the privacy page's footer (`5457a1c`, pushed, live and checked at 12:43 PM); the policy's paragraph stays until review day; `pro-privacy` rebased onto it (`3f0eedb`), local (Claude)
+- [x] T-044 clean on the new branch `ha-0.4.0` (`04627c3`, on top of the 0.3.2 stack): the real host name and its siblings swapped in 56 places for `ha.example.com` forms, 111 tests pass; the parked branch now points at an equal clean commit (`1afabf6`) (Claude)
+- [ ] **For Jason to decide: the Home Assistant host name is in the public history of `main`.** Added by `f12b060` and `fc69f5d` (2026-11-12), taken out of the files by `97406b2` (2026-11-18), all pushed; every pushed tag contains them and tag `v0.2.0` still shows it in `docs/HA-INTEGRATION.md`. Options: leave it (an address, not a credential), give Home Assistant a new host name (Claude's pick if it matters), or rewrite the public history (breaks every tag and release; not without his explicit yes) (Jason)
+- [ ] T-045 on `ha-0.4.0` (one Opus agent, started 2:02 PM; adds `expo-secure-store`), then T-046, T-047, each gated; nothing to main, no push; T-048 to T-050 held until after the emulator session and the two phone tests (Claude)
+- [ ] Jason's word on merging the proposals branch and the 0.3.2 branches, after beta.3 is approved (Jason)
+- [ ] Emulator session for the connect sheet: tell Jason first (he closes FreeCAD and Teams); the emulator's window on his screen at 115%, the connect sheet open, then the beep; Jason pastes a token he made for this test as the pitplanner user and deletes it in Home Assistant afterwards; cover the https name, the LAN IP, a wrong token and the found sensors; pictures in `tools/device/out/ha-emulator-2026-12-01/`; also try the rig's put-back on a real set-aside database (Claude, then Jason)
 - [ ] The throwaway-token Disconnect test (no build), any time Jason is free; afterwards he confirms in Home Assistant that the token is gone (Jason, with Claude)
 - [ ] First install on Jason's phone: only for the .local test, with every step listed and his yes first (Jason)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
@@ -151,6 +159,7 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
+| build T-045 | Opus 5.5 | T-045, the Home Assistant connect sheet, the token in secure storage, the one connection point; branch `ha-0.4.0`, worktree `.claude/worktrees/ha` (its own `node_modules`) | 2026-12-01 2:02 PM | | running | `src/screens/gear/`, `src/lib/ha/`, `src/platform/`, `plugins/`, `app.config.ts`, `package.json`, `package-lock.json`, their tests |
 
 
 ## Added Tuesday 2026-12-01: the Play Console steps are done; the rest waits until about 2026-12-08
@@ -216,6 +225,29 @@ to H28: https://claude.ai/artifact/RBhQhMuBe3JdRVtxFs67Ms. Its build script is n
   branch is not touched until then.
 - SPEC section 5 and failure mode 8 say the conflict banner re-times nothing: both change if T-088's fixes
   are approved. T-085's questions 29 and 30 mean a new migration and an upgrade test from 0.3.1 data.
+
+**The 0.3.2 stack (2026-12-01): local branches, each on the one before, the first on the proposals branch;
+the gate passed on every tip; nothing merged to `main`, nothing pushed; they merge after beta.3 is approved,
+on Jason's word.**
+
+| Branch | Tip | What |
+|---|---|---|
+| `build-0.3.2-t123-clock` | `3a56aca` | T-123, times follow the phone's 24-hour setting; Setup's "An early" line |
+| `build-0.3.2-t088-conflict-fixes` | `6939d50` | T-088, the conflict banner's two fixes; "+15 min" from the alert too |
+| `build-0.3.2-t084-plan-during-cook` | `25e19b3` | T-084, the Plan line, the pop-up, Start over with the edited plan |
+| `build-0.3.2-t085-late-taps` | `1907305` | T-085, late taps and learned rates; no database migration |
+| `build-0.3.2-finish-durations` | `fffab22` | durations whole on Cook finished; T-085's second upgrade test; the `finished-late` seed |
+| `build-0.3.2-t126-kit-nums` | `75ea67a` | T-126, one rule in the kit for whole durations, times and rates |
+| `build-0.3.2-rig-clock` | `e1e1c28` | the rig's clock-aware checks; the banner's second line size |
+| `build-0.3.2-rig-db-aside` | `827575b` | the rig puts back a database left set aside |
+| `ha-0.4.0` | T-045 building | on top of the stack: T-044 clean (`04627c3`), then T-045, T-046, T-047 |
+
+Worktrees under `.claude/worktrees/`: `proposals-2026-12-01`, `t123-clock`, `t088-conflict`, `t084-plan`,
+`t085-late`, `finish-durations`, `t126-nums`, `rig-db`, `ha` (the last with its own `node_modules`; the others
+link to the main checkout's). The gate runs in the main checkout on a detached tip, with the dashboard
+timer stopped. Rule learned today: no agent test runs while the emulator is up (it died under that load).
+The test emulator's release app (0.3.1-beta.3 over beta.2) now has chicken breasts on its draft plan, added
+for the reboot test.
 
 `v0.3.1-beta.3` is tagged on `73f82eb`, local only; it is pushed on review day with Jason's yes, and a
 beta.4, if one is needed, branches from it. 0.3.1-beta.3 goes to production as built.

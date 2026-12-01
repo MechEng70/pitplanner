@@ -39,39 +39,40 @@ the first table and the "Time and tokens" section.
 | 0.3.2 mockups (T-084, T-085, T-088) and the Home Assistant review page; the review page; RELEASING 5c, the tag, the dashboard's sub-lines | Fable 5.2 main; agents: Opus x2 | main + 2 agents at once | 2026-12-01 09:21 | 2026-12-01 09:35 | M | 11 | 19 | 2 | 3 | normal (2% vs 20% budget, day 1; 5-hour under 70%) | Agents 9:23 to 9:32, about 221k and 194k tokens, docs and pictures only, each in its own worktree, no emulator; one branch off main, not merged, not pushed; one gate run for the dashboard change, green |
 | Proposals branch, fixes after the reviewer's look (picture 07 from the engine, 05, 01, M7, M38; HA pictures for Pro; H28) | Fable 5.2 main; agents: Opus x2 | main + 2 agents at once | 2026-12-01 09:40 | 2026-12-01 09:50 | M | 20 | n/a | 3 | n/a | normal (3% vs 20% budget, day 1; 5-hour under 70%) | Fresh agents (the first two could not be resumed once their worktrees were removed), about 197k and 165k tokens, in the branch's worktree on separate folders, no commits by them; no gate (docs and pictures, not on main); the review page updated |
 | Jason's answers recorded; the 0.3.2 stack: T-123, T-088, T-084, T-085 | Fable 5.2 main; agents: Opus x8 runs | main + one agent at a time (docs agents alongside) | 2026-12-01 10:03 | 2026-12-01 11:23 | L | 26 | 52 | 4 | 9 | normal (4% vs 20% budget, day 1; 5-hour under 70%) | Three docs agents (answers, second answers, the Android docs read), four build agents one after another on stacked branches (they share cook.ts, store.tsx, CookScreen.tsx), the T-088 agent resumed once for the review; 8 gate runs, all green, one started on the wrong commit and stopped; build agents about 186k, 264k, 195k and 262k tokens |
+| Reviews and follow-ups on the stack (T-126, durations, rig), the pictures, the Pro cold-start check, the site, T-044 clean | Fable 5.2 main; agents: Opus x4 runs, Fable x1 (the Pro code read) | main + one agent at a time; none during emulator work after the crash | 2026-12-01 11:22 | 2026-12-01 14:05 | L | 52 (reset 11:40) | n/a | 9 | n/a | normal (9% vs 20% budget, day 1; 5-hour under 70%) | Emulator: dev build once, rig runs in 24-hour and 12-hour, 14 reboots on the release build, pictures; it died once under agents' test load. 6 more gate runs, all green. The site repo pushed on Jason's yes |
 
-## Time and tokens (counted 2026-12-01 11:23 by `scripts/usage_count.py`)
+## Time and tokens (counted 2026-12-01 14:05 by `scripts/usage_count.py`)
 
 From the first commit to now, Pit Planner only. Rerun: `python3 scripts/usage_count.py --write`. Transcripts: main and subagent files, one count per message id. Active time skips gaps over 15 min. Git hours: commits within 2 h form a block, plus 30 min. Local time. A day is 24 hours. Sessions are main transcript files that hold replies of their own.
 
 | Measure | Value |
 |---|---|
-| Calendar time | 20 d 1 h 55 min, from the first commit (2026-11-11 09:28) to 2026-12-01 11:23 |
-| Git-estimated hours | 3 d 10 h 58 min (82 h 58 min) in 25 blocks on 14 days, 510 commits |
-| Main thread active | 2 d 21 h 32 min (69 h 32 min) in 35 sessions |
-| Agents active | 0 d 19 h 13 min (19 h 13 min) in 124 agent runs; agents overlap, so this is more than time on the clock |
-| Tokens, main and agents | 2.47B: input 23.7K, cache write 43.65M, cache read 2.41B, output 10.71M |
+| Calendar time | 20 d 4 h 37 min, from the first commit (2026-11-11 09:28) to 2026-12-01 14:05 |
+| Git-estimated hours | 3 d 11 h 12 min (83 h 12 min) in 25 blocks on 14 days, 511 commits |
+| Main thread active | 2 d 23 h 29 min (71 h 29 min) in 35 sessions |
+| Agents active | 0 d 19 h 37 min (19 h 37 min) in 128 agent runs; agents overlap, so this is more than time on the clock |
+| Tokens, main and agents | 2.57B: input 24.3K, cache write 44.68M, cache read 2.52B, output 10.94M |
 
 Tokens by model. Input is new text sent, cache write is text stored for reuse, cache read is stored text sent again, output is what the model wrote. The count of 2026-11-18 put all three kinds of input under "in".
 
 | Thread | Model | Input | Cache write | Cache read | Output | Total |
 |---|---|---|---|---|---|---|
-| Main | Fable 5.2 | 10.0K | 14.77M | 1.40B | 4.45M | 1.42B |
+| Main | Fable 5.2 | 10.3K | 15.01M | 1.49B | 4.59M | 1.51B |
 | Main | Opus 5.5 | 4.1K | 7.28M | 408.37M | 1.75M | 417.41M |
-| Main | all models | 14.0K | 22.06M | 1.81B | 6.20M | 1.84B |
-| Agents | Fable 5.2 | 1.7K | 4.78M | 103.93M | 1.15M | 109.86M |
-| Agents | Opus 5.5 | 6.7K | 10.73M | 455.79M | 2.84M | 469.37M |
+| Main | all models | 14.3K | 22.30M | 1.90B | 6.34M | 1.93B |
+| Agents | Fable 5.2 | 1.8K | 4.96M | 106.64M | 1.18M | 112.79M |
+| Agents | Opus 5.5 | 6.9K | 11.35M | 469.40M | 2.92M | 483.68M |
 | Agents | Sonnet 5.5 | 1.3K | 5.89M | 41.72M | 482.3K | 48.09M |
 | Agents | Haiku 5.5 | 38 | 192.2K | 602.0K | 23.5K | 817.7K |
-| Agents | all models | 9.7K | 21.59M | 602.03M | 4.50M | 628.13M |
-| All | all models | 23.7K | 43.65M | 2.41B | 10.71M | 2.47B |
+| Agents | all models | 10.0K | 22.39M | 618.36M | 4.61M | 645.37M |
+| All | all models | 24.3K | 44.68M | 2.52B | 10.94M | 2.57B |
 
 | Week or item | Value |
 |---|---|
 | 2026-11-09 | 145 commits, git 35 h 6 min, 21 sessions, main 31 h 38 min, agents 2 h 40 min in 23 runs, 725.30M tokens |
 | 2026-11-16 | 248 commits, git 32 h 43 min, 10 sessions, main 26 h 36 min, agents 12 h 19 min in 73 runs, 1.17B tokens |
 | 2026-11-23 | 45 commits, git 3 h 6 min, 2 sessions, main 2 h 25 min, agents 0 h 46 min in 6 runs, 126.69M tokens |
-| 2026-11-30 (so far) | 72 commits, git 12 h 2 min, 2 sessions, main 8 h 52 min, agents 3 h 27 min in 22 runs, 443.65M tokens |
+| 2026-11-30 (so far) | 73 commits, git 12 h 16 min, 2 sessions, main 10 h 49 min, agents 3 h 50 min in 26 runs, 549.23M tokens |
 | Oldest transcript | 2026-11-11 09:05 |
 | First commit | 2026-11-11 09:28 |
 | Retention | cleanupPeriodDays set to 365 |
