@@ -224,11 +224,16 @@ def handoff_section(text: str, heading: str) -> tuple[str, str]:
     return (m.group(1).strip(), m.group(2)) if m else ("", "")
 
 
-def bullets(body: str) -> list[str]:
+def bullets(body: str, nested: bool = False) -> list[str]:
+    """The top-level "- " items of a section, wrapped lines joined. With nested, an item's own sub-lines
+    ("  - ") are kept apart as "\n- sub-line" for the caller to show as a list under it (Jason, 2026-12-01:
+    Waiting on Jason's first item reads at a glance)."""
     items: list[str] = []
     for line in body.splitlines():
         if line.startswith("- "):
             items.append(line[2:].strip())
+        elif nested and items and re.match(r" {2,3}- ", line):
+            items[-1] += "\n- " + line.strip()[2:].strip()
         elif line.startswith("  ") and items and line.strip():
             items[-1] += " " + line.strip()
         elif not line.strip() and items:
@@ -659,8 +664,13 @@ def meter(label: str, used: float | None, resets: float | None, now: float, budg
 def waiting_html(waiting: list[str], later: list[str]) -> str:
     """The Waiting on Jason box: what blocks the current release, open (the first WAIT_SHOWN, then "n more");
     under it HANDOFF's Later items, folded, with a count (Jason, 2026-11-30)."""
+    def li(item: str) -> str:
+        head, *subs = item.split("\n- ")
+        inner = '<ul class="items">' + "".join(f"<li>{inline_md(x)}</li>" for x in subs) + "</ul>" if subs else ""
+        return f"<li>{inline_md(head)}{inner}</li>"
+
     def ul(items: list[str]) -> str:
-        return '<ul class="items">' + "".join(f"<li>{inline_md(w)}</li>" for w in items) + "</ul>"
+        return '<ul class="items">' + "".join(li(w) for w in items) + "</ul>"
     if not waiting and not later:
         return '<div class="card sub">Nothing right now.</div>'
     h = ['<div class="card waitbox">']
@@ -696,8 +706,8 @@ def render() -> str:
     nxt = handoff_next(handoff)
     title_line = handoff_title(handoff)
     _, wait_body = handoff_section(handoff, "Waiting on Jason")
-    waiting = bullets(wait_body)
-    later = bullets(handoff_section(handoff, LATER_HEADING)[1])
+    waiting = bullets(wait_body, nested=True)
+    later = bullets(handoff_section(handoff, LATER_HEADING)[1], nested=True)
     _, test_body = handoff_section(handoff, "Testing needed from you")
     tests = handoff_tests(test_body)
     today_head, today_body = handoff_section(handoff, "Today")

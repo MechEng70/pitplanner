@@ -192,3 +192,44 @@ test('regression: the Time and tokens heading is one line, also when the section
   assert.match(body, /^\s*Method text\.\n\n\| Measure \| Value \|/);
   assert.match(body, /\| Agents active \|/);
 });
+
+const NESTED = `## Dashboard
+
+### Waiting on Jason
+
+- **1. Around 2026-12-08, five things:**
+  - **License testing:** your own account only.
+  - **Store listing:** it ends with "Free." Replace that
+    and keep the rest.
+- **2. Send beta.3 for review.** Wrapped
+  onto a second line.
+
+### Later (0.4.0 and up)
+
+- **Fish.**
+`;
+
+test('sub-lines of a Waiting on Jason item are shown as a list under it, not run together', () => {
+  const html = py(
+    'w = d.bullets(d.handoff_section(text, "Waiting on Jason")[1], nested=True)\nprint(d.waiting_html(w, []))',
+    NESTED,
+  );
+  const items = html.split('<ul class="items">');
+  assert.equal(items.length, 3); // the outer list and one inner list
+  assert.match(items[1], /^<li><(b|strong)>1\. Around 2026-12-08, five things:<\/(b|strong)>$/);
+  assert.match(items[2], /^<li><(b|strong)>License testing:<\/(b|strong)> your own account only\.<\/li>/);
+  assert.match(
+    items[2],
+    /<li><(b|strong)>Store listing:<\/(b|strong)> it ends with (&quot;|")Free\.(&quot;|") Replace that and keep the rest\.<\/li><\/ul><\/li>/,
+  );
+  assert.match(
+    items[2],
+    /<li><(b|strong)>2\. Send beta\.3 for review\.<\/(b|strong)> Wrapped onto a second line\.<\/li><\/ul>/,
+  );
+});
+
+test('without nested, sub-lines are joined to their item as before (Today and other lists)', () => {
+  const out = JSON.parse(py('print(json.dumps(d.bullets(d.handoff_section(text, "Waiting on Jason")[1])))', NESTED));
+  assert.equal(out.length, 2);
+  assert.match(out[0], /five things:\*\* - \*\*License testing:\*\* your own account only\. - \*\*Store listing/);
+});
