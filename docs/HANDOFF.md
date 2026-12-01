@@ -128,7 +128,7 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] The built Pro screens looked at by Jason and the reviewer (Jason)
 - [x] Jason's later answers: the two Gear pictures are retaken with the final 0.3.1 build (RELEASING 5c); the privacy page's Children and Deleting your data lines reworded on `pro-privacy`, still local (Claude)
 - [ ] The Play steps, in the order under Waiting on Jason (Jason)
-- [ ] 2026-12-01, not before: `npm run snyk:monitor`, once (Claude)
+- [x] 2026-12-01, not before: `npm run snyk:monitor`, once: run 2026-12-01 8:44 AM, exit 0, 27 project snapshots uploaded (the root npm project and 26 Gradle projects), no vulnerabilities listed; Snyk still printed "You have reached your monthly limit of 200 private tests" at the end, so the count had not reset by then (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
