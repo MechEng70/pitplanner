@@ -1,4 +1,4 @@
-# Handoff (2026-12-01, 3:51 PM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; the rest of Play waits until about 2026-12-08, in order under Waiting on Jason; the 0.3.2 stack is built and gated on local branches and its pictures are approved; `ha-0.4.0` has T-044 to T-047 built, with review changes and the redirect work under way before the emulator session with Jason; nothing is merged to `main`; `main` has local commits not pushed; T-039 held)
+# Handoff (2026-12-01, 4:03 PM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; the rest of Play waits until about 2026-12-08, in order under Waiting on Jason; the 0.3.2 stack is built and gated on local branches and its pictures are approved; `ha-0.4.0` has T-044 to T-047 built, its review changes gated and the host name check in; the redirect change is being built, then the emulator session with Jason; today's weekly cap is 25% (Jason); nothing is merged to `main`; `main` has local commits not pushed; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
@@ -106,15 +106,14 @@ T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done")
 In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing for today. What was finished today
 is listed once, further down, under "Done on 2026-12-01" (Jason, 2026-12-01: finished items leave this list).
 
-- [ ] T-047 review changes on `ha-0.4.0`, tests first: recognition by Home Assistant's platform and device, never by id or name text; the unit converted before the asleep range check; names and attribute values capped, cleaned, and refused if they hold the token. Then the gate (Claude, the T-047 agent resumed)
-- [ ] Redirects, before the emulator session, tests first: the WebSocket client never follows one (a 3xx on the handshake is "cannot connect", no token sent); REST never follows one to another host and sends no token on one; both in the no-leak tests (Claude)
-- [ ] A gate check in the secrets step that fails on a real-looking Home Assistant host outside `ha.example.com`, `homeassistant.local` and `192.168.1.20`, test first (Claude)
+- [ ] Redirects, before the emulator session, tests first: native, the app's HTTP and WebSocket clients set not to follow a redirect (Kotlin test first); a 3xx on the WebSocket handshake is "cannot connect", no token sent; REST never follows one and sends no token on one; both in the no-leak tests; then the gate (Claude, an Opus agent; started 4:01 PM)
 - [ ] Tell Jason before the dev build of `ha-0.4.0` (he closes FreeCAD and Teams). Then the emulator session: the window on his screen at 115%, the connect sheet open, the beep; he pastes a token made for this test and deletes it in Home Assistant afterwards; the https name, the LAN IP, a wrong token, the found sensors; pictures in `tools/device/out/ha-emulator-2026-12-01/` (Claude, then Jason)
 - [ ] In that session and the phone tests: how a Chef iQ probe out of range shows up and how fast it goes unavailable; whether state messages carry `last_reported`; a real redirect against a small local server; whether the error banner stays in view with the keyboard open (H19); Jason's look at the texts that were not decided (connect sheet 15, found screens 9); the rig's put-back on a real set-aside database (Claude, then Jason)
 - [ ] The throwaway-token Disconnect test (no build), any time Jason is free; afterwards he confirms in Home Assistant that the token is gone (Jason, with Claude)
 - [ ] First install on Jason's phone: only for the .local test, with every step listed and his yes first (Jason)
 - [ ] Jason's word on merging the proposals branch and the 0.3.2 branches, after beta.3 is approved (Jason)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
+- Usage: today's weekly cap is 25% (Jason, 2026-12-01, raised from 20%). At 25% no new agent starts; what runs is finished, and where it stopped is written here. At 4:03 PM: week 20%, 5-hour 67%.
 
 ### Agents
 
@@ -122,7 +121,7 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
-| T-047 review | Opus 5.5 | T-047's three review changes (recognition by platform and device, unit before the range check, names and attribute values cleaned); branch `ha-0.4.0`, worktree `.claude/worktrees/ha` | 2026-12-01 3:50 PM | | running | `src/lib/ha/`, `src/screens/gear/HaFound.tsx`, `src/db/repos/haSensors.ts`, `src/test/haConnect.test.tsx`, their tests |
+| Redirects | Opus 5.5 | The app never follows a redirect on Home Assistant calls: the native client setting (Kotlin test first), the 3xx results in JS, the no-leak tests; branch `ha-0.4.0`, worktree `.claude/worktrees/ha` | 2026-12-01 4:01 PM | | running | one module under `modules/` (its `android/src/main` and `src/test`), `src/lib/ha/` (`check.ts`, `connection.ts`, `ws.ts`, `connectText.ts`, `noLeak.test.ts`, their tests), `src/test/haConnect.test.tsx` |
 
 
 ## Added Tuesday 2026-12-01: the Play Console steps are done; the rest waits until about 2026-12-08
@@ -207,6 +206,8 @@ dashboard's Testing card keeps wrapped lines whole (`23cc3b2`) and "Releases at 
 - T-045 built and gated on `ha-0.4.0` (tip `bd029cd`): `expo-secure-store` 58.0.3 added (`1cd6c61`); the session and the one connection point (`2d21888`); the token store and the cleartext and backup plugins (`20d6a25`); Gear's row and the two sheets (`f85a9f7`); 118 tests first. The first gate run failed at Semgrep on T-044's made-up test token, which read as a JWT; its middle part now has the made-up form the other tests use (`857640a`), no rule excluded. Found in review and fixed, tests first: an answer redirected to another origin is refused and never used (`bd029cd`); React Native's fetch ignores the no-redirect option, so the origin check is the guard. The gate passed on `857640a` and on `bd029cd` (1664 Jest, 255 engine, 206 gate, 223 Kotlin tests) (Claude, one Opus agent)
 - The Home Assistant host name in the public history of `main` (commits of 2026-11-12, cleaned from the files on 2026-11-18, in every pushed tag): Jason's decision, 2026-12-01: leave it. No history rewrite, no new host name; he hardens Home Assistant himself (MFA, ip_ban, old tokens removed).
 - T-045, T-046 and T-047 built and gated on `ha-0.4.0`: T-045 through `bd029cd` (the connect sheet, the token in `expo-secure-store` 58.0.3, the one connection point, an answer from another origin refused), T-046 `1ed4023` (the WebSocket client and REST fallback, 138 tests), T-047 through `2648ece` (migration 2 with the `ha_sensors` table, discovery, "Here's what we found", Add a sensor; the rescue dump reader takes schema 1 and 2). Three made-up test tokens were rewritten so the secrets scan does not read them as JWTs; no rule excluded. Jason's review of T-047: first-time ticks, two smokers and the kit's search field accepted.
+- T-047 review changes built and gated on `ha-0.4.0` (`a104bbc`, `a2b5dbb`, `78be322`, gate on `13757e4`: all six steps, 1902 Jest tests): a sensor is recognised by Home Assistant's platform and device, never by id or name text; the unit is converted before the asleep range check; names and kept attribute values are capped at 100 characters, cleaned of control characters, and dropped if they hold the token (Claude, the T-047 agent resumed)
+- The host name gate check (`c68a2e8` on `ha-0.4.0`, test first, 11 tests): `tools/haHosts.mjs` runs in the secrets step before Semgrep and fails on a Home Assistant address outside the allowed examples; it finds the old leak when run on the old commits; the secrets step passes on the tip. The full gate on this tip runs with the redirect change (Claude)
 - Stale readings (T-046, T-050): kept as built until real data (Jason); HA-INTEGRATION 3.3 and 5 brought in line (`a6e19fb` on the proposals branch).
 
 **Proposals branch (2026-12-01): `proposals-2026-12-01`, local, off `main` at `fea89ba`, not merged, not
@@ -250,7 +251,7 @@ on Jason's word.**
 | `build-0.3.2-t126-kit-nums` | `75ea67a` | T-126, one rule in the kit for whole durations, times and rates |
 | `build-0.3.2-rig-clock` | `e1e1c28` | the rig's clock-aware checks; the banner's second line size |
 | `build-0.3.2-rig-db-aside` | `827575b` | the rig puts back a database left set aside |
-| `ha-0.4.0` | T-045 building | on top of the stack: T-044 clean (`04627c3`), then T-045, T-046, T-047 |
+| `ha-0.4.0` | `c68a2e8`, redirects building | on top of the stack: T-044 clean (`04627c3`), T-045, T-046, T-047 with its review changes (gated at `13757e4`), the host name check (`c68a2e8`) |
 
 Worktrees under `.claude/worktrees/`: `proposals-2026-12-01`, `t123-clock`, `t088-conflict`, `t084-plan`,
 `t085-late`, `finish-durations`, `t126-nums`, `rig-db`, `ha` (the last with its own `node_modules`; the others
