@@ -1,4 +1,4 @@
-# Handoff (2026-12-01, 5:10 PM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; the rest of Play waits until about 2026-12-08, in order under Waiting on Jason; the 0.3.2 stack is built and gated on local branches and its pictures are approved; `ha-0.4.0` has T-044 to T-047 built, its review changes, the host name check and the redirect change, gated at `216b61a`; the emulator session with Jason is done (redirects, wrong token, the https name, the LAN IP, the found sensors; his test token removed from the emulator and deleted in Home Assistant); this build has no Disconnect (T-048); today's weekly cap is 25% (Jason); nothing is merged to `main`; `main` has local commits not pushed; T-039 held)
+# Handoff (2026-12-01, 5:17 PM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; the rest of Play waits until about 2026-12-08, in order under Waiting on Jason; the 0.3.2 stack is built and gated on local branches and its pictures are approved; `ha-0.4.0` has T-044 to T-047 built, its review changes, the host name check and the redirect change, gated at `216b61a`; the emulator session with Jason is done (redirects, wrong token, the https name, the LAN IP, the found sensors; his test token removed from the emulator and deleted in Home Assistant); this build has no Disconnect; Jason's plan for a real cook this weekend or next: T-048 to T-050 on `ha-0.4.0` before Friday 2026-12-04, the cook-test app (its own app ID, beside the Play app), a cook-day checklist; T-048 is building; today's weekly cap is 25% (Jason); nothing is merged to `main`; `main` has local commits not pushed; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
@@ -107,14 +107,15 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 is listed once, further down, under "Done on 2026-12-01" (Jason, 2026-12-01: finished items leave this list).
 
 - [ ] Still to see against the real Home Assistant, in the phone tests or a later emulator session with a new test token (not done today: the token came off the emulator first, as Jason asked): how a Chef iQ probe out of range shows up and how fast it goes unavailable; whether state messages carry `last_reported`; ping, unsubscribe and compressed events with the non-admin token; the real registry keys. Jason's look at the texts that were not decided (connect sheet 15, found screens 9): he saw both screens live, pictures in `tools/device/out/ha-emulator-2026-12-01/` (Claude, then Jason)
-- [ ] Jason's word: build T-048 (the connected sheet with Disconnect) before the first phone install? This build cannot remove a token by itself: once connected, Gear's row does nothing. On the emulator the token file was deleted by hand; on the phone that would mean clearing the app's data. Recommended: T-048 first (Jason)
 - [ ] Jason's word: the one-tap fix for a control under an open keyboard (`216b61a`) is in the shared kit and sits on `ha-0.4.0`. Sheets in 0.3.1-beta.3 with a keyboard behave the old way (first tap closes the keyboard). Move the fix into the 0.3.2 stack, or leave it for 0.4.0 (Jason)
 - [ ] Connect shows no progress while it waits for Home Assistant (known; nothing in the pictures for it): ask Jason before adding anything (Claude)
-- [ ] The Disconnect test waits for T-048: there is no Disconnect in this build (Jason, with Claude)
-- [ ] First install on Jason's phone: only for the .local test, with every step listed and his yes first (Jason)
+- [ ] Jason's plan (2026-12-01, evening): he tests Home Assistant during a real cook this weekend or next. Before Friday 2026-12-04: T-048, T-049, T-050 on `ha-0.4.0`, one agent at a time within the daily budget, tests first, gated, with his H answers. T-048's Disconnect is required: on the phone the token comes off through the app, never by deleting files. T-048 started 5:10 PM (Claude, Opus agents)
+- [ ] The cook-test app, built and tried on the emulator: "Pit Planner Dev", `io.github.mecheng70.pitplanner.dev`, its own icon, data and link scheme, Pro on in it only, never signed with the release key (`tools/cooktest.sh`; built on branch `ha-devapp`, worktree `.claude/worktrees/ha-devapp`, `6628fb8`, to go onto `ha-0.4.0` when the T-048 agent is done). Report to Jason how it is built and signed and that it cannot touch the Play install (Claude)
+- [ ] The cook-day checklist, `docs/proposals/2026-12-01-cook-day-checklist.md` (`94be219` on `ha-devapp`): steps 9, 12 and 13 checked again when T-048 to T-050 are built; T-050 gives the hidden debug screen a Home Assistant line (whether messages carry `last_reported`) (Claude)
+- [ ] `tools/device/PHONE-BLOCKED` stays on. When the app is built: give Jason the step list for installing the cook-test app on his phone and wait for his yes on cook day (Claude, then Jason)
 - [ ] Jason's word on merging the proposals branch and the 0.3.2 branches, after beta.3 is approved (Jason)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
-- Usage: today's weekly cap is 25% (Jason, 2026-12-01, raised from 20%). At 25% no new agent starts; what runs is finished, and where it stopped is written here. At 5:09 PM: week 22%, 5-hour 3% (new window).
+- Usage: today's weekly cap is 25% (Jason, 2026-12-01, raised from 20%). At 25% no new agent starts; what runs is finished, and where it stopped is written here. At 5:16 PM: week 23%, 5-hour 8%.
 
 ### Agents
 
@@ -122,6 +123,7 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
+| T-048 | Opus 5.5 | Gear > Home Assistant connected: the row's count, the connected sheet, Rescan, Disconnect, Signed out with New token; branch `ha-0.4.0`, worktree `.claude/worktrees/ha` | 2026-12-01 5:10 PM | | running | `src/screens/gear/` (`HaConnected.tsx` new, `GearScreen.tsx`, `HaSheets.tsx`, `haWiring.ts`, `HaFound.tsx`), `src/lib/ha/` (session, ws, rest, types, connectText, fakes, noLeak), `src/db/repos/haSensors.ts`, `src/test/haConnect.test.tsx`, their tests |
 
 
 ## Added Tuesday 2026-12-01: the Play Console steps are done; the rest waits until about 2026-12-08
