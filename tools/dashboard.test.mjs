@@ -149,3 +149,46 @@ test('Releases at a glance starts folded, like the other sections below Today (C
   const html = py('print(d.render())');
   assert.match(html, /<details class="sec"><summary>Releases at a glance<\/summary>/);
 });
+
+const USAGE = `# Usage log
+
+## Time and tokens (counted 2026-12-01 09:13 by \`scripts/usage_count.py\`)
+
+Method text.
+
+| Measure | Value |
+|---|---|
+| Calendar time | 19 d 23 h 45 min, from the first commit (2026-11-11 09:28) to 2026-12-01 09:13 |
+| Git-estimated hours | 3 d 9 h 44 min (81 h 44 min) in 25 blocks on 14 days, 499 commits |
+| Main thread active | 2 d 19 h 22 min (67 h 22 min) in 35 sessions |
+| Agents active | 0 d 17 h 27 min (17 h 27 min) in 113 agent runs; agents overlap, so this is more than time on the clock |
+`;
+
+test('the usage log headline is shown: calendar, git hours and commits, main and agents active', () => {
+  const html = py('print(d.time_headline(text))', USAGE);
+  assert.match(html, /Project so far \(counted 2026-12-01 09:13\)/);
+  assert.match(html, /calendar <span class="?num"?>19 d 23 h 45 min<\/span>/);
+  assert.match(
+    html,
+    /git-estimated <span class="?num"?>3 d 9 h 44 min<\/span>, <span class="?num"?>499<\/span> commits/,
+  );
+  assert.match(html, /main thread active <span class="?num"?>2 d 19 h 22 min<\/span>/);
+  assert.match(html, /agents active <span class="?num"?>0 d 17 h 27 min<\/span> \(agents overlap\)/);
+});
+
+test('a usage log without the counted headline shows no headline', () => {
+  assert.equal(
+    py(
+      'print(d.time_headline(text))',
+      '# Usage log\n\n## Time and tokens (old)\n\n| Measure | Value |\n|---|---|\n| Git-estimated hours | 55.0 h |\n',
+    ).trim(),
+    '',
+  );
+});
+
+test('regression: the Time and tokens heading is one line, also when the section is the last of the file', () => {
+  const [title, body] = JSON.parse(py('print(json.dumps(d.time_tokens_section(text)))', USAGE));
+  assert.equal(title, 'Time and tokens (counted 2026-12-01 09:13 by `scripts/usage_count.py`)');
+  assert.match(body, /^\s*Method text\.\n\n\| Measure \| Value \|/);
+  assert.match(body, /\| Agents active \|/);
+});

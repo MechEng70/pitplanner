@@ -303,6 +303,39 @@ def tests_html(tests: list[dict]) -> str:
     return "".join(h)
 
 
+def time_tokens_section(usage_md: str) -> tuple[str, str] | None:
+    """(heading, body) of USAGE.md's "Time and tokens" section. The heading is one line: with "." matching
+    newlines it took the whole section when that was the last of the file, and no table was shown."""
+    tt = re.search(r"^## (Time and tokens[^\n]*)\n(.*?)(?=^## |\Z)", usage_md, re.M | re.S)
+    return (tt.group(1), tt.group(2)) if tt else None
+
+
+def time_headline(usage_md: str) -> str:
+    """One line under Usage: the headline of USAGE.md's "Time and tokens" section, as scripts/usage_count.py
+    writes it (Jason, 2026-12-01). Empty when the section is missing or has another shape."""
+    section = time_tokens_section(usage_md)
+    if not section:
+        return ""
+    title, body = section
+    rows = {r.get("Measure", ""): r.get("Value", "") for r in parse_table(body, "Measure")}
+
+    def span(measure: str) -> str:
+        m = re.match(r"\d+ d \d+ h \d+ min", rows.get(measure, ""))
+        return f"<span class=num>{m.group(0)}</span>" if m else ""
+
+    cal, git, main, agents = (span(k) for k in ("Calendar time", "Git-estimated hours", "Main thread active", "Agents active"))
+    if not (cal and git and main and agents):
+        return ""
+    commits = re.search(r"(\d+) commits?", rows["Git-estimated hours"])
+    counted = re.search(r"counted (\d{4}-\d{2}-\d{2} \d{2}:\d{2})", title)
+    return ('<div class="card sub" style="margin-top:10px">Project so far'
+            + (f" (counted {counted.group(1)})" if counted else "")
+            + f": calendar {cal}; git-estimated {git}"
+            + (f", <span class=num>{commits.group(1)}</span> commits" if commits else "")
+            + f"; main thread active {main}; agents active {agents} (agents overlap). "
+            "Tokens and weeks are under Usage log.</div>")
+
+
 def parse_table(text: str, first_header: str) -> list[dict]:
     rows: list[dict] = []
     header = None
@@ -729,6 +762,9 @@ def render() -> str:
              f'{esc(LEVEL_TEXT.get(level, ""))} <span class="sub">({esc(why)})</span>'
              '<div class="sub" style="margin-top:4px">The status line sees the 5-hour and the all-models weekly limit only. '
              "A model's own weekly bar (Fable) shows only in <code>/usage</code>; Jason passes it on, and the Fable rules in CLAUDE.md apply.</div></div>")
+    headline = time_headline(usage_md)
+    if headline:
+        h.append(headline)
 
     # 3 Waiting on Jason
     h.append("<h2>Waiting on Jason</h2>")
@@ -875,10 +911,10 @@ def render() -> str:
             for r in usage_rows:
                 h.append("<tr>" + "".join(f"<td>{inline_md(r.get(c, ''))}</td>" for c in cols) + "</tr>")
             h.append("</table></div>")
-        tt = re.search(r"^## (Time and tokens.*)\n(.*?)(?=^## |\Z)", usage_md, re.M | re.S)
+        tt = time_tokens_section(usage_md)
         if tt:
-            h.append(f"<h3>{inline_md(tt.group(1))}</h3>")
-            body = tt.group(2)
+            h.append(f"<h3>{inline_md(tt[0])}</h3>")
+            body = tt[1]
             for para in re.split(r"\n\s*\n", body.strip()):
                 if para.lstrip().startswith("|"):
                     first = [c.strip() for c in para.strip().splitlines()[0].strip().strip("|").split("|")]
