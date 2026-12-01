@@ -267,9 +267,40 @@ def handoff_tests(body: str) -> list[dict]:
         if m and field:
             tests[-1]["fields"][field].append(m.group(1).strip())
             continue
-        if line.startswith("    ") and field and tests[-1]["fields"][field]:
+        # An indented line that is not a sub-bullet continues the value or sub-bullet above it.
+        if line.startswith("  ") and line.strip() and field and tests[-1]["fields"][field]:
             tests[-1]["fields"][field][-1] += " " + line.strip()
     return tests
+
+
+def split_minutes(mins: str) -> tuple[str, str]:
+    """'about 20, on your phone.' -> ('about 20 minutes', 'on your phone.'): the amount up to the first comma
+    or period, with ' minutes' added to a bare number, and the rest."""
+    m = re.match(r"^(.*?)[,.](?:\s+|$)(.*)$", mins, re.S)
+    amount, rest = (m.group(1).strip(), m.group(2).strip()) if m else (mins.strip(), "")
+    if re.search(r"\d$", amount):
+        amount += " minutes"
+    return amount, rest
+
+
+def tests_html(tests: list[dict]) -> str:
+    """The Testing needed from you card: one folded block per test, the first open."""
+    h = ['<div class="card">']
+    for i, t in enumerate(tests):
+        f = t["fields"]
+        mins, rest = split_minutes(" ".join(f["Minutes"])) if f.get("Minutes") else ("?", "")
+        h.append(f'<details class="test"{" open" if i == 0 else ""}><summary>{inline_md(t["title"])} '
+                 f'<span class="sub">({esc(mins)} of your time)</span></summary>')
+        if rest:
+            h.append(f'<div class="sub">{inline_md(rest)}</div>')
+        if f.get("When"):
+            h.append(f'<div class="sub">When: {inline_md(" ".join(f["When"]))}</div>')
+        for label, key in (("What to do", "Do"), ("What you judge, and against what", "Judge"), ("Not yours to test", "Not yours")):
+            if f.get(key):
+                h.append(f"<h3>{label}</h3><ul class=\"items\">" + "".join(f"<li>{inline_md(x)}</li>" for x in f[key]) + "</ul>")
+        h.append("</details>")
+    h.append("</div>")
+    return "".join(h)
 
 
 def parse_table(text: str, first_header: str) -> list[dict]:
@@ -706,19 +737,7 @@ def render() -> str:
     # 4 Testing needed from you
     h.append("<h2>Testing needed from you</h2>")
     if tests:
-        h.append('<div class="card">')
-        for i, t in enumerate(tests):
-            f = t["fields"]
-            mins = " ".join(f.get("Minutes", [])) or "?"
-            h.append(f'<details class="test"{" open" if i == 0 else ""}><summary>{inline_md(t["title"])} '
-                     f'<span class="sub">({esc(mins)} of your time)</span></summary>')
-            if f.get("When"):
-                h.append(f'<div class="sub">When: {inline_md(" ".join(f["When"]))}</div>')
-            for label, key in (("What to do", "Do"), ("What you judge, and against what", "Judge"), ("Not yours to test", "Not yours")):
-                if f.get(key):
-                    h.append(f"<h3>{label}</h3><ul class=\"items\">" + "".join(f"<li>{inline_md(x)}</li>" for x in f[key]) + "</ul>")
-            h.append("</details>")
-        h.append("</div>")
+        h.append(tests_html(tests))
     else:
         h.append('<div class="card sub">Nothing needed from you right now.</div>')
 

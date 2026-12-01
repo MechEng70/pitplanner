@@ -35,12 +35,12 @@ Nothing owed today.
 - not a dashboard item
 `;
 
-/** Runs a few lines of Python with scripts/dashboard.py imported as `d` and HANDOFF as `text`; returns stdout. */
-function py(code) {
+/** Runs a few lines of Python with scripts/dashboard.py imported as `d` and HANDOFF (or `input`) as `text`; returns stdout. */
+function py(code, input = HANDOFF) {
   const r = spawnSync(
     'python3',
     ['-c', `import sys, json\nsys.path.insert(0, "scripts")\nimport dashboard as d\ntext = sys.stdin.read()\n${code}`],
-    { encoding: 'utf8', input: HANDOFF },
+    { encoding: 'utf8', input },
   );
   assert.equal(r.status, 0, r.stderr);
   return r.stdout;
@@ -85,4 +85,57 @@ test('with nothing waiting, the box says so and still offers Later', () => {
 test('with no Later items there is no Later fold', () => {
   const html = py(`${SECTIONS}print(d.waiting_html(waiting, []))`);
   assert.doesNotMatch(html, /Later \(0\.4\.0 and up\)/);
+});
+
+// The "Testing needed from you" card (Jason, 2026-12-01): wrapped values are kept whole, and the summary
+// shows only the amount of time, with the rest of Minutes on its own line.
+const TESTS = `#### A phone test (T-121)
+
+- **Minutes:** about 20, on your phone. Claude lists each step first.
+- **When:** after beta.3 is live on the closed track
+  (T-120), with your Google account under License testing.
+- **Do:**
+  - Buy Pro with the test card; close and reopen
+    the app.
+  - Restore purchase.
+- **Judge:**
+  - After buying: Pro is on; still on
+    after a restart.
+- **Not yours:** the fake states and the locked reboot: done on
+  the emulators, all pass.
+
+#### A short test
+
+- **Minutes:** 5 min
+- **When:** any time.
+
+#### No minutes
+
+- **When:** later.
+`;
+const PARSE = `tests = d.handoff_tests(text)\n`;
+
+test('a wrapped field value is joined to the line it continues', () => {
+  const f = JSON.parse(py(`${PARSE}print(json.dumps(tests[0]["fields"]))`, TESTS));
+  assert.deepEqual(f.When, ['after beta.3 is live on the closed track (T-120), with your Google account under License testing.']);
+  assert.deepEqual(f['Not yours'], ['the fake states and the locked reboot: done on the emulators, all pass.']);
+});
+
+test('a wrapped sub-bullet is joined to the sub-bullet it continues', () => {
+  const f = JSON.parse(py(`${PARSE}print(json.dumps(tests[0]["fields"]))`, TESTS));
+  assert.deepEqual(f.Do, ['Buy Pro with the test card; close and reopen the app.', 'Restore purchase.']);
+  assert.deepEqual(f.Judge, ['After buying: Pro is on; still on after a restart.']);
+});
+
+test('the summary shows only the time; the rest of Minutes is its own line', () => {
+  const html = py(`${PARSE}print(d.tests_html(tests))`, TESTS);
+  const cards = html.split('<details').slice(1);
+  assert.match(cards[0], /<span class="sub">\(about 20 minutes of your time\)<\/span><\/summary>/);
+  assert.match(cards[0], /<div class="sub">on your phone\. Claude lists each step first\.<\/div>/);
+  assert.match(cards[0], /When: after beta\.3 is live on the closed track \(T-120\), with your Google account under License testing\./);
+  assert.match(cards[0], /<li>the fake states and the locked reboot: done on the emulators, all pass\.<\/li>/);
+  assert.match(cards[1], /\(5 min of your time\)/);
+  assert.doesNotMatch(cards[1], /minutes/);
+  assert.equal((cards[1].match(/<div class="sub">/g) || []).length, 1, 'only the When line');
+  assert.match(cards[2], /\(\? of your time\)/);
 });
