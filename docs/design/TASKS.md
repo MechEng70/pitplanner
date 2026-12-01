@@ -5013,6 +5013,14 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Jason (Mon 2026-11-30):** one-time $4.99, personal Play account, United States only.
 - **Status:** todo, 0.3.1-beta.3; Jason's hands, Claude's text. Blocked on: a build with billing uploaded to
   the closed track (Play offers products only after it has seen the billing permission), question 14.
+- **Ready for it (Mon 2026-11-30, evening):** the bundle (T-121, "Before the upload"); the privacy policy
+  change with Jason's two edits, committed in the site repo on the local branch `pro-privacy` (`a21dc43`),
+  not merged and not pushed: it goes live the day beta.3 is sent for review, on Jason's word, with the
+  effective date set to that day; Data safety now also declares App info and performance, Diagnostics
+  (the plan's "Data safety form"); the tester email for the day beta.3 is approved
+  (`docs/proposals/2026-11-30-tester-email.md`, with a `[CODE]` placeholder). Jason's order: payments
+  profile; upload beta.3, not sent; create and activate `pitplanner_pro`; one promo code per tester; send
+  beta.3 for review and push the privacy branch; the tester email; the license test.
 - **The task:** the steps and the texts in the plan ("Play Console: what Jason does"): payments profile;
   the product `pitplanner_pro` (name, description, price, country), activated; the store listing lines;
   the privacy policy lines; the Data safety answers, checked against the live form. Recorded in

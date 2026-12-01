@@ -1,11 +1,11 @@
-# Handoff (2026-11-30, 6:55 PM: 0.3.1-beta.3 (301303) is built, verified and checked on the emulators, with Pro; not uploaded; next Jason's look at the review page, his upload to the closed track, Play Console for Pro, Data safety and the privacy policy, then license testing; 0.3.1-beta.2 is in Google's review; no GitHub releases; T-039 held)
+# Handoff (2026-11-30, 7:25 PM: 0.3.1-beta.3 (301303) is built, verified and checked on the emulators, with Pro; not uploaded; Jason's Play steps are listed in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is in Google's review; no GitHub releases; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** Jason: look at the Pro screens on the review page, upload the 0.3.1-beta.3 bundle to the closed track, Play Console for Pro, Data safety and the privacy policy (T-120); then license testing (T-121); snyk monitor on 2026-12-01.
+- **Next:** Jason, in Play Console: payments profile, upload the 0.3.1-beta.3 bundle (not sent), create and activate `pitplanner_pro`, promo codes, then send for review and say the word for the privacy branch; snyk monitor on 2026-12-01.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -20,21 +20,27 @@ Only what blocks 0.3.1 (beta.3 and production) and needs Jason (Jason, 2026-11-3
 dashboard shows the first five and folds the rest. Remove an item when it is settled. Anything for 0.4.0 or
 later goes in "Later" below. Anything with nothing for Jason to do goes under Today or the Next line.
 
-- **Look at the built Pro screens, about 5 minutes:** https://claude.ai/artifact/V76Mzq9AYMUHP4UA3ipYRz,
-  "Built: the real screens" (every Pro state at 115% and 130%, and T-109's tile) and "The release build".
-  Judge: each matches its mockup, nothing cut or split, the words read right.
-- **Upload 0.3.1-beta.3 to Play's closed track:** `release/pitplanner-0.3.1-beta.3.aab` (version code
-  301303, SHA-256 `13c940b376e95002c69af9b86ed2519f241b9625af36dc694469e524d8400c52`). The Play text (421
-  characters) is in `docs/release-notes/0.3.1-beta.3.md`. Play will show two new permissions:
-  `com.android.vending.BILLING` and `ACCESS_NETWORK_STATE`.
-- **Data safety and the privacy policy:** the Data safety answers are in
-  `docs/proposals/2026-11-30-pro-plan.md` ("Data safety form"); one line there is worth your look before
-  you submit (the billing library's own reporting to Google). The privacy policy change is
-  `docs/proposals/2026-11-30-privacy-policy.patch`, for `MechEng70/pitplanner-site`: not applied. Say the
-  word and Claude applies and pushes it there, or apply it yourself (`git apply -p1`).
-- **Play Console for Pro, after the 0.3.1-beta.3 bundle is uploaded (T-120):** product `pitplanner_pro`
-  (name "Pit Planner Pro", $4.99, United States, with a "backwards compatible" purchase option, or the app
-  sees no price), license testers, one promo code per tester. Steps: `docs/RELEASING.md` 7b.
+- **1. Payments profile in Play Console.** Needed before a paid product can be made. Tell Claude when it is
+  set up.
+- **2. Upload 0.3.1-beta.3 to the closed track, but do not send it for review yet:**
+  `release/pitplanner-0.3.1-beta.3.aab` (version code 301303, SHA-256
+  `13c940b376e95002c69af9b86ed2519f241b9625af36dc694469e524d8400c52`). The Play text (421 characters) is in
+  `docs/release-notes/0.3.1-beta.3.md`. Play will show two new permissions: `com.android.vending.BILLING`
+  and `ACCESS_NETWORK_STATE`. Play offers products only after it has seen a build with billing.
+- **3. Create and activate the product `pitplanner_pro`:** name "Pit Planner Pro", description "All foods
+  and every smoker in the picker. One payment, no subscription.", $4.99, United States, with a "backwards
+  compatible" purchase option, or the app sees no price. Steps: `docs/RELEASING.md` 7b.
+- **4. One promo code per tester** for `pitplanner_pro`.
+- **5. Send 0.3.1-beta.3 for review, and say the word for the privacy policy.** Before sending: the Data
+  safety form (answers in `docs/proposals/2026-11-30-pro-plan.md`, "Data safety form": Purchase history and
+  Diagnostics, each collected, not shared, required, for App functionality). The privacy change is
+  committed in `~/Documents/git/pitplanner-site` on the local branch `pro-privacy` (`a21dc43`), not merged
+  and not pushed. On your word that day Claude sets its effective date to that day, merges it to `main` and
+  pushes, which puts it live.
+- **6. The tester email, the day Google approves beta.3:** the draft is
+  `docs/proposals/2026-11-30-tester-email.md`; put each tester's code in place of `[CODE]`.
+- **7. The license test on your phone (T-121), about 20 minutes:** needs your Google account under License
+  testing in Play Console. The steps are under "Testing needed from you".
 - **Google's review of 0.3.1-beta.2 (closed track, submitted 2026-11-30 about 10:35 AM).** Tell Claude what
   Google says. The foreground service declaration was not asked for at upload; if Google asks, the text is
   in `docs/RELEASING.md` section 3c and the video link is https://photos.app.goo.gl/msd35YuJ2VkoJu1K6.
@@ -121,7 +127,8 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] Step 4: the guide's three Pro pictures and a new Gear picture; the 0.3.1-beta.3 release notes, Play text 421 characters (`73f82eb`) (Claude)
 - [x] Step 5: 0.3.1-beta.3 (301303) built from `73f82eb`: APK and bundle, `--verify` on both; two permissions added against beta.2 (`com.android.vending.BILLING`, `ACCESS_NETWORK_STATE`), none removed; the emulator upgrade from beta.2 comes up with Pro on (Claude)
 - [x] Step 3: the locked-reboot test with the wings plan on the beta.3 APK: PASS 6 of 6 (first try stopped at its 20 minute guard; serve brought 3 minutes nearer, T-100) (Claude)
-- [ ] Look at the built Pro screens on the review page; upload the bundle; Play Console, Data safety, the privacy policy (Jason)
+- [x] Jason's answers (evening): four guide pictures retaken from the release APK (the two lists as a free install sees them, with Pro tags; the two Gear pictures with the version line 0.3.1-beta.3); the privacy change with his two edits on the site repo's local branch `pro-privacy`, not pushed; Data safety also declares Diagnostics; the tester email drafted; Waiting on Jason in his order (Claude)
+- [ ] The Play steps, in the order under Waiting on Jason (Jason)
 - [ ] 2026-12-01, not before: `npm run snyk:monitor`, once (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
@@ -158,12 +165,19 @@ from `73f82eb` and checked. **It is not uploaded: every Play step is Jason's.** 
 **Next, in order.** Jason's look at the review page; his upload of the bundle with the Play text from
 `docs/release-notes/0.3.1-beta.3.md`; T-120 in Play Console (`docs/RELEASING.md` 7b: the product with a
 "backwards compatible" purchase option, license testers, promo codes, Data safety, the store listing lines);
-the privacy policy patch on the site repo (not applied; needs his word); T-121 license testing on his phone
+the privacy policy branch on the site repo (`pro-privacy`, local; live on his word the day beta.3 is sent
+for review); the tester email the day it is approved; T-121 license testing on his phone
 (Testing needed from you has the steps); T-122 at launch. `npm run snyk:monitor` on 2026-12-01, once.
 
-**Open, small, for Jason to say:** the guide's `setup-picker.png` and `plan-add-food.png` (sections 2 and 3)
-show the lists without Pro tags, which is what someone who had the app sees; a new free install sees the
-tags, shown in section 7. Retake them with the tags or leave them.
+**Settled the same evening (Jason's answers):** the guide's `setup-picker.png`, `plan-add-food.png`,
+`pro-gear-row.png` and `gear-main-end.png` are retaken from the release APK at 115%. The first three are a
+clean install (free, with Pro tags; the Pro row has no price, because the emulator has no Google Play
+account to give one); `gear-main-end.png` is the install upgraded from beta.2 ("On. You had Pit Planner
+before Pro. Thank you."). The version line reads "Pit Planner 0.3.1-beta.3": retake the two Gear pictures
+from the final 0.3.1 build if the line should read 0.3.1 alone. The privacy policy change, with his two
+edits, is on the site repo's local branch `pro-privacy` (`a21dc43`); the site's `main` is untouched and
+nothing was pushed there. Data safety also declares Diagnostics. The tester email draft is
+`docs/proposals/2026-11-30-tester-email.md`.
 
 **Traps found today:**
 - A control behind a pinned button counts as "on screen" for the rig and the tap lands on the button
@@ -172,8 +186,9 @@ tags, shown in section 7. Retake them with the tags or leave them.
 - The dev app on the `pitplanner` emulator is on the battery allowlist again (`dumpsys deviceidle whitelist
   +io.github.mecheng70.pitplanner.debug`), so Gear reads "All set" in pictures. The release app on
   `pitplanner-lock` is not, by the test's design.
-- `pitplanner-lock` is left with a wings cook running; the locked-reboot test clears the app's data at its
-  next start.
+- `pitplanner-lock` is left with a clean install set up with a Pit Boss Sportsman 850 (from the guide
+  pictures); the locked-reboot test clears the app's data at its next start. Its battery allowlist entry,
+  added for the pictures, was removed again.
 - The `pitplanner` emulator now has 0.3.1-beta.3 over beta.2's data (Pro from before). For a later "upgrade
   from beta.2" test, install beta.2 on another emulator first; do not uninstall here without Jason's yes.
 

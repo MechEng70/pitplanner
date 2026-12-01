@@ -1,5 +1,7 @@
---- a/privacy/index.html	2026-11-30 15:09:34.299721195 -0500
-+++ b/privacy/index.html	2026-11-30 15:09:44.137191595 -0500
+diff --git a/privacy/index.html b/privacy/index.html
+index f3a9d27..125c337 100644
+--- a/privacy/index.html
++++ b/privacy/index.html
 @@ -11,9 +11,9 @@
  <main>
    <p><a href="../">&larr; Pit Planner</a></p>
@@ -26,7 +28,7 @@
      <li><strong>Importing a plan.</strong> When you open a plan file, the app reads only the file you pick.</li>
      <li><strong>Android backup.</strong> If backup is turned on in your phone's settings, Android may include Pit Planner's data in your own Google backup. That backup is controlled by your Google account and Google's privacy policy; we can't see it.</li>
 -    <li><strong>"Buy me a bag of pellets."</strong> This link opens Buy Me a Coffee in your browser. Anything you do there is between you and Buy Me a Coffee and is covered by their privacy policy. The app doesn't send them anything.</li>
-+    <li><strong>Buying Pit Planner Pro.</strong> Pro is a one-time purchase made through Google Play. Google handles the payment and keeps the record of the purchase under <a href="https://policies.google.com/privacy">Google's privacy policy</a>. To do this the app includes Google's Play Billing software, which talks to Google Play to show the price, make the purchase, and check that your Google account owns it. We never see your name, your card, or your Google account, and the app sends nothing to us. The app keeps one note on your phone that Pro is on.</li>
++    <li><strong>Buying Pit Planner Pro.</strong> Pro is a one-time purchase made through Google Play. Google handles the payment and keeps the record of the purchase under <a href="https://policies.google.com/privacy">Google's privacy policy</a>. To do this the app includes Google's Play Billing software, which talks to Google Play to show the price, make the purchase, and check that your Google account owns it. Google's billing software may also send Google its own diagnostic information about how the purchase works. We never see your card details. Google may show us basic order details, like an order number, the date and the price, so we can handle refunds. The app itself sends nothing to us. The app keeps one note on your phone that Pro is on.</li>
    </ul>
  
    <h2>Future features</h2>

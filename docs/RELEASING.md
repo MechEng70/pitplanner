@@ -307,9 +307,11 @@ A real purchase is tested on the closed track only.
 - [ ] Promo codes for `pitplanner_pro`: one per tester (Play allows 500 a quarter), sent by Jason.
 - [ ] The store listing, the privacy policy and Data safety carry the Pro text
       (`docs/proposals/2026-11-30-pro-plan.md`, "Play Console: what Jason does"; the policy change is
-      `docs/proposals/2026-11-30-privacy-policy.patch` for the site repo). Data safety (Jason, 2026-11-30):
-      Financial info, Purchase history: collected, not shared, required, for App functionality. The listing
-      does not say the app has no internet access.
+      `docs/proposals/2026-11-30-privacy-policy.patch`; in the site repo it waits on the local branch
+      `pro-privacy` and goes live the day the build is sent for review, on Jason's word). Data safety
+      (Jason, 2026-11-30): Financial info, Purchase history, and App info and performance, Diagnostics: each
+      collected, not shared, not ephemeral, required, for App functionality. The listing does not say the
+      app has no internet access.
 
 **Before every release that touches Pro or billing, on the closed-track build, on a real phone (about 20
 minutes; Jason's hands, each step listed for him first):**

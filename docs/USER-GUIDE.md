@@ -48,11 +48,12 @@ You need a smoker or a griddle to continue. You can change all of this later in 
 
 <!-- SCREENSHOT: setup-picker | The smoker picker with search and type chips, status bar cropped -->
 
-<img src="guide/setup-picker.png" alt="The smoker picker with the search box and the type chips" width="320">
+<img src="guide/setup-picker.png" alt="The smoker picker with the search box, the type chips and Pro tags on the smokers Pro adds" width="320">
 
 In the smoker picker, search by brand or model, or use the chips (All, Pellet, Kamado, Drum, Gravity, Offset,
 Electric). If your smoker is not in the list, tap Not listed? Enter it yourself and fill in its details. When
-the app knows your model, it fills in the hopper size and the grate area for you. You can edit both.
+the app knows your model, it fills in the hopper size and the grate area for you. You can edit both. A smoker
+with a Pro tag needs Pit Planner Pro (section 7).
 
 <!-- SCREENSHOT: setup-alerts | Setup step 3, Make sure alerts get through, the permission rows and the test button, status bar cropped -->
 
@@ -103,9 +104,10 @@ Tap the day and time to change it. Tap the calendar icon to pick a date and time
 
 <!-- SCREENSHOT: plan-add-food | The Add food sheet with the search box and the Beef, Pork, Chicken groups, status bar cropped -->
 
-<img src="guide/plan-add-food.png" alt="The Add food sheet with the search box and the food groups" width="320">
+<img src="guide/plan-add-food.png" alt="The Add food sheet with the search box, the food groups and Pro tags on the foods Pro adds" width="320">
 
-Tap Add food. Search for a food or scroll the groups. Tap a food to open its details.
+Tap Add food. Search for a food or scroll the groups. Tap a food to open its details. A food with a Pro tag
+needs Pit Planner Pro (section 7).
 
 ### Food details
 
@@ -376,7 +378,7 @@ group.
 
 <!-- SCREENSHOT: pro-gear-row | Gear scrolled to the App group with the Pit Planner Pro row, status bar cropped -->
 
-<img src="guide/pro-gear-row.png" alt="Gear scrolled down: the Pit Planner Pro row in the App group, with the price" width="320">
+<img src="guide/pro-gear-row.png" alt="Gear scrolled down: the Pit Planner Pro row in the App group" width="320">
 
 - **Restore purchase.** On a new phone, or after a reinstall, sign in to the Google account that bought Pro and
   tap Restore purchase. The app says "Pro is back on." If that account has no purchase, it says "No purchase
