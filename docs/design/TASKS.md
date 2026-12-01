@@ -5011,10 +5011,22 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 
 ### T-120 Play Console: the product, the store listing, the privacy policy and Data safety
 - **Jason (Mon 2026-11-30):** one-time $4.99, personal Play account, United States only.
-- **Status:** waiting on Jason (around 2026-12-08: Data safety, the content rating redo, then send beta.3 for
-  review with the privacy policy; 0.3.1-beta.3). Done by Jason on 2026-12-01: 0.3.1-beta.3 (301303) uploaded
-  and saved on the closed track, not sent; `pitplanner_pro` Active (purchase option `pro-buy`, USD 4.99,
-  United States only). Was: todo, blocked on a build with billing uploaded to the closed track.
+- **Status:** waiting on Jason (around 2026-12-08: License testing, Data safety, the content rating redo, the
+  store listing, the promo codes CSV, then send beta.3 for review with the privacy policy and the tag;
+  0.3.1-beta.3). Done by Jason on 2026-12-01: 0.3.1-beta.3 (301303) uploaded and saved on the closed track,
+  not sent; `pitplanner_pro` Active (purchase option `pro-buy`, USD 4.99, United States only); 25 promo
+  codes made; the new bank account verified and made the payout account. Was: todo, blocked on a build with
+  billing uploaded to the closed track.
+- **Left, gone over with the reviewer in Play Console (2026-12-01):** (1) License testing with Jason's own
+  account only. (2) The Data safety form (Purchase history and Diagnostics: collected, not shared, required,
+  App functionality). (3) The content rating redone for in-app purchases. (4) The store listing: the default
+  listing (last edited 2026-11-20) ends with "Free." and its FOODS section lists the Pro foods as if free;
+  "Free." is replaced with the free and Pro paragraph of the plan ("Store listing: lines to add") and the
+  rest is kept; the reviewer edits it in Play Console with Jason. (5) The promo codes CSV downloaded and
+  kept outside the repo, if not done. (6) Send beta.3 for review from Publishing overview; the same day, on
+  Jason's word, the `pro-privacy` branch goes live and `v0.3.1-beta.3` is tagged on `73f82eb` and pushed
+  (`docs/RELEASING.md` 6). (7) After day 14 (about 2026-12-10) and beta.3 approved: apply for production,
+  then promote 0.3.1-beta.3 (never beta.2), then T-122.
 - **Ready for it (Mon 2026-11-30, evening):** the bundle (T-121, "Before the upload"); the privacy policy
   change with Jason's edits (the Pro item; then Children and Deleting your data, reworded to match the
   Data safety form), committed in the site repo on the local branch `pro-privacy` (`cfcf877`, two commits),

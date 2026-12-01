@@ -17,27 +17,34 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 ### Waiting on Jason
 
 Only what blocks 0.3.1 (beta.3 and production) and needs Jason (Jason, 2026-11-30). In Jason's order
-(2026-12-01); the dashboard shows the first five and folds the rest. Remove an item when it is settled.
+(2026-12-01, gone over with the reviewer in Play Console); the dashboard shows the first five and folds the
+rest. Remove an item when it is settled.
 Anything for 0.4.0 or later goes in "Later" below. Anything with nothing for Jason to do goes under Today or
 the Next line.
 
-- **1. Verify the new bank account and make it the payout account,** when Google's test deposit arrives. It
-  blocks nothing.
-- **2. Around 2026-12-08, in Play Console:** License testing (your own account only); the Data safety form
+- **1. Around 2026-12-08, in Play Console:** License testing (your own account only); the Data safety form
   (Purchase history and Diagnostics: each collected, not shared, required, for App functionality; the answers
   are in `docs/proposals/2026-11-30-pro-plan.md`, "Data safety form"); the content rating redone for in-app
-  purchases.
-- **3. Send 0.3.1-beta.3 for review from Publishing overview, and say the word for the `pro-privacy` branch
+  purchases; the store listing; the promo codes CSV. The store listing: the default listing (last edited
+  2026-11-20) ends with "Free." and its FOODS section lists the Pro foods as if free. Replace "Free." with
+  the free and Pro paragraph from `docs/proposals/2026-11-30-pro-plan.md`, "Store listing: lines to add",
+  and keep the rest; the reviewer edits it in Play Console with you. The promo codes CSV: download it and
+  keep it outside the repo, if not done.
+- **2. Send 0.3.1-beta.3 for review from Publishing overview, and say the word for the `pro-privacy` branch
   the same day.** The build (301303) is uploaded and saved on Closed testing - Alpha; Publishing overview
   shows 1 change not submitted. The privacy change is committed in `~/Documents/git/pitplanner-site` on the
   local branch `pro-privacy` (`cfcf877`, two commits), not merged and not pushed. On your word that day
-  Claude sets its effective date to that day, merges it to `main` and pushes, which puts it live.
-- **4. The day Google approves beta.3: the tester email,** without codes. A code goes to any tester who
+  Claude sets its effective date to that day, merges it to `main` and pushes, which puts it live. Also that
+  day, with your yes: Claude tags `v0.3.1-beta.3` on `73f82eb` and pushes the tag (`docs/RELEASING.md` 6).
+- **3. The day Google approves beta.3: the tester email,** without codes. A code goes to any tester who
   replies that they see Pro tags (an install with a cooker or a past cook gets Pro by itself). Both
   templates, the email and "Reply with a code", are in `docs/proposals/2026-11-30-tester-email.md`.
-- **5. The license test on your phone (T-121), about 20 minutes.** The steps are under "Testing needed from
+- **4. The license test on your phone (T-121), about 20 minutes.** The steps are under "Testing needed from
   you".
-- **6. After day 14 (about 2026-12-10) and beta.3 approved: apply for production.**
+- **5. After day 14 (about 2026-12-10) and beta.3 approved: apply for production.**
+- **6. Promote 0.3.1-beta.3 to production (never beta.2), then the launch day items (T-122):** the APKs come
+  off GitHub with your yes, the site's button goes to the store link, and the two Gear pictures are taken
+  from the final build (`docs/RELEASING.md` 5c).
 
 ### Later (0.4.0 and up)
 
@@ -101,6 +108,8 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] The tester email draft reworded: no `[CODE]` line; a tester who sees Pro tags replies and Jason sends a code (Claude)
 - [x] `npm run snyk:monitor` once more, 9:04 AM, so Snyk's snapshot has the new lockfile: exit 0, 27 snapshots (Claude)
 - [x] The tester email split in two: the main email, and "Reply with a code" with the redeem steps and a `[CODE]` placeholder (Claude)
+- [x] The new bank account is verified and is the payout account; it comes off Waiting on Jason (Jason)
+- [x] Waiting on Jason gone over with the reviewer in Play Console: the store listing and the promo codes CSV added to the 2026-12-08 item, the `v0.3.1-beta.3` tag to the send for review item, a last item for the promotion to production and T-122; T-120 in TASKS matches (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
@@ -118,8 +127,8 @@ Read this first. It supersedes the restart section below where they differ (ther
 What Jason and the reviewer did in Play Console on 2026-12-01:
 
 - **Payments profile:** it already existed (Individual, US), so it blocked nothing. Jason added a new bank
-  account for payouts; it waits on Google's test deposit, then he verifies it and makes it the payout
-  account. No account digits in the repo.
+  account for payouts; it is verified and is the payout account (done 2026-12-01). No account digits in the
+  repo.
 - **0.3.1-beta.3 (301303):** uploaded and saved on Closed testing - Alpha with the 421-character notes;
   301302 is not included. Not sent for review: Publishing overview shows 1 change not submitted. Play lists
   13 permissions: beta.2's 11 plus `ACCESS_NETWORK_STATE` and `BILLING` (`CHECK_LICENSE` was already there).
