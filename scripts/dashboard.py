@@ -769,7 +769,7 @@ def render() -> str:
     rm = re.search(r"\*\*(0\.3\.0 was released[^*]+)\*\*", read("docs/ROADMAP.md"))
     shipped["intro"] = (rm.group(1) + ".") if rm else "Released."
     rows_rel = [shipped] + rels + ([unplaced] if unplaced["ids"] else [])
-    h.append('<details class="sec" open><summary>Releases at a glance</summary><div class="body">')
+    h.append('<details class="sec"><summary>Releases at a glance</summary><div class="body">')
     for r in rows_rel:
         c = {k: 0 for k in STATUS_ORDER}
         for tid in r["ids"]:

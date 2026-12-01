@@ -117,7 +117,9 @@ const PARSE = `tests = d.handoff_tests(text)\n`;
 
 test('a wrapped field value is joined to the line it continues', () => {
   const f = JSON.parse(py(`${PARSE}print(json.dumps(tests[0]["fields"]))`, TESTS));
-  assert.deepEqual(f.When, ['after beta.3 is live on the closed track (T-120), with your Google account under License testing.']);
+  assert.deepEqual(f.When, [
+    'after beta.3 is live on the closed track (T-120), with your Google account under License testing.',
+  ]);
   assert.deepEqual(f['Not yours'], ['the fake states and the locked reboot: done on the emulators, all pass.']);
 });
 
@@ -132,10 +134,18 @@ test('the summary shows only the time; the rest of Minutes is its own line', () 
   const cards = html.split('<details').slice(1);
   assert.match(cards[0], /<span class="sub">\(about 20 minutes of your time\)<\/span><\/summary>/);
   assert.match(cards[0], /<div class="sub">on your phone\. Claude lists each step first\.<\/div>/);
-  assert.match(cards[0], /When: after beta\.3 is live on the closed track \(T-120\), with your Google account under License testing\./);
+  assert.match(
+    cards[0],
+    /When: after beta\.3 is live on the closed track \(T-120\), with your Google account under License testing\./,
+  );
   assert.match(cards[0], /<li>the fake states and the locked reboot: done on the emulators, all pass\.<\/li>/);
   assert.match(cards[1], /\(5 min of your time\)/);
   assert.doesNotMatch(cards[1], /minutes/);
   assert.equal((cards[1].match(/<div class="sub">/g) || []).length, 1, 'only the When line');
   assert.match(cards[2], /\(\? of your time\)/);
+});
+
+test('Releases at a glance starts folded, like the other sections below Today (CLAUDE.md)', () => {
+  const html = py('print(d.render())');
+  assert.match(html, /<details class="sec"><summary>Releases at a glance<\/summary>/);
 });
