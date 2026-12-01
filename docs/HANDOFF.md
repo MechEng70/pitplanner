@@ -33,8 +33,8 @@ the Next line.
   local branch `pro-privacy` (`cfcf877`, two commits), not merged and not pushed. On your word that day
   Claude sets its effective date to that day, merges it to `main` and pushes, which puts it live.
 - **4. The day Google approves beta.3: the tester email,** without codes. A code goes to any tester who
-  replies that they see Pro tags (an install with a cooker or a past cook gets Pro by itself). The draft is
-  `docs/proposals/2026-11-30-tester-email.md`.
+  replies that they see Pro tags (an install with a cooker or a past cook gets Pro by itself). Both
+  templates, the email and "Reply with a code", are in `docs/proposals/2026-11-30-tester-email.md`.
 - **5. The license test on your phone (T-121), about 20 minutes.** The steps are under "Testing needed from
   you".
 - **6. After day 14 (about 2026-12-10) and beta.3 approved: apply for production.**
@@ -99,6 +99,8 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] Jason's yes to the lockfile bump: `npm update cross-spawn ws` (`cross-spawn` 7.1.2, `ws` 7.5.14), only `package-lock.json` changed (`d62e687`); the beta.3 bundle searched, neither package is in it; the gate passed all six steps (Claude)
 - [x] Main pushed once, after the gate passed (Claude)
 - [x] The tester email draft reworded: no `[CODE]` line; a tester who sees Pro tags replies and Jason sends a code (Claude)
+- [x] `npm run snyk:monitor` once more, 9:04 AM, so Snyk's snapshot has the new lockfile: exit 0, 27 snapshots (Claude)
+- [x] The tester email split in two: the main email, and "Reply with a code" with the redeem steps and a `[CODE]` placeholder (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents

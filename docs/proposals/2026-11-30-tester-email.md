@@ -1,13 +1,15 @@
 # Tester email for the day 0.3.1-beta.3 is approved (draft, 2026-11-30; reworded 2026-12-01)
 
-Jason sends this the day Google approves 0.3.1-beta.3 on the closed track. It goes without codes (Jason,
-2026-12-01): a tester who sees Pro tags after the update replies, and Jason sends that tester a code. The
-codes are made in Play Console for `pitplanner_pro`; Jason keeps them outside the repo. Never put a code in
-this file.
+Two templates. Jason sends the first the day Google approves 0.3.1-beta.3 on the closed track. It goes without
+codes (Jason, 2026-12-01): a tester who sees Pro tags after the update replies, and Jason answers with the
+second, "Reply with a code".
 
-Check before sending: the redeem steps below are how the app is built, and they are tried for real in the
-license test (TASKS T-121, "redeem a promo code on a fresh install"). If that test finds a different step,
-change the redeem paragraph to match.
+The codes are made in Play Console for `pitplanner_pro`; Jason keeps them outside the repo. `[CODE]` in the
+second template is a placeholder: never put a real code in this file.
+
+Check before sending: the redeem steps in the second template are how the app is built, and they are tried
+for real in the license test (TASKS T-121, "redeem a promo code on a fresh install"). If that test finds a
+different step, change them to match.
 
 ## The email
 
@@ -22,7 +24,21 @@ If you'd already set up the app, Pro should already be on. To check, open Gear a
 
 If Pit Planner shows Pro tags after the update, reply to this email and I'll send you a code.
 
-To use it, go to Gear > Pit Planner Pro > Redeem a code. That opens Google Play. Enter the code there, then go back to Pit Planner. If Pro still isn't on, tap Restore purchase on the same sheet.
-
 Tell me if anything looks off.
+```
+
+## Reply with a code
+
+Jason sends this to a tester who asks. One code per tester, in place of `[CODE]`.
+
+Subject: Your Pit Planner Pro code
+
+```
+Here's your code for Pit Planner Pro:
+
+[CODE]
+
+To use it, go to Gear > Pit Planner Pro > Redeem a code. That opens Google Play. Enter the code there, then go back to Pit Planner.
+
+If Pro still isn't on, tap Restore purchase on the same sheet.
 ```
