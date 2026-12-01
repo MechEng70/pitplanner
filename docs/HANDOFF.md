@@ -127,7 +127,15 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] The review page with both sets published: https://claude.ai/artifact/RBhQhMuBe3JdRVtxFs67Ms (Claude)
 - [x] Dashboard: the sub-lines of a Waiting on Jason item show as a list; tests failing first, the gate passed (`fea89ba`), local (Claude)
 - [x] Fixes on the proposals branch before Jason's sitting, 9:41 AM to 9:50 AM (two Opus agents in the branch's worktree, the main session committed): picture 07 at 12:56 PM with every time from the engine, the late-tap card titled "Check the brisket's pull time", M7 with the reviewer's agreement, the new M38, 01 with the shorter line and 01b as the alternative; ha-21, ha-22 and the ha-26 row retaken for Home Assistant as Pro and "Will connect to ...", the new H28; T-044's merge rule and T-085's migration note in TASKS (`ca356d9`, `8860aa9`); the review page updated (Claude)
-- [ ] Jason's answers to M1 to M38 and H1 to H28; then his word on merging the branch (Jason)
+- [x] Jason's answers to M1 to M38 and H1 to H28: all as recommended, with four changes on the 0.3.2 list (M1, M7, M32 and M33, M35) and notes on H3, H21, H22, H13 and H28 (Jason)
+- [x] 24-hour clock checked: every time the app shows goes through `fmtTime` (`src/lib/format.ts`), always AM/PM, whatever the phone's setting; the system time dialog and Android's own notification time follow the phone; shared plans carry `serveAt` as an ISO 8601 instant, not text. New task T-123 (0.3.2) (Claude)
+- [x] The answers recorded on the proposals branch (`fd7c756`): an "Answers" part at the top of both review files with what is left open, Decided blocks in T-084, T-085, T-088 and T-042 to T-050, SPEC sections 1, 3, 5, 7, 9 and 14, ROADMAP; new tasks T-123 (24-hour clock, 0.3.2) and T-124 (Pro texts name Home Assistant, 0.4.0) (Claude, one Opus agent)
+- [ ] The 0.3.2 build on stacked branches off the proposals branch, one Opus agent after another (they share `src/lib/cook.ts`, `src/lib/store.tsx` and `CookScreen.tsx`): T-123, T-088, T-084, T-085; tests failing first, the gate on each branch; nothing merged to main, nothing pushed; they merge after beta.3 is approved, on Jason's word (Claude)
+- [ ] Jason's word on merging the proposals branch and the 0.3.2 branches (Jason)
+- [ ] Home Assistant, after the 0.3.2 agents finish and not at the same time as them (memory): on the parked T-044 branch swap the real host name in its three test files for `homeassistant.local` or `192.168.1.20`, squash it to one commit, and search that the name is nowhere in its history; then build T-045 on top, with Jason's H answers as recorded; nothing to main, no push (Jason's yes, 2026-12-01) (Claude)
+- [ ] Emulator session for the connect sheet: tell Jason first (he closes FreeCAD and Teams); the emulator's window on his screen at 115%, the connect sheet open, then the beep; Jason pastes a token he made for this test as the pitplanner user and deletes it in Home Assistant afterwards; cover the https name, the LAN IP, a wrong token and the found sensors; pictures in `tools/device/out/ha-emulator-2026-12-01/` (Claude, then Jason)
+- [ ] The throwaway-token Disconnect test (no build), any time Jason is free; afterwards he confirms in Home Assistant that the token is gone (Jason, with Claude)
+- [ ] First install on Jason's phone: only for the .local test, with every step listed and his yes first (Jason)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
@@ -136,6 +144,7 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
+| build T-123 | Opus 5.5 | T-123, clock times follow the phone's 24-hour setting; branch `build-0.3.2-t123-clock` off the proposals branch, worktree `.claude/worktrees/t123-clock`; first of the 0.3.2 stack | 2026-12-01 10:14 AM | | running | `modules/pit-alarms/`, `src/platform/`, `src/lib/format.ts`, `src/lib/cookView.ts` (two time helpers), `src/screens/shared/AlertChecks.tsx`, the app start wiring, their tests |
 
 
 ## Added Tuesday 2026-12-01: the Play Console steps are done; the rest waits until about 2026-12-08
@@ -183,9 +192,11 @@ on disk). Four commits: `80760b0`, the 0.3.2 mockups and draft wording for T-084
 `8860aa9`, the fixes after the reviewer's look. One review page holds both sets, numbered M1 to M38 and H1
 to H28: https://claude.ai/artifact/RBhQhMuBe3JdRVtxFs67Ms. Its build script is not in the repo.
 
-- **Home Assistant is Pro (Jason, 2026-12-01).** Before that it was written only in
-  `docs/proposals/2026-11-23-pro-version.md`; SPEC and the Pro plan of 2026-11-30 do not say it yet. H28
-  asks what a free user gets from the locked row.
+- **Home Assistant is Pro: Jason's decision of 2026-11-30, first said 2026-11-20** (corrected by Jason on
+  2026-12-01; an earlier line here dated it 2026-12-01). Until 2026-12-01 the repo had it only in
+  `docs/proposals/2026-11-23-pro-version.md`; SPEC section 14 gets it on the proposals branch. H28 is
+  answered: a free user's tap on the locked row opens the Pro upgrade sheet with the lead line "Home
+  Assistant is a Pro feature."
 - **T-088's picture (07) is at 12:56 PM, after Not yet on the brisket's pull check, as the reviewer asked.**
   The record's case (2026-11-19) was Not yet at 8:50 AM on the wrap check: "Check the brisket" is the wrap
   check's title, the pull check is "Check tenderness". Both give the same afternoon in the engine (pull
