@@ -97,7 +97,7 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] "Releases at a glance" starts folded, with a test failing first (`8279584`); the agent's worktree and branch removed (Claude)
 - [ ] The gate on main: steps 1 to 5 pass (the first run failed step 4 on 14 Jest 5 s timeouts, the known first-run flake; the second run passed 1234 tests). Step 6 fails on 4 Snyk findings new today, all in build tools that are not in the APK: `cross-spawn` 7.0.6 (2 critical, 1 high; fixed in 7.1.1) and `ws` 7.5.13 (1 high; fixed in 7.5.14), both through Expo CLI, Metro and React Native's dev tools. Not fixed: it needs a lockfile change and Jason's yes (Claude, then Jason)
 - [ ] Push main once (`1bb9f85`, `23cc3b2`, `abe0eec`, `8279584` and the docs after them): held until the gate passes or Jason says push anyway (Jason)
-- [ ] The tester email draft reworded for "no codes, a code on request" (it still has `[CODE]`) (Claude)
+- [x] The tester email draft reworded: no `[CODE]` line; a tester who sees Pro tags replies and Jason sends a code (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
@@ -120,6 +120,8 @@ What Jason and the reviewer did in Play Console on 2026-12-01:
 - **0.3.1-beta.3 (301303):** uploaded and saved on Closed testing - Alpha with the 421-character notes;
   301302 is not included. Not sent for review: Publishing overview shows 1 change not submitted. Play lists
   13 permissions: beta.2's 11 plus `ACCESS_NETWORK_STATE` and `BILLING` (`CHECK_LICENSE` was already there).
+  Verified in Play: the reviewer checked both builds in Play Console's bundle explorer (301302: 11;
+  301303: 13, the two new ones `ACCESS_NETWORK_STATE` and `BILLING`).
 - **`pitplanner_pro`:** Active. Purchase option `pro-buy`, Buy, marked Backwards compatible by Play, USD 4.99,
   United States only (all other regions unavailable).
 - **Promo codes:** promotion "Pro for closed testers 2026-12", 25 one-time codes, valid to 2027-11-30. Jason
