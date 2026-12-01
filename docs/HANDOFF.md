@@ -116,6 +116,8 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] `scripts/usage_count.py`, tests failing first: USAGE's "Time and tokens" recounted from the first commit (input, cache write, cache read and output apart; weekly rows); the headline on the dashboard under Usage; the Usage log's tables show again (`c5bb120`) (Claude)
 - [x] The gate passed all six steps on `c5bb120`; main pushed (Claude)
 - [x] Jason's answers: beta.3 goes to production as built and the Gear pictures stay (RELEASING 5c, Waiting item 6); the usage headline in CLAUDE.md; Waiting item 1 in five sub-lines (Claude)
+- [x] `v0.3.1-beta.3` tagged on `73f82eb`, local only; the tag is pushed on review day with Jason's yes; a beta.4, if needed, branches from it (Claude)
+- [ ] Two Opus agents, docs and pictures only, started 9:23 AM: 0.3.2 mockups (T-084, T-085, T-088) and the 0.4.0 Home Assistant review page; then one branch (not main) and one review page; nothing to main and nothing pushed until Jason says so (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
@@ -124,6 +126,8 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
+| mockups-0.3.2 | Opus 5.5 | 0.3.2 mockups and draft wording: T-084, T-085, T-088 (docs and pictures only; not merged to main) | 2026-12-01 9:23 AM | | running | `docs/proposals/0.3.2-mockups/` |
+| ha-review | Opus 5.5 | 0.4.0 Home Assistant review page: 20 mockups, 15 plus 5 questions, T-044's six choices (docs only; not merged to main) | 2026-12-01 9:23 AM | | running | `docs/proposals/2026-12-01-ha-review.md`, `docs/proposals/2026-12-01-ha-review/` |
 
 
 ## Added Tuesday 2026-12-01: the Play Console steps are done; the rest waits until about 2026-12-08
