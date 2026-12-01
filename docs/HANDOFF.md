@@ -1,4 +1,4 @@
-# Handoff (2026-12-01, 9:02 AM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; `pitplanner_pro` is active; 25 promo codes made; the rest waits until about 2026-12-08, in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; the gate passes after a lockfile bump for 4 Snyk findings new today in build tools (`cross-spawn`, `ws`); `main` is pushed; no GitHub releases; T-039 held)
+# Handoff (2026-12-01, 9:18 AM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; `pitplanner_pro` is active; 25 promo codes made; the rest waits until about 2026-12-08, in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; the gate passes after a lockfile bump for 4 Snyk findings new today in build tools (`cross-spawn`, `ws`); `main` is pushed; no GitHub releases; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
@@ -110,6 +110,8 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] The tester email split in two: the main email, and "Reply with a code" with the redeem steps and a `[CODE]` placeholder (Claude)
 - [x] The new bank account is verified and is the payout account; it comes off Waiting on Jason (Jason)
 - [x] Waiting on Jason gone over with the reviewer in Play Console: the store listing and the promo codes CSV added to the 2026-12-08 item, the `v0.3.1-beta.3` tag to the send for review item, a last item for the promotion to production and T-122; T-120 in TASKS matches (Claude)
+- [x] `scripts/usage_count.py`, tests failing first: USAGE's "Time and tokens" recounted from the first commit (input, cache write, cache read and output apart; weekly rows); the headline on the dashboard under Usage; the Usage log's tables show again (`c5bb120`) (Claude)
+- [x] The gate passed all six steps on `c5bb120`; main pushed (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
@@ -153,6 +155,10 @@ Also on 2026-12-01: `npm run snyk:monitor` ran (exit 0, 27 snapshots, `1bb9f85`)
 have reached your monthly limit of 200 private tests", so the count had not reset by 8:44 AM on the 1st. The
 dashboard's Testing card keeps wrapped lines whole (`23cc3b2`) and "Releases at a glance" starts folded
 (`8279584`).
+
+Usage count (2026-12-01): `python3 scripts/usage_count.py --write` recounts USAGE's "Time and tokens" from
+the commits and this project's transcripts (`c5bb120`); the dashboard shows its headline under Usage. Rerun
+it when the numbers are wanted; it is not part of the gate or the timer.
 
 **Snyk, 2026-12-01: 4 findings new that day, fixed the same morning with a lockfile bump (`d62e687`).** At
 8:54 AM the gate went red at step 6: Snyk Open Source reported 4 findings that were not there on 2026-11-30,

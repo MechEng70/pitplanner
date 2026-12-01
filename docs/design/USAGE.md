@@ -35,16 +35,17 @@ the first table and the "Time and tokens" section.
 | Jason's evening answers | Fable 5.2 | main | 2026-11-30 19:22 | 2026-11-30 19:35 | S | 10 | n/a | 22 | n/a | wide open (22% vs 100% budget, day 7; 5-hour under 70%) | Four guide pictures from the release APK, the privacy branch in the site repo (local), Data safety with Diagnostics, the tester email, Waiting on Jason in his order; no agents |
 | Jason's later answers | Fable 5.2 | main | 2026-11-30 19:36 | 2026-11-30 19:45 | S | 12 | n/a | 23 | n/a | wide open (23% vs 100% budget, day 7; 5-hour under 70%) | RELEASING 5c (Gear pictures at the final release), privacy page's Children and Deleting lines on the local branch, beta.2 approved recorded; docs only, no agents |
 | Snyk monitor; the dashboard's Testing card and fold; HANDOFF for the Play steps of 2026-12-01; the lockfile bump | Fable 5.2 main; agent: Opus x1 | main + 1 agent | 2026-12-01 08:43 | 2026-12-01 09:02 | S | 2 | 6 | 0 | 1 | wide open (0% vs 20% budget, day 1; 5-hour under 70%) | Monitor exit 0, 27 snapshots; agent 93 s, about 80k tokens, two files; three gate runs (step 4 flake; step 6 red on 4 new Snyk findings in cross-spawn and ws; green after `npm update cross-spawn ws`); tester email reworded; pushed |
+| Waiting on Jason after the Play Console review; the tester email in two templates; `scripts/usage_count.py` and the recount | Fable 5.2 | main | 2026-12-01 09:04 | 2026-12-01 09:18 | M | 7 | 11 | 1 | 2 | wide open (1% vs 20% budget, day 1; 5-hour under 70%) | Second snyk:monitor (exit 0); counter with 9 tests and 3 dashboard tests, failing first; a regression fixed (the section heading took the whole section); one gate run, green; pushed; no agents |
 
-## Time and tokens (counted 2026-12-01 09:14 by `scripts/usage_count.py`)
+## Time and tokens (counted 2026-12-01 09:18 by `scripts/usage_count.py`)
 
 From the first commit to now, Pit Planner only. Rerun: `python3 scripts/usage_count.py --write`. Transcripts: main and subagent files, one count per message id. Active time skips gaps over 15 min. Git hours: commits within 2 h form a block, plus 30 min. Local time. A day is 24 hours. Sessions are main transcript files that hold replies of their own.
 
 | Measure | Value |
 |---|---|
-| Calendar time | 19 d 23 h 46 min, from the first commit (2026-11-11 09:28) to 2026-12-01 09:14 |
-| Git-estimated hours | 3 d 8 h 58 min (80 h 58 min) in 25 blocks on 14 days, 499 commits |
-| Main thread active | 2 d 19 h 24 min (67 h 24 min) in 35 sessions |
+| Calendar time | 19 d 23 h 49 min, from the first commit (2026-11-11 09:28) to 2026-12-01 09:18 |
+| Git-estimated hours | 3 d 9 h 4 min (81 h 4 min) in 25 blocks on 14 days, 500 commits |
+| Main thread active | 2 d 19 h 27 min (67 h 27 min) in 35 sessions |
 | Agents active | 0 d 17 h 27 min (17 h 27 min) in 113 agent runs; agents overlap, so this is more than time on the clock |
 | Tokens, main and agents | 2.33B: input 22.3K, cache write 41.15M, cache read 2.28B, output 9.96M |
 
@@ -54,7 +55,7 @@ Tokens by model. Input is new text sent, cache write is text stored for reuse, c
 |---|---|---|---|---|---|---|
 | Main | Fable 5.2 | 9.7K | 14.44M | 1.35B | 4.28M | 1.37B |
 | Main | Opus 5.5 | 4.1K | 7.28M | 408.37M | 1.75M | 417.41M |
-| Main | all models | 13.7K | 21.72M | 1.76B | 6.03M | 1.79B |
+| Main | all models | 13.7K | 21.73M | 1.76B | 6.03M | 1.79B |
 | Agents | Fable 5.2 | 1.7K | 4.78M | 103.93M | 1.15M | 109.86M |
 | Agents | Opus 5.5 | 5.5K | 8.60M | 374.73M | 2.28M | 385.61M |
 | Agents | Sonnet 5.5 | 1.3K | 5.89M | 41.72M | 482.3K | 48.09M |
@@ -67,7 +68,7 @@ Tokens by model. Input is new text sent, cache write is text stored for reuse, c
 | 2026-11-09 | 145 commits, git 35 h 6 min, 21 sessions, main 31 h 38 min, agents 2 h 40 min in 23 runs, 725.30M tokens |
 | 2026-11-16 | 248 commits, git 32 h 43 min, 10 sessions, main 26 h 36 min, agents 12 h 19 min in 73 runs, 1.17B tokens |
 | 2026-11-23 | 45 commits, git 3 h 6 min, 2 sessions, main 2 h 25 min, agents 0 h 46 min in 6 runs, 126.69M tokens |
-| 2026-11-30 (so far) | 61 commits, git 10 h 3 min, 2 sessions, main 6 h 43 min, agents 1 h 40 min in 11 runs, 307.42M tokens |
+| 2026-11-30 (so far) | 62 commits, git 10 h 8 min, 2 sessions, main 6 h 47 min, agents 1 h 40 min in 11 runs, 308.41M tokens |
 | Oldest transcript | 2026-11-11 09:05 |
 | First commit | 2026-11-11 09:28 |
 | Retention | cleanupPeriodDays set to 365 |
