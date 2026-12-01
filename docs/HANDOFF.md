@@ -1,11 +1,11 @@
-# Handoff (2026-11-30, 7:39 PM: 0.3.1-beta.3 (301303) is built, verified and checked on the emulators, with Pro; not uploaded; Jason's Play steps are listed in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; no GitHub releases; T-039 held)
+# Handoff (2026-12-01, 8:52 AM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; `pitplanner_pro` is active; 25 promo codes made; the rest waits until about 2026-12-08, in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; no GitHub releases; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** Jason, in Play Console: payments profile, upload the 0.3.1-beta.3 bundle (not sent), create and activate `pitplanner_pro`, promo codes, then send for review and say the word for the privacy branch; snyk monitor on 2026-12-01.
+- **Next:** Jason, around 12-08: license testing, Data safety, content rating, then send beta.3 for review (uploaded and saved, not sent; pitplanner_pro active; 25 promo codes made).
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -16,31 +16,29 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 ### Waiting on Jason
 
-Only what blocks 0.3.1 (beta.3 and production) and needs Jason (Jason, 2026-11-30). Most urgent first; the
-dashboard shows the first five and folds the rest. Remove an item when it is settled. Anything for 0.4.0 or
-later goes in "Later" below. Anything with nothing for Jason to do goes under Today or the Next line.
+Only what blocks 0.3.1 (beta.3 and production) and needs Jason (Jason, 2026-11-30). In Jason's order
+(2026-12-01); the dashboard shows the first five and folds the rest. Remove an item when it is settled.
+Anything for 0.4.0 or later goes in "Later" below. Anything with nothing for Jason to do goes under Today or
+the Next line.
 
-- **1. Payments profile in Play Console.** Needed before a paid product can be made. Tell Claude when it is
-  set up.
-- **2. Upload 0.3.1-beta.3 to the closed track, but do not send it for review yet:**
-  `release/pitplanner-0.3.1-beta.3.aab` (version code 301303, SHA-256
-  `13c940b376e95002c69af9b86ed2519f241b9625af36dc694469e524d8400c52`). The Play text (421 characters) is in
-  `docs/release-notes/0.3.1-beta.3.md`. Play will show two new permissions: `com.android.vending.BILLING`
-  and `ACCESS_NETWORK_STATE`. Play offers products only after it has seen a build with billing.
-- **3. Create and activate the product `pitplanner_pro`:** name "Pit Planner Pro", description "All foods
-  and every smoker in the picker. One payment, no subscription.", $4.99, United States, with a "backwards
-  compatible" purchase option, or the app sees no price. Steps: `docs/RELEASING.md` 7b.
-- **4. One promo code per tester** for `pitplanner_pro`.
-- **5. Send 0.3.1-beta.3 for review, and say the word for the privacy policy.** Before sending: the Data
-  safety form (answers in `docs/proposals/2026-11-30-pro-plan.md`, "Data safety form": Purchase history and
-  Diagnostics, each collected, not shared, required, for App functionality). The privacy change is
-  committed in `~/Documents/git/pitplanner-site` on the local branch `pro-privacy` (`cfcf877`, two commits), not merged
-  and not pushed. On your word that day Claude sets its effective date to that day, merges it to `main` and
-  pushes, which puts it live.
-- **6. The tester email, the day Google approves beta.3:** the draft is
-  `docs/proposals/2026-11-30-tester-email.md`; put each tester's code in place of `[CODE]`.
-- **7. The license test on your phone (T-121), about 20 minutes:** needs your Google account under License
-  testing in Play Console. The steps are under "Testing needed from you".
+- **1. Verify the new bank account and make it the payout account,** when Google's test deposit arrives. It
+  blocks nothing.
+- **2. Around 2026-12-08, in Play Console:** License testing (your own account only); the Data safety form
+  (Purchase history and Diagnostics: each collected, not shared, required, for App functionality; the answers
+  are in `docs/proposals/2026-11-30-pro-plan.md`, "Data safety form"); the content rating redone for in-app
+  purchases.
+- **3. Send 0.3.1-beta.3 for review from Publishing overview, and say the word for the `pro-privacy` branch
+  the same day.** The build (301303) is uploaded and saved on Closed testing - Alpha; Publishing overview
+  shows 1 change not submitted. The privacy change is committed in `~/Documents/git/pitplanner-site` on the
+  local branch `pro-privacy` (`cfcf877`, two commits), not merged and not pushed. On your word that day
+  Claude sets its effective date to that day, merges it to `main` and pushes, which puts it live.
+- **4. The day Google approves beta.3: the tester email,** without codes. A code goes to any tester who
+  replies that they see Pro tags (an install with a cooker or a past cook gets Pro by itself). The draft is
+  `docs/proposals/2026-11-30-tester-email.md`.
+- **5. The license test on your phone (T-121), about 20 minutes.** The steps are under "Testing needed from
+  you".
+- **6. After day 14 (about 2026-12-10) and beta.3 approved: apply for production.**
+
 ### Later (0.4.0 and up)
 
 Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here blocks 0.3.1.
@@ -70,8 +68,8 @@ T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done")
 #### License testing of Pro on the closed track (T-121)
 
 - **Minutes:** about 20, on your phone. Claude lists each step first.
-- **When:** after 0.3.1-beta.3 is live on the closed track and the product `pitplanner_pro` is active
-  (T-120), with your Google account under License testing.
+- **When:** after 0.3.1-beta.3 is live on the closed track, with your Google account under License testing
+  (around 2026-12-08). The product `pitplanner_pro` is active since 2026-12-01 (T-120).
 - **Do:**
   - Buy Pro with the test card; close and reopen the app; turn on airplane mode and reopen.
   - Refund the test purchase in Play Console, then open the app with network on.
@@ -87,48 +85,17 @@ T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done")
 - **Not yours:** the fake states, the upgrade from beta.2, a clean install and the locked reboot: done on
   the emulators, all pass.
 
-### Today (2026-11-30)
+### Today (2026-12-01)
 
-In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing for today. Nothing ran from
-2026-11-23 8:30 PM to today: Tuesday's T-104 and release and Friday's T-039 and Pro discussion did not happen.
+In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing for today.
 
-- [x] Usage check: 5-hour 1%, weekly 3% (budget 100%, day 7): wide open (Claude)
-- [x] Dashboard timer started (Claude)
-- [x] Jason's news recorded: beta.1 approved and live on Play; snackbar pictures fine; Pro decided for beta.3; T-039 held; "wrappe" at 130% added to T-108's "At merge" (Claude)
-- [x] T-104: the portrait plugin, tests failing first; the gate passed (`70dfbeb`) (Claude)
-- [x] Memory for the release build: Jason closed apps (10.5 GB available, then 18.7 GB) (Jason)
-- [x] 0.3.1-beta.2 (301302): the APK, the bundle, `--verify` on both; only the two foreground service permissions are new; portrait is not required (Claude)
-- [x] Emulator, release APK: upgrade from beta.1, a test alert, a real step and Done on the lock screen, locked reboot PASS 6 of 6 (Claude)
-- [x] No GitHub releases from now on (Jason): RELEASING, the release notes and HANDOFF say so (Claude)
-- [x] The guide's lock-screen picture re-shot on the lock screen with the clock (the first take, the opened panel, turned down by Jason) (Claude)
-- [x] The Play foreground service video: `release/pitplanner-0.3.1-beta.2-fgs-demo.mp4` (Claude)
-- [x] Cleanup inventory, approved by Jason, then done: 528.7 MB freed, 53 tracked files removed, two `release/` folders held (Claude)
-- [x] Phone check of beta.2 on the OnePlus: the tone loops, the buzz repeats, also on silent and Do Not Disturb (Jason)
-- [x] 0.3.1-beta.2 uploaded to Play's closed track, in Google's review since about 10:35 AM; Play counts 7 more tablets, 2 TVs and 18 car devices, none lost (Jason)
-- [x] Jason's five answers: the two `release/` folders deleted, the emulator's test cook discarded, the guide line added, T-109 added, `v0.3.1-beta.2` tagged on `6e27280`, `main` and the tag pushed (Claude)
-- [x] Waiting on Jason cut to what blocks 0.3.1; "Later (0.4.0 and up)" folded on the dashboard, with a test (Claude)
-- [x] Docs and the restart section; dashboard timer stopped (Claude)
-- [x] Afternoon decisions recorded: Waiting cut to 0.3.1, T-090 to Later, the bug card removed, the T-099 wording final, 0.3.1-beta.3 is the launch build, T-084, T-085, T-088 and the 130% layout to 0.3.2 (Claude)
-- [x] T-089 merged, gate passed, pushed (`f955b78`); its worktree and branch removed (Claude)
-- [x] T-108 merged with its "At merge" items (SPEC, the label shown whole or not at all, the engine suite's window test), gate passed, pushed (`015e775`); pictures at 115% and 130% on the review page (Claude)
-- [x] Pro mockups: nine states at 115% and 130% (Opus agent, 10:55 to 11:04; merged `18cd75e`) (Claude)
-- [x] The Pro plan (`docs/proposals/2026-11-30-pro-plan.md`), tasks T-110 to T-122, the review page (Claude)
-- [x] Jason's answers to the plan's 21 questions: yes to all recommended, with three changes (INTERNET only if the merged manifest is free of it; the address question settled; "Every food: ...") (Jason)
-- [x] Jason's look at the T-108 pictures on the review page: approved, T-108 done (Jason)
-- [x] Built 0.3.1-beta.3's tasks: T-109 to T-119 merged one at a time, the gate after each (ten agents in two waves, five at once; T-112 and T-113 by the main session); gate green on main (Claude)
-- [x] Jason's yes to deleting `engine/update.test.ts` (an agent's delete had been denied in its session) (Jason)
-- [x] Jason's answers: push main; Internet stays; Data safety declares Purchase history; the privacy policy patch drafted for the site repo, not applied (Claude)
-- [x] Step 1: the dev build rebuilt; the `pro` and `plan` rig checks pass at 115% and 130%; every Pro state pictured; T-109's tile holds "11:10 PM" on one line (`8686b8c`) (Claude)
-- [x] Step 2: an install with data is Pro, a clean install is free, on the dev build and on the release build; three rig taps fixed (they landed on pinned buttons); setup, gear, cook-finished, plan-sheets, cook and food-details pass at both sizes (`70e1aab`) (Claude)
-- [x] Step 4: the guide's three Pro pictures and a new Gear picture; the 0.3.1-beta.3 release notes, Play text 421 characters (`73f82eb`) (Claude)
-- [x] Step 5: 0.3.1-beta.3 (301303) built from `73f82eb`: APK and bundle, `--verify` on both; two permissions added against beta.2 (`com.android.vending.BILLING`, `ACCESS_NETWORK_STATE`), none removed; the emulator upgrade from beta.2 comes up with Pro on (Claude)
-- [x] Step 3: the locked-reboot test with the wings plan on the beta.3 APK: PASS 6 of 6 (first try stopped at its 20 minute guard; serve brought 3 minutes nearer, T-100) (Claude)
-- [x] Jason's answers (evening): four guide pictures retaken from the release APK (the two lists as a free install sees them, with Pro tags; the two Gear pictures with the version line 0.3.1-beta.3); the privacy change with his two edits on the site repo's local branch `pro-privacy`, not pushed; Data safety also declares Diagnostics; the tester email drafted; Waiting on Jason in his order (Claude)
-- [x] 0.3.1-beta.2 approved by Google and published on the closed track (Jason's news)
-- [x] The built Pro screens looked at by Jason and the reviewer (Jason)
-- [x] Jason's later answers: the two Gear pictures are retaken with the final 0.3.1 build (RELEASING 5c); the privacy page's Children and Deleting your data lines reworded on `pro-privacy`, still local (Claude)
-- [ ] The Play steps, in the order under Waiting on Jason (Jason)
-- [x] 2026-12-01, not before: `npm run snyk:monitor`, once: run 2026-12-01 8:44 AM, exit 0, 27 project snapshots uploaded (the root npm project and 26 Gradle projects), no vulnerabilities listed; Snyk still printed "You have reached your monthly limit of 200 private tests" at the end, so the count had not reset by then (Claude)
+- [x] Usage check: 5-hour 2%, weekly 0% (budget 20%, day 1): wide open (Claude)
+- [x] `npm run snyk:monitor`, once: exit 0, 27 snapshots uploaded, no vulnerabilities listed; Snyk still printed its monthly limit line (`1bb9f85`) (Claude)
+- [x] Play Console steps: the payments profile checked (it already existed), 0.3.1-beta.3 uploaded and saved, not sent, `pitplanner_pro` active, 25 promo codes made (Jason)
+- [x] This HANDOFF update: Waiting on Jason in six items, the Next line, Today, the 2026-12-01 section (Claude)
+- [x] The dashboard fix agent: the Testing card keeps wrapped lines whole and shows "about 20 minutes of your time" (Opus agent, 8:47 to 8:49 AM; on main as `23cc3b2`) (Claude)
+- [ ] "Releases at a glance" starts folded; the gate on main; push main once (Claude)
+- [ ] The tester email draft reworded for "no codes, a code on request" (it still has `[CODE]`) (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
@@ -138,6 +105,37 @@ Running agents only, one row each. A row is removed once the agent is done and i
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
 
+
+## Added Tuesday 2026-12-01: the Play Console steps are done; the rest waits until about 2026-12-08
+
+Read this first. It supersedes the restart section below where they differ (there: "It is not uploaded").
+
+What Jason and the reviewer did in Play Console on 2026-12-01:
+
+- **Payments profile:** it already existed (Individual, US), so it blocked nothing. Jason added a new bank
+  account for payouts; it waits on Google's test deposit, then he verifies it and makes it the payout
+  account. No account digits in the repo.
+- **0.3.1-beta.3 (301303):** uploaded and saved on Closed testing - Alpha with the 421-character notes;
+  301302 is not included. Not sent for review: Publishing overview shows 1 change not submitted. Play lists
+  13 permissions: beta.2's 11 plus `ACCESS_NETWORK_STATE` and `BILLING` (`CHECK_LICENSE` was already there).
+- **`pitplanner_pro`:** Active. Purchase option `pro-buy`, Buy, marked Backwards compatible by Play, USD 4.99,
+  United States only (all other regions unavailable).
+- **Promo codes:** promotion "Pro for closed testers 2026-12", 25 one-time codes, valid to 2027-11-30. Jason
+  keeps the CSV outside the repo. Never put codes in the repo.
+- **Testers:** Play's dashboard on 2026-12-01 shows 12 testers opted in for 5 days continuously, so day 14
+  is about 2026-12-10.
+
+Jason's decisions (2026-12-01):
+
+- The rest waits until about 2026-12-08.
+- License testing gets only his own account.
+- The tester email goes without codes. A code goes to any tester who replies that they see Pro tags (an
+  install with a cooker or a past cook gets Pro by itself).
+- The `pro-privacy` branch stays local until the day beta.3 is sent for review.
+
+Also on 2026-12-01: `npm run snyk:monitor` ran (exit 0, 27 snapshots, `1bb9f85`). Snyk still printed "You
+have reached your monthly limit of 200 private tests", so the count had not reset by 8:44 AM on the 1st. The
+dashboard's Testing card keeps wrapped lines whole (`23cc3b2`) and "Releases at a glance" starts folded.
 
 ## Restart, thirty-fourth session (written Monday 2026-11-30, 6:55 PM; read this first)
 

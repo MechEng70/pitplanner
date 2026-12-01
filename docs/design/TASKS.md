@@ -5011,8 +5011,10 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 
 ### T-120 Play Console: the product, the store listing, the privacy policy and Data safety
 - **Jason (Mon 2026-11-30):** one-time $4.99, personal Play account, United States only.
-- **Status:** todo, 0.3.1-beta.3; Jason's hands, Claude's text. Blocked on: a build with billing uploaded to
-  the closed track (Play offers products only after it has seen the billing permission), question 14.
+- **Status:** waiting on Jason (around 2026-12-08: Data safety, the content rating redo, then send beta.3 for
+  review with the privacy policy; 0.3.1-beta.3). Done by Jason on 2026-12-01: 0.3.1-beta.3 (301303) uploaded
+  and saved on the closed track, not sent; `pitplanner_pro` Active (purchase option `pro-buy`, USD 4.99,
+  United States only). Was: todo, blocked on a build with billing uploaded to the closed track.
 - **Ready for it (Mon 2026-11-30, evening):** the bundle (T-121, "Before the upload"); the privacy policy
   change with Jason's edits (the Pro item; then Children and Deleting your data, reworded to match the
   Data safety form), committed in the site repo on the local branch `pro-privacy` (`cfcf877`, two commits),
@@ -5030,7 +5032,9 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Size and who:** Jason about 30 min in Play Console; the main session for the docs.
 
 ### T-121 License testing on the closed track, promo codes, the release steps
-- **Status:** todo, 0.3.1-beta.3. Blocked on: T-120 (Jason's upload and the product).
+- **Status:** waiting on Jason (License testing with his own account around 2026-12-08, then beta.3 live on
+  the closed track; 0.3.1-beta.3). Done by Jason on 2026-12-01: 25 promo codes made, kept outside the repo.
+  Was: todo, blocked on T-120 (Jason's upload and the product).
 - **Before the upload (Mon 2026-11-30, main session):** the release build 0.3.1-beta.3 (301303) from
   `73f82eb`: APK and bundle, `--verify` passes on both. Permissions against 0.3.1-beta.2: two added,
   `com.android.vending.BILLING` and `android.permission.ACCESS_NETWORK_STATE`; none removed; `INTERNET`
