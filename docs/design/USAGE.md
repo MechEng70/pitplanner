@@ -41,39 +41,40 @@ the first table and the "Time and tokens" section.
 | Jason's answers recorded; the 0.3.2 stack: T-123, T-088, T-084, T-085 | Fable 5.2 main; agents: Opus x8 runs | main + one agent at a time (docs agents alongside) | 2026-12-01 10:03 | 2026-12-01 11:23 | L | 26 | 52 | 4 | 9 | normal (4% vs 20% budget, day 1; 5-hour under 70%) | Three docs agents (answers, second answers, the Android docs read), four build agents one after another on stacked branches (they share cook.ts, store.tsx, CookScreen.tsx), the T-088 agent resumed once for the review; 8 gate runs, all green, one started on the wrong commit and stopped; build agents about 186k, 264k, 195k and 262k tokens |
 | Reviews and follow-ups on the stack (T-126, durations, rig), the pictures, the Pro cold-start check, the site, T-044 clean | Fable 5.2 main; agents: Opus x4 runs, Fable x1 (the Pro code read) | main + one agent at a time; none during emulator work after the crash | 2026-12-01 11:22 | 2026-12-01 14:05 | L | 52 (reset 11:40) | n/a | 9 | n/a | normal (9% vs 20% budget, day 1; 5-hour under 70%) | Emulator: dev build once, rig runs in 24-hour and 12-hour, 14 reboots on the release build, pictures; it died once under agents' test load. 6 more gate runs, all green. The site repo pushed on Jason's yes |
 | HA branch: T-045 to T-047 with review changes, the host name gate check, no redirects (native and JS), the emulator session with Jason, the one-tap kit fix | Fable 5.2 main; agents: Opus (builders, one at a time) | main + one agent at a time; none during emulator work | 2026-12-01 14:05 | 2026-12-01 17:10 | L | n/a | 3 (reset about 16:50; 74 before it) | 9 | 22 | normal (22% vs 25% cap, Jason raised it from 20% today; 5-hour passed 70% once: no new agents until the reset) | Dev build of `ha-0.4.0` once, emulator with a window for Jason; gates on `13757e4`, `32c98ee`, `73a2d75`, `216b61a`, all green. His test token never passed through Claude; removed from the emulator and deleted in Home Assistant |
+| Jason's cook-test plan: T-048 and T-049, the cook-test app (PP HA Test) and its APK check, the keyboard fix on the 0.3.2 stack, the clean debug file, Disconnect's order, the emulator proofs | Fable 5.2 main; agents: Opus x2 (T-048, T-049), one at a time | main + one agent at a time; none during emulator work | 2026-12-01 17:10 | 2026-12-01 18:20 | L | 3 | 26 | 22 | 26 | at the cap (26% vs 25% cap, day 1): no new agent; T-050 moved to 2026-12-02 | Gates on `9c801d0` (stack), `2a38d87`, `b3b6cf0`, `724e4dd`, `d08667d`, all green (one first run failed on a new test that read a stale android/ folder; fixed). One release-type build (the cook-test APK). Emulator: Disconnect proof, the APK beside the Play-ID app |
 
-## Time and tokens (counted 2026-12-01 17:09 by `scripts/usage_count.py`)
+## Time and tokens (counted 2026-12-01 18:20 by `scripts/usage_count.py`)
 
 From the first commit to now, Pit Planner only. Rerun: `python3 scripts/usage_count.py --write`. Transcripts: main and subagent files, one count per message id. Active time skips gaps over 15 min. Git hours: commits within 2 h form a block, plus 30 min. Local time. A day is 24 hours. Sessions are main transcript files that hold replies of their own.
 
 | Measure | Value |
 |---|---|
-| Calendar time | 20 d 7 h 41 min, from the first commit (2026-11-11 09:28) to 2026-12-01 17:09 |
-| Git-estimated hours | 3 d 13 h 56 min (85 h 56 min) in 26 blocks on 14 days, 516 commits |
-| Main thread active | 3 d 1 h 21 min (73 h 21 min) in 35 sessions |
-| Agents active | 0 d 21 h 35 min (21 h 35 min) in 131 agent runs; agents overlap, so this is more than time on the clock |
-| Tokens, main and agents | 2.75B: input 25.6K, cache write 46.85M, cache read 2.69B, output 11.64M |
+| Calendar time | 20 d 8 h 52 min, from the first commit (2026-11-11 09:28) to 2026-12-01 18:20 |
+| Git-estimated hours | 3 d 15 h 30 min (87 h 30 min) in 26 blocks on 14 days, 520 commits |
+| Main thread active | 3 d 2 h 16 min (74 h 16 min) in 35 sessions |
+| Agents active | 0 d 22 h 7 min (22 h 7 min) in 133 agent runs; agents overlap, so this is more than time on the clock |
+| Tokens, main and agents | 2.83B: input 26.2K, cache write 47.65M, cache read 2.77B, output 11.95M |
 
 Tokens by model. Input is new text sent, cache write is text stored for reuse, cache read is stored text sent again, output is what the model wrote. The count of 2026-11-18 put all three kinds of input under "in".
 
 | Thread | Model | Input | Cache write | Cache read | Output | Total |
 |---|---|---|---|---|---|---|
-| Main | Fable 5.2 | 10.6K | 15.33M | 1.56B | 4.73M | 1.58B |
+| Main | Fable 5.2 | 10.9K | 15.55M | 1.60B | 4.85M | 1.62B |
 | Main | Opus 5.5 | 4.1K | 7.28M | 408.37M | 1.75M | 417.41M |
-| Main | all models | 14.7K | 22.61M | 1.97B | 6.48M | 2.00B |
+| Main | all models | 15.0K | 22.83M | 2.01B | 6.60M | 2.04B |
 | Agents | Fable 5.2 | 1.8K | 4.96M | 106.64M | 1.18M | 112.79M |
-| Agents | Opus 5.5 | 7.8K | 13.20M | 574.54M | 3.48M | 591.22M |
+| Agents | Opus 5.5 | 8.2K | 13.79M | 608.59M | 3.66M | 626.05M |
 | Agents | Sonnet 5.5 | 1.3K | 5.89M | 41.72M | 482.3K | 48.09M |
 | Agents | Haiku 5.5 | 38 | 192.2K | 602.0K | 23.5K | 817.7K |
-| Agents | all models | 10.9K | 24.23M | 723.50M | 5.16M | 752.91M |
-| All | all models | 25.6K | 46.85M | 2.69B | 11.64M | 2.75B |
+| Agents | all models | 11.2K | 24.82M | 757.56M | 5.35M | 787.74M |
+| All | all models | 26.2K | 47.65M | 2.77B | 11.95M | 2.83B |
 
 | Week or item | Value |
 |---|---|
 | 2026-11-09 | 145 commits, git 35 h 6 min, 21 sessions, main 31 h 38 min, agents 2 h 40 min in 23 runs, 725.30M tokens |
 | 2026-11-16 | 248 commits, git 32 h 43 min, 10 sessions, main 26 h 36 min, agents 12 h 19 min in 73 runs, 1.17B tokens |
 | 2026-11-23 | 45 commits, git 3 h 6 min, 2 sessions, main 2 h 25 min, agents 0 h 46 min in 6 runs, 126.69M tokens |
-| 2026-11-30 (so far) | 78 commits, git 15 h 0 min, 2 sessions, main 12 h 41 min, agents 5 h 48 min in 29 runs, 726.20M tokens |
+| 2026-11-30 (so far) | 82 commits, git 16 h 34 min, 2 sessions, main 13 h 36 min, agents 6 h 20 min in 31 runs, 804.22M tokens |
 | Oldest transcript | 2026-11-11 09:05 |
 | First commit | 2026-11-11 09:28 |
 | Retention | cleanupPeriodDays set to 365 |
