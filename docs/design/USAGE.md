@@ -37,39 +37,40 @@ the first table and the "Time and tokens" section.
 | Snyk monitor; the dashboard's Testing card and fold; HANDOFF for the Play steps of 2026-12-01; the lockfile bump | Fable 5.2 main; agent: Opus x1 | main + 1 agent | 2026-12-01 08:43 | 2026-12-01 09:02 | S | 2 | 6 | 0 | 1 | wide open (0% vs 20% budget, day 1; 5-hour under 70%) | Monitor exit 0, 27 snapshots; agent 93 s, about 80k tokens, two files; three gate runs (step 4 flake; step 6 red on 4 new Snyk findings in cross-spawn and ws; green after `npm update cross-spawn ws`); tester email reworded; pushed |
 | Waiting on Jason after the Play Console review; the tester email in two templates; `scripts/usage_count.py` and the recount | Fable 5.2 | main | 2026-12-01 09:04 | 2026-12-01 09:18 | M | 7 | 11 | 1 | 2 | wide open (1% vs 20% budget, day 1; 5-hour under 70%) | Second snyk:monitor (exit 0); counter with 9 tests and 3 dashboard tests, failing first; a regression fixed (the section heading took the whole section); one gate run, green; pushed; no agents |
 | 0.3.2 mockups (T-084, T-085, T-088) and the Home Assistant review page; the review page; RELEASING 5c, the tag, the dashboard's sub-lines | Fable 5.2 main; agents: Opus x2 | main + 2 agents at once | 2026-12-01 09:21 | 2026-12-01 09:35 | M | 11 | 19 | 2 | 3 | normal (2% vs 20% budget, day 1; 5-hour under 70%) | Agents 9:23 to 9:32, about 221k and 194k tokens, docs and pictures only, each in its own worktree, no emulator; one branch off main, not merged, not pushed; one gate run for the dashboard change, green |
+| Proposals branch, fixes after the reviewer's look (picture 07 from the engine, 05, 01, M7, M38; HA pictures for Pro; H28) | Fable 5.2 main; agents: Opus x2 | main + 2 agents at once | 2026-12-01 09:40 | 2026-12-01 09:50 | M | 20 | n/a | 3 | n/a | normal (3% vs 20% budget, day 1; 5-hour under 70%) | Fresh agents (the first two could not be resumed once their worktrees were removed), about 197k and 165k tokens, in the branch's worktree on separate folders, no commits by them; no gate (docs and pictures, not on main); the review page updated |
 
-## Time and tokens (counted 2026-12-01 09:35 by `scripts/usage_count.py`)
+## Time and tokens (counted 2026-12-01 09:50 by `scripts/usage_count.py`)
 
 From the first commit to now, Pit Planner only. Rerun: `python3 scripts/usage_count.py --write`. Transcripts: main and subagent files, one count per message id. Active time skips gaps over 15 min. Git hours: commits within 2 h form a block, plus 30 min. Local time. A day is 24 hours. Sessions are main transcript files that hold replies of their own.
 
 | Measure | Value |
 |---|---|
-| Calendar time | 20 d 0 h 7 min, from the first commit (2026-11-11 09:28) to 2026-12-01 09:35 |
-| Git-estimated hours | 3 d 9 h 13 min (81 h 13 min) in 25 blocks on 14 days, 504 commits |
-| Main thread active | 2 d 19 h 44 min (67 h 44 min) in 35 sessions |
-| Agents active | 0 d 17 h 42 min (17 h 42 min) in 115 agent runs; agents overlap, so this is more than time on the clock |
-| Tokens, main and agents | 2.35B: input 22.5K, cache write 41.67M, cache read 2.30B, output 10.11M |
+| Calendar time | 20 d 0 h 22 min, from the first commit (2026-11-11 09:28) to 2026-12-01 09:50 |
+| Git-estimated hours | 3 d 9 h 24 min (81 h 24 min) in 25 blocks on 14 days, 505 commits |
+| Main thread active | 2 d 19 h 59 min (67 h 59 min) in 35 sessions |
+| Agents active | 0 d 17 h 53 min (17 h 53 min) in 117 agent runs; agents overlap, so this is more than time on the clock |
+| Tokens, main and agents | 2.37B: input 22.8K, cache write 42.09M, cache read 2.32B, output 10.21M |
 
 Tokens by model. Input is new text sent, cache write is text stored for reuse, cache read is stored text sent again, output is what the model wrote. The count of 2026-11-18 put all three kinds of input under "in".
 
 | Thread | Model | Input | Cache write | Cache read | Output | Total |
 |---|---|---|---|---|---|---|
-| Main | Fable 5.2 | 9.8K | 14.55M | 1.36B | 4.33M | 1.38B |
+| Main | Fable 5.2 | 9.8K | 14.62M | 1.37B | 4.36M | 1.39B |
 | Main | Opus 5.5 | 4.1K | 7.28M | 408.37M | 1.75M | 417.41M |
-| Main | all models | 13.8K | 21.84M | 1.77B | 6.07M | 1.80B |
+| Main | all models | 13.9K | 21.90M | 1.78B | 6.11M | 1.80B |
 | Agents | Fable 5.2 | 1.7K | 4.78M | 103.93M | 1.15M | 109.86M |
-| Agents | Opus 5.5 | 5.7K | 9.00M | 385.24M | 2.38M | 396.63M |
+| Agents | Opus 5.5 | 5.9K | 9.36M | 396.81M | 2.45M | 408.62M |
 | Agents | Sonnet 5.5 | 1.3K | 5.89M | 41.72M | 482.3K | 48.09M |
 | Agents | Haiku 5.5 | 34 | 161.3K | 597.8K | 19.7K | 778.8K |
-| Agents | all models | 8.7K | 19.83M | 531.48M | 4.03M | 555.36M |
-| All | all models | 22.5K | 41.67M | 2.30B | 10.11M | 2.35B |
+| Agents | all models | 8.9K | 20.19M | 543.05M | 4.10M | 567.35M |
+| All | all models | 22.8K | 42.09M | 2.32B | 10.21M | 2.37B |
 
 | Week or item | Value |
 |---|---|
 | 2026-11-09 | 145 commits, git 35 h 6 min, 21 sessions, main 31 h 38 min, agents 2 h 40 min in 23 runs, 725.30M tokens |
 | 2026-11-16 | 248 commits, git 32 h 43 min, 10 sessions, main 26 h 36 min, agents 12 h 19 min in 73 runs, 1.17B tokens |
 | 2026-11-23 | 45 commits, git 3 h 6 min, 2 sessions, main 2 h 25 min, agents 0 h 46 min in 6 runs, 126.69M tokens |
-| 2026-11-30 (so far) | 66 commits, git 10 h 17 min, 2 sessions, main 7 h 4 min, agents 1 h 55 min in 13 runs, 328.51M tokens |
+| 2026-11-30 (so far) | 67 commits, git 10 h 28 min, 2 sessions, main 7 h 19 min, agents 2 h 6 min in 15 runs, 348.86M tokens |
 | Oldest transcript | 2026-11-11 09:05 |
 | First commit | 2026-11-11 09:28 |
 | Retention | cleanupPeriodDays set to 365 |
