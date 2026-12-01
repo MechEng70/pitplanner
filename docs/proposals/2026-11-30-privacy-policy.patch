@@ -1,5 +1,5 @@
 diff --git a/privacy/index.html b/privacy/index.html
-index f3a9d27..125c337 100644
+index f3a9d27..753bbe4 100644
 --- a/privacy/index.html
 +++ b/privacy/index.html
 @@ -11,9 +11,9 @@
@@ -23,7 +23,7 @@ index f3a9d27..125c337 100644
      <li>No ads or advertising IDs.</li>
      <li>No location, contacts, camera, microphone, or photo access.</li>
      <li>No data sold or shared with third parties.</li>
-@@ -32,7 +32,7 @@
+@@ -32,17 +32,17 @@
      <li><strong>Sharing a plan.</strong> When you tap Share, the app hands the plan to Android's share sheet and you pick where it goes (text, email, and so on). Whatever app you choose handles it under its own privacy policy.</li>
      <li><strong>Importing a plan.</strong> When you open a plan file, the app reads only the file you pick.</li>
      <li><strong>Android backup.</strong> If backup is turned on in your phone's settings, Android may include Pit Planner's data in your own Google backup. That backup is controlled by your Google account and Google's privacy policy; we can't see it.</li>
@@ -32,3 +32,15 @@ index f3a9d27..125c337 100644
    </ul>
  
    <h2>Future features</h2>
+   <p>A planned optional Home Assistant connection would talk only to the Home Assistant server address you enter, directly from your phone. It is not in the current version. If a future version changes what the app does with data, this policy will be updated before that version is released, and the effective date above will change.</p>
+ 
+   <h2>Children</h2>
+-  <p>Pit Planner is meant for adults who cook and is not directed at children under 13. It collects no personal information from anyone.</p>
++  <p>Pit Planner is meant for adults who cook and is not directed at children under 13. The app itself collects no personal information from anyone. If someone buys Pit Planner Pro, Google Play handles the purchase under Google's privacy policy.</p>
+ 
+   <h2>Deleting your data</h2>
+-  <p>Everything lives on your phone. Uninstalling the app, or clearing its storage in Android settings, deletes it all.</p>
++  <p>Everything the app keeps lives on your phone; uninstalling the app deletes it. The record of a Pro purchase is kept by Google; see Google's privacy policy to manage it.</p>
+ 
+   <h2>Contact</h2>
+   <p>Questions about this policy: <a href="mailto:pitplanapp@gmail.com">pitplanapp@gmail.com</a>.</p>

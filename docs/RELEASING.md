@@ -179,8 +179,9 @@ form: if it offers a use case list, pick the alarm one; if `systemExempted` is n
   +15 min, tap Done and it stops. The steps the user takes to trigger the feature must be visible.
 - [ ] The declaration is saved (App content shows it as complete) when Play Console asks for it.
 
-**0.3.1-beta.2 (Jason, 2026-11-30):** uploaded to the closed track and sent for review at about 10:35 AM.
-Play Console did not ask for the declaration at upload. If Google asks for it, in the review or later: the
+**0.3.1-beta.2 (Jason, 2026-11-30):** uploaded to the closed track and sent for review at about 10:35 AM;
+approved and published on the closed track the same day.
+Play Console did not ask for the declaration at upload. If Google asks for it later: the
 text is above, and the video (a test alert on the emulator's release build: Gear, Alerts, Send a test alert
 in 10 sec, lock, the alert arrives, Done; `release/pitplanner-0.3.1-beta.2-fgs-demo.mp4`) is at
 https://photos.app.goo.gl/msd35YuJ2VkoJu1K6.
@@ -254,6 +255,17 @@ tools/device/locked-reboot.sh release/pitplanner-<version>.apk
   Samsung at T-037.
 
 - [ ] `== locked-reboot: PASS`, with every line above it a `PASS`.
+
+## 5c. The guide's Gear pictures (a final release only, from 0.3.1)
+
+For a final release (a version with no `-beta` or `-alpha`), so the version line in the guide reads the
+released version (Jason, 2026-11-30; the pictures taken for 0.3.1-beta.3 read "Pit Planner 0.3.1-beta.3").
+With the release APK on the emulator, at 115%, status bar cropped, 1080 wide like the other guide pictures:
+
+- [ ] `docs/guide/gear-main-end.png`: Gear scrolled to the end, on an install that has Pro.
+- [ ] `docs/guide/pro-gear-row.png`: the same view on a clean install (free). Without a Google Play account
+      the emulator shows no price on the row.
+- [ ] Both are committed before the tag.
 
 ## 6. Tag and push (Jason's yes first)
 

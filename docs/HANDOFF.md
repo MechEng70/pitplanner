@@ -1,4 +1,4 @@
-# Handoff (2026-11-30, 7:25 PM: 0.3.1-beta.3 (301303) is built, verified and checked on the emulators, with Pro; not uploaded; Jason's Play steps are listed in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is in Google's review; no GitHub releases; T-039 held)
+# Handoff (2026-11-30, 7:39 PM: 0.3.1-beta.3 (301303) is built, verified and checked on the emulators, with Pro; not uploaded; Jason's Play steps are listed in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; no GitHub releases; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
@@ -34,17 +34,13 @@ later goes in "Later" below. Anything with nothing for Jason to do goes under To
 - **5. Send 0.3.1-beta.3 for review, and say the word for the privacy policy.** Before sending: the Data
   safety form (answers in `docs/proposals/2026-11-30-pro-plan.md`, "Data safety form": Purchase history and
   Diagnostics, each collected, not shared, required, for App functionality). The privacy change is
-  committed in `~/Documents/git/pitplanner-site` on the local branch `pro-privacy` (`a21dc43`), not merged
+  committed in `~/Documents/git/pitplanner-site` on the local branch `pro-privacy` (`cfcf877`, two commits), not merged
   and not pushed. On your word that day Claude sets its effective date to that day, merges it to `main` and
   pushes, which puts it live.
 - **6. The tester email, the day Google approves beta.3:** the draft is
   `docs/proposals/2026-11-30-tester-email.md`; put each tester's code in place of `[CODE]`.
 - **7. The license test on your phone (T-121), about 20 minutes:** needs your Google account under License
   testing in Play Console. The steps are under "Testing needed from you".
-- **Google's review of 0.3.1-beta.2 (closed track, submitted 2026-11-30 about 10:35 AM).** Tell Claude what
-  Google says. The foreground service declaration was not asked for at upload; if Google asks, the text is
-  in `docs/RELEASING.md` section 3c and the video link is https://photos.app.goo.gl/msd35YuJ2VkoJu1K6.
-
 ### Later (0.4.0 and up)
 
 Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here blocks 0.3.1.
@@ -128,6 +124,9 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] Step 5: 0.3.1-beta.3 (301303) built from `73f82eb`: APK and bundle, `--verify` on both; two permissions added against beta.2 (`com.android.vending.BILLING`, `ACCESS_NETWORK_STATE`), none removed; the emulator upgrade from beta.2 comes up with Pro on (Claude)
 - [x] Step 3: the locked-reboot test with the wings plan on the beta.3 APK: PASS 6 of 6 (first try stopped at its 20 minute guard; serve brought 3 minutes nearer, T-100) (Claude)
 - [x] Jason's answers (evening): four guide pictures retaken from the release APK (the two lists as a free install sees them, with Pro tags; the two Gear pictures with the version line 0.3.1-beta.3); the privacy change with his two edits on the site repo's local branch `pro-privacy`, not pushed; Data safety also declares Diagnostics; the tester email drafted; Waiting on Jason in his order (Claude)
+- [x] 0.3.1-beta.2 approved by Google and published on the closed track (Jason's news)
+- [x] The built Pro screens looked at by Jason and the reviewer (Jason)
+- [x] Jason's later answers: the two Gear pictures are retaken with the final 0.3.1 build (RELEASING 5c); the privacy page's Children and Deleting your data lines reworded on `pro-privacy`, still local (Claude)
 - [ ] The Play steps, in the order under Waiting on Jason (Jason)
 - [ ] 2026-12-01, not before: `npm run snyk:monitor`, once (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
@@ -173,10 +172,11 @@ for review); the tester email the day it is approved; T-121 license testing on h
 `pro-gear-row.png` and `gear-main-end.png` are retaken from the release APK at 115%. The first three are a
 clean install (free, with Pro tags; the Pro row has no price, because the emulator has no Google Play
 account to give one); `gear-main-end.png` is the install upgraded from beta.2 ("On. You had Pit Planner
-before Pro. Thank you."). The version line reads "Pit Planner 0.3.1-beta.3": retake the two Gear pictures
-from the final 0.3.1 build if the line should read 0.3.1 alone. The privacy policy change, with his two
-edits, is on the site repo's local branch `pro-privacy` (`a21dc43`); the site's `main` is untouched and
-nothing was pushed there. Data safety also declares Diagnostics. The tester email draft is
+before Pro. Thank you."). The version line reads "Pit Planner 0.3.1-beta.3", which is fine for now (Jason):
+the two Gear pictures are retaken with the final 0.3.1 build as part of that release (RELEASING 5c). The
+privacy policy change, with his edits (the Pro item, Children, Deleting your data), is on the site repo's
+local branch `pro-privacy` (`cfcf877`, two commits on `90ae88b`); the site's `main` is untouched and nothing was pushed there.
+0.3.1-beta.2 was approved by Google and published on the closed track on 2026-11-30. Data safety also declares Diagnostics. The tester email draft is
 `docs/proposals/2026-11-30-tester-email.md`.
 
 **Traps found today:**

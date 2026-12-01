@@ -4531,7 +4531,7 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   also on silent and Do Not Disturb ("Phone check done" below). Uploaded to Play's closed track by Jason and
   in Google's review since 2026-11-30, about 10:35 AM (no GitHub prerelease: Jason, 2026-11-30). The
   foreground service declaration was not asked for at upload; if Google asks, the text is in RELEASING 3c
-  and the video link is there too. Next: what Google's review says.
+  and the video link is there too. Approved by Google and published on the closed track 2026-11-30 (Jason).
 - **Why:** on his OnePlus CPH2583 (OxygenOS, Android 16, 0.3.1-beta.1 from Play) step alerts make no sound
   and buzz once. Seen on a real step (11:20) and on two test alerts (11:36 locked, 11:37 unlocked); Jason
   heard nothing and felt one buzz each time. Bee Timer, on the same phone, had the same three faults and the
@@ -5014,7 +5014,8 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Status:** todo, 0.3.1-beta.3; Jason's hands, Claude's text. Blocked on: a build with billing uploaded to
   the closed track (Play offers products only after it has seen the billing permission), question 14.
 - **Ready for it (Mon 2026-11-30, evening):** the bundle (T-121, "Before the upload"); the privacy policy
-  change with Jason's two edits, committed in the site repo on the local branch `pro-privacy` (`a21dc43`),
+  change with Jason's edits (the Pro item; then Children and Deleting your data, reworded to match the
+  Data safety form), committed in the site repo on the local branch `pro-privacy` (`cfcf877`, two commits),
   not merged and not pushed: it goes live the day beta.3 is sent for review, on Jason's word, with the
   effective date set to that day; Data safety now also declares App info and performance, Diagnostics
   (the plan's "Data safety form"); the tester email for the day beta.3 is approved

@@ -29,7 +29,7 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   once when one that was on is now off, with the fix buttons. Why: the setting is on by default on his OnePlus and on the emulators, and a
   smoker app can sit unused all winter. Blocked on: the spike's report; then a SPEC line, a mockup and his
   wording.
-- **0.3.1-beta.2** (T-104 and T-105) is on Play's closed track, in Google's review since 2026-11-30. No
+- **0.3.1-beta.2** (T-104 and T-105) is on Play's closed track: approved and published 2026-11-30. No
   GitHub release from this build on (Jason, 2026-11-30).
 - **T-104** Google Play: portrait is not a required feature: **done 2026-11-30, in 0.3.1-beta.2** with
   T-105 (Jason, 2026-11-20; 0.3.1, small). On upload Play counted 7 more tablets, 2 TVs and 18 car devices
