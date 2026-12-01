@@ -1,4 +1,4 @@
-# Handoff (2026-12-01, 8:52 AM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; `pitplanner_pro` is active; 25 promo codes made; the rest waits until about 2026-12-08, in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; no GitHub releases; T-039 held)
+# Handoff (2026-12-01, 8:55 AM: 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review; `pitplanner_pro` is active; 25 promo codes made; the rest waits until about 2026-12-08, in order under Waiting on Jason; the privacy policy change waits on the site repo's local branch `pro-privacy`; 0.3.1-beta.2 is approved and published on the closed track; the gate is red at Snyk on 4 findings new today in build tools (`cross-spawn`, `ws`), so `main` is not pushed; no GitHub releases; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
@@ -94,7 +94,9 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] Play Console steps: the payments profile checked (it already existed), 0.3.1-beta.3 uploaded and saved, not sent, `pitplanner_pro` active, 25 promo codes made (Jason)
 - [x] This HANDOFF update: Waiting on Jason in six items, the Next line, Today, the 2026-12-01 section (Claude)
 - [x] The dashboard fix agent: the Testing card keeps wrapped lines whole and shows "about 20 minutes of your time" (Opus agent, 8:47 to 8:49 AM; on main as `23cc3b2`) (Claude)
-- [ ] "Releases at a glance" starts folded; the gate on main; push main once (Claude)
+- [x] "Releases at a glance" starts folded, with a test failing first (`8279584`); the agent's worktree and branch removed (Claude)
+- [ ] The gate on main: steps 1 to 5 pass (the first run failed step 4 on 14 Jest 5 s timeouts, the known first-run flake; the second run passed 1234 tests). Step 6 fails on 4 Snyk findings new today, all in build tools that are not in the APK: `cross-spawn` 7.0.6 (2 critical, 1 high; fixed in 7.1.1) and `ws` 7.5.13 (1 high; fixed in 7.5.14), both through Expo CLI, Metro and React Native's dev tools. Not fixed: it needs a lockfile change and Jason's yes (Claude, then Jason)
+- [ ] Push main once (`1bb9f85`, `23cc3b2`, `abe0eec`, `8279584` and the docs after them): held until the gate passes or Jason says push anyway (Jason)
 - [ ] The tester email draft reworded for "no codes, a code on request" (it still has `[CODE]`) (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
@@ -135,7 +137,24 @@ Jason's decisions (2026-12-01):
 
 Also on 2026-12-01: `npm run snyk:monitor` ran (exit 0, 27 snapshots, `1bb9f85`). Snyk still printed "You
 have reached your monthly limit of 200 private tests", so the count had not reset by 8:44 AM on the 1st. The
-dashboard's Testing card keeps wrapped lines whole (`23cc3b2`) and "Releases at a glance" starts folded.
+dashboard's Testing card keeps wrapped lines whole (`23cc3b2`) and "Releases at a glance" starts folded
+(`8279584`).
+
+**The gate is red at step 6 since 2026-12-01, 8:54 AM, and `main` is not pushed.** Snyk Open Source reports 4
+findings that were not there on 2026-11-30, all in the root npm project, none in the 26 Gradle projects:
+
+- `cross-spawn` 7.0.6: SNYK-JS-CROSSSPAWN-23184491 (critical, command injection; fixed in 7.1.1),
+  SNYK-JS-CROSSSPAWN-23184493 (critical, command injection; fixed in 7.1.0), SNYK-JS-CROSSSPAWN-23184495
+  (high, argument injection; fixed in 7.1.0). Through `expo` > `@expo/cli` > `@expo/image-utils` >
+  `@expo/spawn-async`, and `@react-native/dev-middleware` > `@react-native/debugger-shell`.
+- `ws` 7.5.13: SNYK-JS-WS-23188836 (high, no limit on resources; fixed in 7.5.14). Through `metro`,
+  `@react-native/dev-middleware`, `react-devtools-core` and `react-native`.
+
+Both are build and dev tools that run on the computer (Expo CLI, Metro, the debugger), like SE-003; by
+Claude's reading neither is in the APK, not checked against the bundle. Nothing in the repo caused it: no
+dependency changed. Claude's recommendation: `npm update cross-spawn ws` (both fixes are inside the ranges
+the parents ask for: `cross-spawn` 7.1.1, `ws` 7.5.14), then the gate, then the push. It changes
+`package-lock.json` only and waits on Jason's yes. No exception is written and no gate step is skipped.
 
 ## Restart, thirty-fourth session (written Monday 2026-11-30, 6:55 PM; read this first)
 
