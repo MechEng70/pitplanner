@@ -40,6 +40,7 @@
 - What it shows, top first: the status line (version, current task, progress, updated time from the clock),
   usage (5-hour and weekly bars, today's budget, throttle state), Waiting on Jason, Testing needed from you,
   Today. Collapsed below: releases at a glance, tasks by phase, gate and device run, agents, usage log.
+  Under usage: one headline line from USAGE's "Time and tokens" (`scripts/usage_count.py --write` recounts it).
   Keep HANDOFF's "Dashboard" section current: the `- **Next:**` line (the status line shows it too), Waiting
   on Jason (only what blocks the current release, 0.3.1 today, and needs Jason; remove an item when settled;
   anything for 0.4.0 or later goes in "Later (0.4.0 and up)", which the page shows folded under it with a

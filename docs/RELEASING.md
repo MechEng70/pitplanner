@@ -267,6 +267,10 @@ With the release APK on the emulator, at 115%, status bar cropped, 1080 wide lik
       the emulator shows no price on the row.
 - [ ] Both are committed before the tag.
 
+0.3.1 is the exception (Jason, 2026-12-01): 0.3.1-beta.3 is promoted to production as built (versionName
+0.3.1-beta.3, the tested bundle, no rebuild). The Gear pictures already show "Pit Planner 0.3.1-beta.3" and
+stay. A clean version name starts with 0.3.2, and this section applies from then.
+
 ## 6. Tag and push (Jason's yes first)
 
 - [ ] `git tag v<version>` on the commit that was built. The tag must match `package.json` (`v0.3.0`), or

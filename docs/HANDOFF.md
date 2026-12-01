@@ -22,14 +22,16 @@ rest. Remove an item when it is settled.
 Anything for 0.4.0 or later goes in "Later" below. Anything with nothing for Jason to do goes under Today or
 the Next line.
 
-- **1. Around 2026-12-08, in Play Console:** License testing (your own account only); the Data safety form
-  (Purchase history and Diagnostics: each collected, not shared, required, for App functionality; the answers
-  are in `docs/proposals/2026-11-30-pro-plan.md`, "Data safety form"); the content rating redone for in-app
-  purchases; the store listing; the promo codes CSV. The store listing: the default listing (last edited
-  2026-11-20) ends with "Free." and its FOODS section lists the Pro foods as if free. Replace "Free." with
-  the free and Pro paragraph from `docs/proposals/2026-11-30-pro-plan.md`, "Store listing: lines to add",
-  and keep the rest; the reviewer edits it in Play Console with you. The promo codes CSV: download it and
-  keep it outside the repo, if not done.
+- **1. Around 2026-12-08, in Play Console, five things:**
+  - **License testing:** your own account only.
+  - **Data safety:** Purchase history and Diagnostics, each collected, not shared, required, for App
+    functionality. The answers are in `docs/proposals/2026-11-30-pro-plan.md`, "Data safety form".
+  - **Content rating:** redo it for in-app purchases.
+  - **Store listing:** the default listing (last edited 2026-11-20) ends with "Free." and its FOODS section
+    lists the Pro foods as if free. Replace "Free." with the free and Pro paragraph from
+    `docs/proposals/2026-11-30-pro-plan.md`, "Store listing: lines to add", and keep the rest. The reviewer
+    edits it in Play Console with you.
+  - **Promo codes CSV:** download it and keep it outside the repo, if not done.
 - **2. Send 0.3.1-beta.3 for review from Publishing overview, and say the word for the `pro-privacy` branch
   the same day.** The build (301303) is uploaded and saved on Closed testing - Alpha; Publishing overview
   shows 1 change not submitted. The privacy change is committed in `~/Documents/git/pitplanner-site` on the
@@ -42,9 +44,10 @@ the Next line.
 - **4. The license test on your phone (T-121), about 20 minutes.** The steps are under "Testing needed from
   you".
 - **5. After day 14 (about 2026-12-10) and beta.3 approved: apply for production.**
-- **6. Promote 0.3.1-beta.3 to production (never beta.2), then the launch day items (T-122):** the APKs come
-  off GitHub with your yes, the site's button goes to the store link, and the two Gear pictures are taken
-  from the final build (`docs/RELEASING.md` 5c).
+- **6. Promote 0.3.1-beta.3 to production as built (never beta.2; versionName 0.3.1-beta.3, no rebuild), then
+  the launch day items (T-122):** the APKs come off GitHub with your yes, and the site's button goes to the
+  store link. The Gear pictures already show 0.3.1-beta.3 and stay; a clean version name starts with 0.3.2
+  (`docs/RELEASING.md` 5c).
 
 ### Later (0.4.0 and up)
 
@@ -112,6 +115,7 @@ In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing fo
 - [x] Waiting on Jason gone over with the reviewer in Play Console: the store listing and the promo codes CSV added to the 2026-12-08 item, the `v0.3.1-beta.3` tag to the send for review item, a last item for the promotion to production and T-122; T-120 in TASKS matches (Claude)
 - [x] `scripts/usage_count.py`, tests failing first: USAGE's "Time and tokens" recounted from the first commit (input, cache write, cache read and output apart; weekly rows); the headline on the dashboard under Usage; the Usage log's tables show again (`c5bb120`) (Claude)
 - [x] The gate passed all six steps on `c5bb120`; main pushed (Claude)
+- [x] Jason's answers: beta.3 goes to production as built and the Gear pictures stay (RELEASING 5c, Waiting item 6); the usage headline in CLAUDE.md; Waiting item 1 in five sub-lines (Claude)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
 
 ### Agents
@@ -150,6 +154,9 @@ Jason's decisions (2026-12-01):
 - The tester email goes without codes. A code goes to any tester who replies that they see Pro tags (an
   install with a cooker or a past cook gets Pro by itself).
 - The `pro-privacy` branch stays local until the day beta.3 is sent for review.
+- 0.3.1-beta.3 is promoted to production as built (versionName 0.3.1-beta.3, the tested bundle, no rebuild).
+  The Gear pictures already show 0.3.1-beta.3 and stay; a clean version name starts with 0.3.2
+  (`docs/RELEASING.md` 5c).
 
 Also on 2026-12-01: `npm run snyk:monitor` ran (exit 0, 27 snapshots, `1bb9f85`). Snyk still printed "You
 have reached your monthly limit of 200 private tests", so the count had not reset by 8:44 AM on the 1st. The
