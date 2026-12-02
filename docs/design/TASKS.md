@@ -11,6 +11,8 @@
 - **0.3.2 (Jason, 2026-11-30): right after launch.** T-084, T-085, T-088 and the 130% footer layout.
 - **0.4.0:** Home Assistant phase 1, T-042 to T-050 (mockups, the client_id page, sign-in, the WebSocket
   client, discovery, Gear, a probe per food, live probe temps).
+  **Also in 0.4.0 (Jason, 2026-12-02): the light theme, T-087.** Free; it follows the phone's light or dark
+  setting. Custom colors are Pro and come after 0.4.0 (T-127).
 - **0.5.0:** fish (T-071), the receiver picks cookers (T-070), Chef iQ probes direct over Bluetooth (T-080;
   Jason, 2026-11-17). The alarm log on the Android side (T-068) was moved into 0.3.0 and is done (merged
   2026-11-16).
@@ -4158,9 +4160,15 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Real phone:** yes, for the phone check SPEC names (above); the rig tests themselves are emulator only.
 
 ### T-087 Light theme, with a setting that follows the phone
+- **Jason (Wed 2026-12-02): light mode is free, follows the phone's light or dark setting, and ships in 0.4.0
+  with Home Assistant.** It moves from Later ("after 0.4.0, as its own small release") to 0.4.0. Custom colors
+  are Pro and come later (T-127). The job is sized again in `docs/proposals/2026-12-02-light-theme-sizing.md`
+  (the counts below are from 2026-11-18). Open, his to answer there: follow the phone only, or also a
+  Follow the phone / Dark / Light choice in Gear (item 4 below was written with the choice).
+- **Status:** todo, 0.4.0 (Jason, 2026-12-02). Mockups first: no work before his OK on light mockups. Was:
+  backlog, not before 0.4.0 ships.
 - **Jason (Wed 2026-11-18): backlog, mockups first.** Asked as a report only; nothing built.
 - **Version, decided by Jason the same evening: "after 0.4.0, as its own small release."**
-- **Status:** backlog. Not before 0.4.0 ships; then no work before his OK on light mockups.
 - **What the code looks like today (counted 2026-11-18, tests left out):** the colours are in one shared
   palette, not typed into the screens. `src/theme/tokens.ts` holds all 33 hex values (33 distinct) and two
   `rgba()` scrims; no other file in `src/` or `app/` has a hex colour. `tailwind.config.js` builds the
@@ -4271,8 +4279,8 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
     smoker's temp steps.
   - 0.3.x: Share a plan between two phones; Celsius smokers done right; Smaller download; Fixes for large
     font sizes; Better cook rates from late taps.
-  - 0.4.0: Connect to Home Assistant; Live probe temps on the Cook screen; A probe for each food.
-  - Next: Light theme that follows your phone.
+  - 0.4.0: Connect to Home Assistant; Live probe temps on the Cook screen; A probe for each food; Light theme
+    that follows your phone. (Jason, 2026-12-02: moved here from its own "Next" line.)
   - 0.5.0: Fish (salmon, sea bass, catfish); Chef iQ probes over Bluetooth, no Home Assistant needed; Pick
     your own cookers when you open a shared plan; Ask for your smoker to be added.
   - Later: Plan changes during a cook update the cook; Home Assistant automations; Low and slow for tough
@@ -5074,3 +5082,17 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   (T-116). This is destructive and outward-facing: nothing is touched before his yes naming it.
 - **Files:** none in the repo beyond a line in `docs/RELEASING.md` and HANDOFF.
 - **Size and who:** S, the main session.
+
+### T-127 Custom colors (Pro): the user can change any app color
+- **Jason (Wed 2026-12-02):** custom colors are Pro and come later, after 0.4.0. The user can change any app
+  color. Light mode itself is free (T-087, 0.4.0).
+- **Status:** Not started (Pro). Phase: Later, no version yet. Blocked on: T-087, then mockups and his wording.
+- **What:** a Pro screen where each color role of the app can be changed, kept as data on the phone.
+- **What T-087 has to leave behind for this (so the screens are not swept twice):** every color in the app
+  reached through a named role, resolved in one place; no role used for two meanings; a contrast guard that
+  can check any set of colors, the user's included. `docs/proposals/2026-12-02-light-theme-sizing.md`,
+  section 7.
+- **Open:** which colors are offered (every role, or a short list); what happens when a choice fails the
+  contrast guard; whether the choices travel in Export my data; the notification and alarm screen colors.
+- **Numbering:** T-123 to T-126 are taken on local branches (the 0.3.2 stack and `proposals-2026-12-01`).
+- **Size and who:** not sized.

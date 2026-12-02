@@ -67,8 +67,11 @@ Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here
 - **Fish (sources question 5 first).**
 - **Wings on a smoker under 400F: the options.**
 - **T-083: bacon regular or thick cut; potato size, foil or bare.**
-- **A light theme that follows the phone (T-087), mockups first.** Your decision: after 0.4.0, as its own
-  small release.
+- **Light theme (T-087): in 0.4.0, with Home Assistant (Jason, 2026-12-02).** Free; it follows the phone's
+  light or dark setting. Mockups first. Sizing and nine questions:
+  `docs/proposals/2026-12-02-light-theme-sizing.md`.
+- **Custom colors (T-127): Pro, after 0.4.0 (Jason, 2026-12-02).** The user can change any app color. Not
+  started.
 - **Your testers' exact smoker models for the catalog.**
 - **iOS: MacBook model and macOS version.**
 - **T-090 (0.5.0): "Send this model to the developer", its mockup and wording.**
@@ -125,7 +128,6 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
-| T-050 builder | Opus | T-050 (live temps, the debug line), then the start-up clean-up; `ha` worktree, no emulator, no gate | 2026-12-02 8:06 AM | | running | `engine/probe.ts`, `src/lib/ha/` (live, ws, rest, types, session, connectText, the fakes), `src/screens/cook/` (CookScreen, ProbeTiles), the kit's `surfaces.tsx`, `DebugScreen.tsx`, `haWiring.ts`, `app/_layout.tsx`, `app/(tabs)/cook.tsx`, `src/lib/format.ts`, T-050's status line in TASKS; tests beside each |
 
 
 ## Added Wednesday 2026-12-02
@@ -134,6 +136,8 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 - Site (Jason, 2026-12-02): the change of 2026-12-01 (`5457a1c`) is verified live. The Buy Me a Coffee links (the "Buy me a bag of pellets" buttons and footer links) are off the home, how-it-works and privacy pages; the privacy policy's in-app pellets paragraph stays until review day. Cloudflare served the old privacy page from cache; the purge is Jason's (Jason)
 - Usage check, 8:02 AM: week 26% against day 2's 40% budget, 5-hour 1%: normal, agents allowed. Yesterday's 25% cap was for 2026-12-01 only (Claude)
+- Jason's decisions on light mode (2026-12-02), recorded in TASKS (T-087, the new T-127, T-091's agreed text), ROADMAP and Later above: light mode is free and follows the phone's light or dark setting; it ships in 0.4.0 with Home Assistant (T-087 moves from "after 0.4.0" to 0.4.0); custom colors are Pro and come after 0.4.0 (T-127, "Not started (Pro)"). ROADMAP is local until `main` is next pushed (Claude)
+- The light theme sized: `docs/proposals/2026-12-02-light-theme-sizing.md` (one read-only Sonnet agent, 8:27 to 8:31 AM; the main session reran the color, Kotlin and picture counts and corrected the session count, the migration claim and one overlap claim). 0 hard-coded colors outside `src/theme/tokens.ts` (35 values), 38 source files use colors, 12 role groups with about 9 overloaded uses to split, 41 rig pictures and 20 hand mockups if both themes are shown, about 8 agent sessions for the code and about 20% of a week. Eight questions for Jason at its end (Claude)
 - The restart prompt read against this file before starting: the clean-up rule (neither token nor address; a failed read and signed out clear nothing), the debug line on the hidden debug screen and who removes the old .debug app (Jason) are as written here (Claude)
 
 ## Added Tuesday 2026-12-01: the Play Console steps are done; the rest waits until about 2026-12-08

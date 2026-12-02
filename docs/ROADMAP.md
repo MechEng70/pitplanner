@@ -228,17 +228,15 @@ only, with a pasted token.
 - **T-049** A probe per food at Start cook. Why: each food needs its probe. Blocked on: T-047.
 - **T-050** `engine/probe.ts` and live temps on Live cook. Why: the point of the phase. Blocked on: T-046,
   T-049, T-020 (done). Jason's device tests.
+- **T-087** Light theme that follows your phone (Jason, 2026-12-02: free, it follows the phone's light or dark
+  setting, and it ships in 0.4.0 with Home Assistant; until then it was "after 0.4.0, as its own small
+  release"). Why: the app is dark only. Blocked on: light mockups and his OK. Sizing:
+  `docs/proposals/2026-12-02-light-theme-sizing.md`.
 - **Risk:** the pitplanner user is not an admin. If Home Assistant refuses it any call the app needs, the
   design changes before code is written. Step 0 finds this out.
 - **Risk:** the token is a long-lived secret on the phone. It must stay in secure storage and out of backups
   and logs.
 - **Risk:** the last task needs a real cook with real probes to test, so it needs a Saturday of Jason's.
-
-## After 0.4.0: a small release of its own
-
-- **T-087** Light theme with a setting that follows the phone (Jason, 2026-11-18: "after 0.4.0, as its own
-  small release"). Why: the app is dark only. Blocked on: 0.4.0 shipping, then light mockups and his OK.
-  Size and counts in its TASKS entry.
 
 ## 0.5.0
 
@@ -274,6 +272,9 @@ without Home Assistant.
 
 No version yet, or "0.5.0 or later".
 
+- **T-127** Custom colors (Pro): the user can change any app color (Jason, 2026-12-02). Why: a Pro extra on
+  top of the free light theme. Blocked on: T-087 (0.4.0), which is built on named color roles so this needs no
+  second sweep; then mockups and his wording. Not started.
 - **T-057** Clear the build-tool Snyk findings (SE-001). Why: the Snyk scope limit must go. Blocked on:
   nothing, but held until 0.3.0 ships (Jason, 2026-11-17). Deadline 2027-02-01 (SE-001 agrees).
 - **T-039** Remove `legacy/`. Why: dead reference code. Held, date to be set (Jason, 2026-11-30). Blocked on:
