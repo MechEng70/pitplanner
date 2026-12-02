@@ -216,6 +216,10 @@ Home Assistant phase 1: read-only, a pasted token. Nothing here starts before 0.
 **Goal:** the app reads Jason's Home Assistant probes and shows live temperatures on the Cook screen. Read
 only, with a pasted token.
 
+**State on 2026-12-02:** T-044 to T-050 are built and gated on the local branch `ha-0.4.0`, not merged; the
+"Blocked on" notes below are from before that. The cook-test app (0.4.0-alpha.2) is on Jason's phone and the
+.local address test passed. TASKS on that branch has the status lines.
+
 - **T-042** Mock the six Home Assistant screens. Why: new UI needs an approved look. Blocked on: Jason's OK on
   the mockups.
 - **T-044** Home Assistant auth logic (pure). Why: the sign-in rests on it. Blocked on: the token call checks
@@ -308,6 +312,11 @@ No version yet, or "0.5.0 or later".
 
 No task, no version. Nothing here is scheduled.
 
+- **T-128** (proposed, on `ha-0.4.0`'s TASKS) Change a food's probe during a cook (Jason's phone session,
+  2026-12-02). Why: today only at Start cook. The reviewer recommends 0.4.0. Blocked on: his decision, then a
+  mockup.
+- **T-129** (proposed, on `ha-0.4.0`'s TASKS) Pit tile: a quiet note when the smoker's set temp differs from
+  the plan's (seen: set 180F, plan 225F). Later. Blocked on: his decision, then a mockup.
 - **No task.** Pit Planner Pro (Jason, 2026-11-23): a paid tier to cover the store fees; beta testers get Pro
   forever; the first Play Store version has some limits; Pro hidden from GitHub, which publishes the free app
   only. Why: Apple's $99 a year and Google's $25. Decided (Jason, 2026-11-30): Pro goes in 0.3.1-beta.3,
