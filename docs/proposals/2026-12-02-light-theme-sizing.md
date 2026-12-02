@@ -4,6 +4,31 @@ Read-only count of what a light mode touches. Light follows the phone, is free, 
 Assistant (T-087). Custom colors (Pro) come later. All counts are from `main` unless a branch is named. The
 commands are at the end.
 
+## Answers (Jason, 2026-12-02)
+
+The numbers below are to section 9's questions.
+
+Answered:
+
+- **1. Follow the phone, plus a System / Light / Dark choice in Gear.** Task 11 of section 8 is in. The row in
+  Gear needs a mockup and his wording (Gear is one of the four mockups of answer 5). No migration: the choice is
+  kept with the other settings.
+- **2. The full-screen alarm follows the theme.** Not always dark. No screen-level override.
+- **4. The guide and the store pictures stay dark only.** Task 10 is 0 pictures. Not said: the site's 15 rig
+  pictures, and how many store screenshots there are.
+- **5. Mockups for 4 screens first, in light: Plan, Cook, Gear and a sheet.** Not all 20.
+
+Not answered yet. The reviewer's recommendations, **proposed, not confirmed**:
+
+- **3. Icon and splash:** keep the icon; the splash follows the theme only if that is cheap.
+- **6. Splitting the shared roles:** no visible change in dark.
+- **7. Palette:** text accents use a darker orange where the 4.5:1 contrast test needs it; filled buttons may
+  keep the ember.
+- **8. Timing:** start after 0.3.2 merges and after the 4 mockups are answered.
+
+What the answers do to section 8: the code is tasks 1 to 6, 8 and 11, about 8 to 9 agent sessions (range 8 to
+12); the mockups are 4 screens, not 20; the pictures are 0. The usage estimate stays at about 20% of a week.
+
 Headline:
 
 - 0 hard-coded colors in screens and the kit. All 35 color values live in `src/theme/tokens.ts`.

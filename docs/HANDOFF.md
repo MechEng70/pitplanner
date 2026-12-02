@@ -1,4 +1,4 @@
-# Handoff (2026-12-02, 9:21 AM: `ha-0.4.0` has T-044 to T-050 and the start-up clean-up, gated at `a2046ff` (tip `16fc50e`, docs after it); the final cook-test APK 0.4.0-alpha.2 ("PP HA Test") is built from `a2046ff`, checked on the file and on the emulator beside the Play-ID app, not installed on any phone; the cook-day checklist's second pass and the phone install steps are written and wait for Jason's yes on cook day; light mode is in 0.4.0 (T-087, free, follows the phone), custom colors are Pro and later (T-127), the job is sized with eight questions for Jason; 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review, and the rest of Play waits until about 2026-12-08, in order under Waiting on Jason; the 0.3.2 stack is built and gated on local branches; nothing is merged to `main`; `main` has local commits not pushed; `tools/device/PHONE-BLOCKED` is on; T-039 held)
+# Handoff (2026-12-02, 9:28 AM: `ha-0.4.0` has T-044 to T-050 and the start-up clean-up, gated at `a2046ff` (tip `8c9897b`, docs only after it); the final cook-test APK 0.4.0-alpha.2 ("PP HA Test") is built from `a2046ff`, checked on the file and on the emulator beside the Play-ID app, not installed on any phone; the cook-day checklist's second pass and the phone install steps are written and wait for Jason's yes on cook day; light mode is in 0.4.0 (T-087, free, follows the phone), custom colors are Pro and later (T-127), the job is sized with eight questions for Jason; 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review, and the rest of Play waits until about 2026-12-08, in order under Waiting on Jason; the 0.3.2 stack is built and gated on local branches; nothing is merged to `main`; `main` has local commits not pushed; `tools/device/PHONE-BLOCKED` is on; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
@@ -67,9 +67,20 @@ Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here
 - **Fish (sources question 5 first).**
 - **Wings on a smoker under 400F: the options.**
 - **T-083: bacon regular or thick cut; potato size, foil or bare.**
-- **Light theme (T-087): in 0.4.0, with Home Assistant (Jason, 2026-12-02).** Free; it follows the phone's
-  light or dark setting. Mockups first. Sizing and nine questions:
-  `docs/proposals/2026-12-02-light-theme-sizing.md`.
+- **The next 0.4.0 build, after cook day (Jason, 2026-12-02; no alpha.3 before it):** (a) Live cook's tiles
+  redraw every 5 s instead of every 1 s; (b) three T-048 texts change: the confirm's line 1 to "Removes the
+  address, token and sensors from this phone. Live temps stop; the cook keeps its alerts. Your cook history
+  stays.", line 2 to "Then delete the token in Home Assistant yourself.", and "the remembered probes" to "your
+  last probe picks" in every "Still on this phone" variant. Tests first, gate, on `ha-0.4.0`.
+- **After cook day, a question for you (the reviewer's flag):** `load()` deletes the token and the address on
+  ANY failed read of the secure store, so one failed read still ends in the leftovers being cleared at the
+  next start (that start reads clean and finds neither). Delete only on the "key lost" error and keep
+  everything on other errors? Noted under T-045 in TASKS on `ha-0.4.0`.
+- **Light theme (T-087): in 0.4.0, with Home Assistant (Jason, 2026-12-02).** Free. Your answers: it follows
+  the phone, plus a System / Light / Dark choice in Gear; the full-screen alarm follows the theme; the guide
+  and store pictures stay dark only; mockups for 4 screens first (Plan, Cook, Gear, a sheet). Open: questions
+  3, 6, 7 and 8, with the reviewer's recommendations proposed, not confirmed, in
+  `docs/proposals/2026-12-02-light-theme-sizing.md`, "Answers".
 - **Custom colors (T-127): Pro, after 0.4.0 (Jason, 2026-12-02).** The user can change any app color. Not
   started.
 - **Your testers' exact smoker models for the catalog.**
@@ -87,7 +98,9 @@ T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done")
 #### Home Assistant on a real cook, with PP HA Test 0.4.0-alpha.2 (T-050, T-048, T-049)
 
 - **Minutes:** about 10 at the phone for the install and the first connect, then about 30 spread over the cook.
-- **When:** cook day, this weekend or next. Claude lists the install steps first and waits for your yes.
+- **When:** cook day, this weekend or next. Claude lists the install steps first and waits for your yes. The
+  install is by adb (your answer, 2026-12-02); the phone block is lifted for that session only and goes back
+  on right after.
 - **Do:**
   - The steps of `docs/proposals/2026-12-01-cook-day-checklist.md` (on `ha-0.4.0`), 1 to 16: a fresh token as
     the pitplanner user, the .local address, the https name, Rescan, a probe per food, pull a smoker probe, a
@@ -96,7 +109,9 @@ T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done")
   - Live cook's tiles against `docs/proposals/2026-12-01-ha-review/ha-27-live-cook.png` and `--stale.png`,
     and each number against Home Assistant.
   - Step 12 is the one to watch: how long a lost probe still shows as current.
-  - The texts under "Texts to read" in the checklist: any that read wrong.
+  - The tile row with a grey tile at your font size: one row, or does the third tile go to a second row
+    (`tools/device/out/t050-2026-12-02/live-cook-stale-115.png` shows it wrap at 115% on the emulator).
+  - The texts under "Texts to read" in the checklist are alpha.2's; three of them change in the next build.
 - **Not yours:** the redirects, the Play app's install record and the link schemes: done on the emulator.
 
 #### License testing of Pro on the closed track (T-121)
@@ -126,8 +141,8 @@ is listed once, further down, under "Done on 2026-12-02" (Jason, 2026-12-01: fin
 
 Jason's rules for today: work on `ha-0.4.0` only; one Opus agent at a time, within the throttle; nothing merges to `main`, nothing pushed, no tags, no GitHub releases, no Play Console; `tools/device/PHONE-BLOCKED` stays on; no real Home Assistant host names; no emulator while an agent builds; a Jest timeout is rerun once before it counts.
 
-- [ ] Jason's yes to the phone install steps, on cook day (`docs/proposals/2026-12-01-cook-day-checklist.md` on `ha-0.4.0`, "Installing on the phone"): with adb (his word that the block is lifted for it) or by hand with the block on. Nothing runs before it (Jason)
-- [ ] Jason's look, not blocking: the marked texts in the checklist's "Texts to read" (the confirm's two lines, "the remembered probes"); the tiles' once-a-second redraw; the tile row at 115% with a stale tile; the light theme's eight questions (Jason)
+- [ ] Cook day: Jason's yes to the install steps (`docs/proposals/2026-12-01-cook-day-checklist.md` on `ha-0.4.0`, "Installing on the phone"). His answer (2026-12-02): alpha.2 goes on with adb. `tools/device/PHONE-BLOCKED` is lifted for that install session only, and only after his yes on cook day; it goes back on right after (the file is set aside, not deleted, and put back after step 6). "By hand" stays as the fallback. Nothing reaches the phone before that yes (Jason, then Claude)
+- [ ] Light theme: his answers to questions 3, 6, 7 and 8 of `docs/proposals/2026-12-02-light-theme-sizing.md` (the reviewer's recommendations are in its "Answers" part, proposed, not confirmed); then the 4 light mockups: Plan, Cook, Gear and a sheet (Jason, then Claude)
 - [ ] Still to see against the real Home Assistant, on cook day: how a Chef iQ probe out of range shows up and how fast it goes unavailable; whether state messages carry `last_reported`; ping, unsubscribe and compressed events with the non-admin token; the real registry keys. Jason's look at the texts that were not decided (connect sheet 15, found screens 9): he saw both screens live, pictures in `tools/device/out/ha-emulator-2026-12-01/` (Jason)
 - [ ] Connect shows no progress while it waits for Home Assistant (known; nothing in the pictures for it): ask Jason before adding anything (Claude)
 - [ ] Jason's word on merging the proposals branch and the 0.3.2 branches, after beta.3 is approved (Jason)
@@ -154,6 +169,7 @@ Running agents only, one row each. A row is removed once the agent is done and i
 - The final cook-test APK: `release/pitplanner-dev-0.4.0-alpha.2.apk` in the `ha` worktree, from `a2046ff`, SHA-256 `f92d2e04554ae9a059e0c3747138c118b713107ed4163269a35a618c8eeb114f`. On the file: app ID `io.github.mecheng70.pitplanner.dev`, "PP HA Test", 0.4.0-alpha.2 (400002), the debug certificate (`fac61745...`, not the release key), variant cooktest, not debuggable, no link scheme, file filter, provider or permission of the Play app, the HA TEST band in the launcher icon. Not installed on any phone (Claude)
 - On the emulator, 9:06 to 9:19 AM, 115%, a stand-in server with made-up data and a made-up token (session scripts, not in the repo). Dev build of `a2046ff`: Live cook with three tiles, a stale tile ("No reading for 1 min", the last number grey), the debug line ("Home Assistant: last_reported sent in state reads, not in live changes, last 9:06:09 AM": that is the stand-in's behaviour, not Home Assistant's), then Disconnect: "Not connected", no token in the secure-store file, no tiles. alpha.2 installed over alpha.1 beside the Play-ID app (0.3.1-beta.3): the Play app's record the same before and after (6 lines); `pitplanner://`, `exp+pitplanner://` and .pitplan go to the Play-ID app and the dev build only, `pitplanner-dev://` and `exp+pitplanner-ha-test://` to the cook-test app only; Pro "On. Thank you.", version 0.4.0-alpha.2; a 302 on `/api/` and a 302 on the socket's handshake both get "Something answered at that address, but not Home Assistant. Check the address.", nothing reached the other origin, no token on the handshake; Disconnect and a restart leave "Not connected". On the phone it will be a first install; that case was shown with alpha.1 on 2026-12-01. Pictures: `tools/device/out/t050-2026-12-02/` (7 files). Left on the emulator: the dev build's test cook ended, both apps not connected (Claude)
 - Found on the emulator, for Jason: the tiles redraw once a second, so `uiautomator dump` answers "could not get idle state" on Live cook while tiles show (the rig's Live cook checks read the screen that way; they run with Home Assistant not connected today, so nothing fails yet). At 115% a tile with "No reading for 1 min" pushes the third tile to a second row (Claude)
+- Jason's answers recorded, docs only (2026-12-02, 9:26 AM on): cook day (the adb install with the block lifted for that session only, no alpha.3, the 5 s redraw and the three T-048 texts in the next build, the 115% tile row judged on the phone, the checklist keeps T-048's texts only, the `load()` question for after cook day) in the checklist and TASKS on `ha-0.4.0` (`8c9897b`) and in Today, Later and Testing above; the light theme's four answers and the four proposed recommendations in the sizing file's "Answers" part, T-087 and ROADMAP; README's "Coming next" names the light theme on the 0.4.0 line (local until `main` is next pushed). Found while doing it: the status lines of T-044 to T-049 in TASKS on `ha-0.4.0` still read "todo" or "blocked" though all six are built and gated; brought up to date from this file in the same commit (Claude)
 - Lost time, 8:41 to 9:05 AM: the main session's memory watcher matched its own command line and never ended, so the finished build was not noticed until Jason asked (Claude)
 - Jason's decisions on light mode (2026-12-02), recorded in TASKS (T-087, the new T-127, T-091's agreed text), ROADMAP and Later above: light mode is free and follows the phone's light or dark setting; it ships in 0.4.0 with Home Assistant (T-087 moves from "after 0.4.0" to 0.4.0); custom colors are Pro and come after 0.4.0 (T-127, "Not started (Pro)"). ROADMAP is local until `main` is next pushed (Claude)
 - The light theme sized: `docs/proposals/2026-12-02-light-theme-sizing.md` (one read-only Sonnet agent, 8:27 to 8:31 AM; the main session reran the color, Kotlin and picture counts and corrected the session count, the migration claim and one overlap claim). 0 hard-coded colors outside `src/theme/tokens.ts` (35 values), 38 source files use colors, 12 role groups with about 9 overloaded uses to split, 41 rig pictures and 20 hand mockups if both themes are shown, about 8 agent sessions for the code and about 20% of a week. Eight questions for Jason at its end (Claude)
@@ -299,7 +315,7 @@ on Jason's word.**
 | `build-0.3.2-rig-clock` | `e1e1c28` | the rig's clock-aware checks; the banner's second line size |
 | `build-0.3.2-rig-db-aside` | `827575b` | the rig puts back a database left set aside |
 | `build-0.3.2-kit-keyboard-tap` | `9c801d0` | one tap on a control under an open keyboard (Jason's decision; also on `ha-0.4.0`) |
-| `ha-0.4.0` | `16fc50e` | on top of the stack: T-044 clean (`04627c3`), T-045, T-046, T-047 with its review changes (gated at `13757e4`), the host name check (`c68a2e8`), no redirects followed (`15e7201`, `f9ccb97`), the socket redirect's text (`73a2d75`), one tap under an open keyboard (`216b61a`), T-048 (`406e733`), the cook-test app's code and checklist (`2a38d87`), T-049 (`b3b6cf0`), the clean debug file (`d4f55e1`), Disconnect's order (`724e4dd`), the APK manifest check (`d08667d`), T-050 (`ea3fddd`), the start-up clean-up (`b908536`, `2cb6923`), the checklist's second pass (`a2046ff`, the gated tip alpha.2 is built from), T-050's status (`16fc50e`) |
+| `ha-0.4.0` | `8c9897b` | on top of the stack: T-044 clean (`04627c3`), T-045, T-046, T-047 with its review changes (gated at `13757e4`), the host name check (`c68a2e8`), no redirects followed (`15e7201`, `f9ccb97`), the socket redirect's text (`73a2d75`), one tap under an open keyboard (`216b61a`), T-048 (`406e733`), the cook-test app's code and checklist (`2a38d87`), T-049 (`b3b6cf0`), the clean debug file (`d4f55e1`), Disconnect's order (`724e4dd`), the APK manifest check (`d08667d`), T-050 (`ea3fddd`), the start-up clean-up (`b908536`, `2cb6923`), the checklist's second pass (`a2046ff`, the gated tip alpha.2 is built from), T-050's status (`16fc50e`), Jason's cook-day answers and the T-044 to T-049 status lines (`8c9897b`) |
 
 Worktrees under `.claude/worktrees/`: `proposals-2026-12-01`, `t123-clock`, `t088-conflict`, `t084-plan`,
 `t085-late`, `finish-durations`, `t126-nums`, `rig-db`, `ha` (the last with its own `node_modules`; the others

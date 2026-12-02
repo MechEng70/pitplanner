@@ -4163,10 +4163,17 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Jason (Wed 2026-12-02): light mode is free, follows the phone's light or dark setting, and ships in 0.4.0
   with Home Assistant.** It moves from Later ("after 0.4.0, as its own small release") to 0.4.0. Custom colors
   are Pro and come later (T-127). The job is sized again in `docs/proposals/2026-12-02-light-theme-sizing.md`
-  (the counts below are from 2026-11-18). Open, his to answer there: follow the phone only, or also a
-  Follow the phone / Dark / Light choice in Gear (item 4 below was written with the choice).
-- **Status:** todo, 0.4.0 (Jason, 2026-12-02). Mockups first: no work before his OK on light mockups. Was:
-  backlog, not before 0.4.0 ships.
+  (the counts below are from 2026-11-18).
+- **Jason's answers to the sizing's questions (2026-12-02; the file's "Answers" part):** (1) follow the phone,
+  plus a System / Light / Dark choice in Gear; (2) the full-screen alarm follows the theme, not always dark;
+  (4) the guide and the store pictures stay dark only; (5) mockups for 4 screens first, in light: Plan, Cook,
+  Gear and a sheet. Not answered yet, the reviewer's recommendations, proposed, not confirmed: (3) keep the
+  icon, the splash follows only if cheap; (6) no visible change in dark when shared roles are split; (7) text
+  accents use a darker orange where the 4.5:1 contrast test needs it, filled buttons may keep the ember; (8)
+  start after 0.3.2 merges and after the 4 mockups are answered. The choice's labels: item 4 below was drafted
+  as "Follow the phone, Dark, Light"; his words today are "System / Light / Dark"; the Gear mockup settles it.
+- **Status:** todo, 0.4.0 (Jason, 2026-12-02). Next: the 4 light mockups (Plan, Cook, Gear, a sheet) for his
+  OK; no code before that, and not before 0.3.2 merges (proposed). Was: backlog, not before 0.4.0 ships.
 - **Jason (Wed 2026-11-18): backlog, mockups first.** Asked as a report only; nothing built.
 - **Version, decided by Jason the same evening: "after 0.4.0, as its own small release."**
 - **What the code looks like today (counted 2026-11-18, tests left out):** the colours are in one shared

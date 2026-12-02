@@ -68,7 +68,7 @@ The full notes are in [docs/release-notes/0.3.0.md](docs/release-notes/0.3.0.md)
 Planned, not promised.
 
 - 0.3.x: bug fixes.
-- 0.4.0: Home Assistant probe temps, read-only.
+- 0.4.0: Home Assistant probe temps, read-only, and a light theme that follows your phone.
 - 0.5.0: fish, Chef iQ probes over Bluetooth, and a choice of cooker for shared plans.
 - iOS: later.
 
