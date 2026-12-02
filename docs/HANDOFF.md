@@ -5,7 +5,7 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** Jason, around 12-08: license testing, Data safety, content rating, then send beta.3 for review (uploaded and saved, not sent; pitplanner_pro active; 25 promo codes made).
+- **Next:** T-050 on `ha-0.4.0` (building), then the final cook-test APK 0.4.0-alpha.2 and the cook-day checklist. Jason, around 12-08: license testing, Data safety, content rating, then send beta.3 for review (uploaded and saved, not sent; pitplanner_pro active; 25 promo codes made).
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -101,22 +101,23 @@ T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done")
 - **Not yours:** the fake states, the upgrade from beta.2, a clean install and the locked reboot: done on
   the emulators, all pass.
 
-### Today (2026-12-01)
+### Today (2026-12-02)
 
 In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing for today. What was finished today
-is listed once, further down, under "Done on 2026-12-01" (Jason, 2026-12-01: finished items leave this list).
+is listed once, further down, under "Done on 2026-12-02" (Jason, 2026-12-01: finished items leave this list).
 
-- [ ] Still to see against the real Home Assistant, in the phone tests or a later emulator session with a new test token (not done today: the token came off the emulator first, as Jason asked): how a Chef iQ probe out of range shows up and how fast it goes unavailable; whether state messages carry `last_reported`; ping, unsubscribe and compressed events with the non-admin token; the real registry keys. Jason's look at the texts that were not decided (connect sheet 15, found screens 9): he saw both screens live, pictures in `tools/device/out/ha-emulator-2026-12-01/` (Claude, then Jason)
+Jason's rules for today: work on `ha-0.4.0` only; one Opus agent at a time, within the throttle; nothing merges to `main`, nothing pushed, no tags, no GitHub releases, no Play Console; `tools/device/PHONE-BLOCKED` stays on; no real Home Assistant host names; no emulator while an agent builds; a Jest timeout is rerun once before it counts.
+
+- [ ] 1. T-050 on `ha-0.4.0`, tests first: live probe temps on Live cook (`probeOf(cook, itemId)`, `cook.probes`, `probeValue`); stale stays at 2 min since the app last knew the value was current; the hidden debug screen gets a Home Assistant line saying whether messages carry `last_reported`. Gate. Emulator pictures (Live cook with temps, a stale temp, the debug line) in `tools/device/out/`. One Opus agent, started 8:06 AM (Claude)
+- [ ] 2. With it, tests first: at app start, clear leftover saved sensors and remembered probes quietly (no sheet) only after a clean read of the secure store that finds neither token nor address. A failed read clears nothing; signed out with the address kept clears nothing; connected clears nothing. Tests for the four cases plus "clean and nothing to clear". Gate. Same agent, after T-050 (Claude)
+- [ ] 3. The final cook-test APK: `tools/cooktest.sh --version 0.4.0-alpha.2` from the gated tip; the same checks as alpha.1 (app ID `io.github.mecheng70.pitplanner.dev`, the debug key and not the release cert, its own link scheme, no .pitplan filter, Pro on in this variant only, the HA TEST icon band); then the emulator check beside the Play-ID app (`cooktest-beside.sh` and `ct-redirect.sh` were session scripts: by hand, or a rig test if cheap). The APK path and SHA-256 to Jason. Not installed on any phone (Claude)
+- [ ] 4. The cook-day checklist's second pass (`docs/proposals/2026-12-01-cook-day-checklist.md`, on `ha-0.4.0`): steps 9, 12 and 13 against what is built, the T-050 debug line step, T-048's texts word for word (the confirm, "Couldn't disconnect", "The token and the address are gone. Still on this phone: the saved sensors. Tap Disconnect again to finish."), any that read wrong marked (Claude, then Jason)
+- [ ] 5. The phone install steps for cook day, for Jason's yes: what he removes himself (the old .debug app, if present), installing alpha.2, a fresh token under the pitplanner user, connect, the .local test, probes, a Chef iQ probe out of range, reading the `last_reported` line, Disconnect in the app, deleting the token in Home Assistant himself. Stop there (Claude, then Jason)
+- [ ] Still to see against the real Home Assistant, on cook day: how a Chef iQ probe out of range shows up and how fast it goes unavailable; whether state messages carry `last_reported`; ping, unsubscribe and compressed events with the non-admin token; the real registry keys. Jason's look at the texts that were not decided (connect sheet 15, found screens 9): he saw both screens live, pictures in `tools/device/out/ha-emulator-2026-12-01/` (Jason)
 - [ ] Connect shows no progress while it waits for Home Assistant (known; nothing in the pictures for it): ask Jason before adding anything (Claude)
-- [ ] Jason's plan (2026-12-01, evening): he tests Home Assistant during a real cook this weekend or next. Before Friday 2026-12-04: T-048, T-049, T-050 on `ha-0.4.0`, one agent at a time within the daily budget, tests first, gated, with his H answers. T-048's Disconnect is required: on the phone the token comes off through the app, never by deleting files. T-048 and T-049 done and gated (`b3b6cf0`). T-050 is next and was not started today: the week stood at 24% of today's 25% cap at 5:52 PM, and its run would have gone over. Start it first thing Wednesday 2026-12-02 (one Opus agent; it needs `probeOf(cook, itemId)` and `cook.probes` from `src/lib/cook.ts`, `probeValue` from `src/lib/ha/probes.ts`, and gives the hidden debug screen a Home Assistant line saying whether messages carry `last_reported`) (Claude)
-- [ ] Wednesday 2026-12-02, in this order (Jason, 2026-12-01, 6:33 PM): (1) T-050. (2) With it, test first: at app start, if Home Assistant is not connected but leftover saved sensors or remembered probes exist, clear them quietly, no sheet. Only after a clean read of the secure store that holds neither token nor address; a read that failed clears nothing (a store that could not be read is not "not connected"), and signed out (the address kept) clears nothing. (3) The final cook-test APK `0.4.0-alpha.2` with the same checks. (4) The cook-day checklist's second pass, shown to Jason together with T-048's texts (the confirm, the failure, "Still on this phone"). (5) The phone install steps, for his yes on cook day (Claude)
-- [ ] The cook-test app after T-050: build the final APK from the gated tip with `tools/cooktest.sh --version 0.4.0-alpha.2` (alpha.1 is the trial build of 2026-12-01, `release/pitplanner-dev-0.4.0-alpha.1.apk` in the `ha` worktree, from `b3b6cf0`: it lacks the new Disconnect order and the clean debug file, so it is not the one for the phone); then the same emulator check beside the Play-ID app (`cooktest-beside.sh` and `ct-redirect.sh` were session scripts: redo by hand or turn into a rig test), then the install step list for Jason (Claude)
-- [ ] Jason's look, not blocking: T-048's texts that are not in the pictures (the confirm and "Couldn't disconnect" lines under Done below) and the new line when Disconnect could not finish: "The token and the address are gone. Still on this phone: the saved sensors. Tap Disconnect again to finish." Known edge: if that sheet is closed without the second tap, what was left stays in the database until the next Connect and Disconnect; the token and the address are gone either way (Jason)
-- [ ] The cook-day checklist, `docs/proposals/2026-12-01-cook-day-checklist.md` (on `ha-0.4.0`): steps 9, 12 and 13 checked again when T-048 to T-050 are built; T-050 gives the hidden debug screen a Home Assistant line (whether messages carry `last_reported`) (Claude)
-- [ ] `tools/device/PHONE-BLOCKED` stays on. When the app is built: give Jason the step list for installing the cook-test app on his phone and wait for his yes on cook day (Claude, then Jason)
 - [ ] Jason's word on merging the proposals branch and the 0.3.2 branches, after beta.3 is approved (Jason)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
-- Usage: today's weekly cap is 25% (Jason, 2026-12-01, raised from 20%). At 25% no new agent starts; what runs is finished, and where it stopped is written here. At 6:20 PM: week 26%, 5-hour 26%: one point over today's cap, from the main session's own work (the debug file, Disconnect's order, the APK and emulator checks); no agent was started after 24%. No new agent today.
+- Usage at 8:02 AM: week 26% against day 2's 40% budget, 5-hour 1%: normal, agents allowed.
 
 ### Agents
 
@@ -124,7 +125,16 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
+| T-050 builder | Opus | T-050 (live temps, the debug line), then the start-up clean-up; `ha` worktree, no emulator, no gate | 2026-12-02 8:06 AM | | running | `engine/probe.ts`, `src/lib/ha/` (live, ws, rest, types, session, connectText, the fakes), `src/screens/cook/` (CookScreen, ProbeTiles), the kit's `surfaces.tsx`, `DebugScreen.tsx`, `haWiring.ts`, `app/_layout.tsx`, `app/(tabs)/cook.tsx`, `src/lib/format.ts`, T-050's status line in TASKS; tests beside each |
 
+
+## Added Wednesday 2026-12-02
+
+**Done on 2026-12-02:**
+
+- Site (Jason, 2026-12-02): the change of 2026-12-01 (`5457a1c`) is verified live. The Buy Me a Coffee links (the "Buy me a bag of pellets" buttons and footer links) are off the home, how-it-works and privacy pages; the privacy policy's in-app pellets paragraph stays until review day. Cloudflare served the old privacy page from cache; the purge is Jason's (Jason)
+- Usage check, 8:02 AM: week 26% against day 2's 40% budget, 5-hour 1%: normal, agents allowed. Yesterday's 25% cap was for 2026-12-01 only (Claude)
+- The restart prompt read against this file before starting: the clean-up rule (neither token nor address; a failed read and signed out clear nothing), the debug line on the hidden debug screen and who removes the old .debug app (Jason) are as written here (Claude)
 
 ## Added Tuesday 2026-12-01: the Play Console steps are done; the rest waits until about 2026-12-08
 
