@@ -5319,13 +5319,13 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 ### T-135 Adjust steps follow the food
 - **Jason (Thu 2026-12-03, after his griddle cook with chicken breasts):** "15 minutes just does not work" for
   chicken breasts and wings. A 0.3.2 task, proposed, mockup first.
-- **Status:** Proposed, 0.3.2. Not started. Next: the mockups, then his yes.
+- **Status:** Proposed, 0.3.2. Not started. The step values are confirmed (2026-12-03). Next: the mockups, then his yes.
 - **Today:** one step for every food. `src/screens/cook/CookOptions.tsx` has `const STEP = 15` for "Running
   behind or ahead"; the step card's Adjust opens the same sheet.
 - **What:**
-  - A per-food adjust step in `data/foods.json` (data, not code). Proposed, his to confirm: wings 2 min,
-    chicken breasts 2 min; brisket, St. Louis ribs, baby back ribs, pork butt and whole turkey 15 min; tri-tip
-    5 min.
+  - A per-food adjust step in `data/foods.json` (data, not code). **Confirmed by Jason (2026-12-03):** wings
+    2 min, chicken breasts 2 min, tri-tip 5 min; brisket, St. Louis ribs, baby back ribs, pork butt and whole
+    turkey 15 min. Still 0.3.2, mockup first, no build now. A user's own step per food is T-139 (later).
   - "Running behind or ahead" in Cook options uses the step of the next step's food. The Adjust button on a
     step card uses that step's food.
   - A cook that mixes foods (brisket and breasts): his suggestion is that the next step's food decides. So
@@ -5416,3 +5416,13 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   color reads, Gear and the picker, their tests; `docs/guide/*.png`, README, RELEASING, the release notes.
 - **Size and who:** L. The port by the main session with agents where files do not overlap; the device checks
   and pictures by the main session.
+
+### T-139 A user can change a food's adjust step
+- **Jason (Thu 2026-12-03):** a Later task, proposed. Wait until someone asks for it.
+- **Status:** Proposed, later. Not started. Needs T-135 first.
+- **What:** in a settings screen, a user sets the adjust step of a food. It is an override on that food's
+  default in `data/foods.json` (T-135), kept on the phone like the rate overrides; without one the default
+  applies.
+- **Before any build:** where the setting lives (no screen for it is in the mockups or SPEC: ask Jason),
+  the allowed steps, whether a backup file carries it. A stored override needs a new migration.
+- **Size and who:** S to M once T-135 is in. Mockup first.
