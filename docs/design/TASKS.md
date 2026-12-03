@@ -4181,10 +4181,21 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   25% of a week's usage (range 20 to 32%); was 8 to 9 sessions and 20%. What was added: 6 sets in the role
   table and the contrast test, the picker with Pro tags, the notification accent following the chosen set
   from Kotlin's own store, the window and bar colors at run time. The palettes file, section 7.
+- **A light goes cooler (Jason, 2026-12-03):** its background becomes about #f4f5f7 in place of #f6f5f2 (too
+  close to Anthropic's Ivory, #FAF9F5), and its other warm greys follow; the amber stays. Ten values changed
+  (the palettes file, section 1a). Contrast of A light after it: 66 text pairs, 0 under 4.5:1, lowest `ok` on
+  `okContainer` and `griddle` on `griddleContainer` at 4.62. Redrawn as `docs/mockups/` 22b, 24b, 26b and 28b;
+  22, 24, 26 and 28 (the warm draw) stay until he approves.
+- **The step alarm, mockups 30 and 31 (2026-12-03):** the app has no alarm screen of its own. An overnight
+  step alert (10 PM to 7 AM) wakes the screen and opens the app where it was left; the mockups show the Cook
+  tab at the step's time in A dark and A light, drawn from the built screen (emulator, alpha.3's code). Open
+  for him (review page P14, P15): whether a ringing step wants a screen of its own (new UI, a new task), and
+  whether the first minute should read "now" where the app says "1 min overdue" and "Behind". Not checked: what
+  a phone with a screen lock shows first (the app does not ask to draw over the lock screen).
 - **Mockups for his review (2026-12-03):** `docs/mockups/` 21 to 29: Plan, Live cook, Gear and the Cook options
   sheet in A dark and A light, and the new Colors and Mode picker in A dark with B and C Pro-tagged (a sheet
   from a new "Colors" row in Gear's App group; stacked tiles with a mini preview; Mode as System, Light,
-  Dark). Review page with questions P1 to P12: https://claude.ai/artifact/X6LxTn9TgKUvkGVLoccPRx. Sources:
+  Dark). Review page with questions P1 to P15: https://claude.ai/artifact/X6LxTn9TgKUvkGVLoccPRx. Sources:
   `docs/mockups/source/palettes/` (plain HTML, every color a variable).
 - **Jason (Wed 2026-12-02): light mode is free, follows the phone's light or dark setting, and ships in 0.4.0
   with Home Assistant.** It moves from Later ("after 0.4.0, as its own small release") to 0.4.0. Custom colors
