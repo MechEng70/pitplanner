@@ -4176,7 +4176,13 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   T-130.
 - **A dark as a preview, ahead of the task (2026-12-03):** PP HA Test 0.4.0-alpha.3 on `ha-0.4.0` draws the app
   in A dark by changing the values of `src/theme/tokens.ts` only: no light mode, no picker, no switching. The
-  notification accent in Kotlin is A's accent. The launcher icon is left as it is (open, question 3).
+  notification accent in Kotlin is A's accent. The launcher icon is left as it is (open, question 3). Built
+  and gated (`2fce439`, `9615756`; gate on `efe0f9e`), on Jason's phone since 2026-12-03, 9:02 AM. With it: a
+  pure contrast function and a test of 76 text pairs at 4.5:1 (`src/theme/contrast.ts`; lowest `text3` on
+  `surface3`, 4.59), `tokens.test.ts` pinned to a frozen copy of the A dark values, the oven bar's label in the
+  text color. Emulator pictures: `tools/device/out/alpha3-2026-12-03/`. Seen there: the Pro row's "pro" is
+  orange (it is drawn in the warning color), and the warning orange reads apart from the amber on Live cook.
+  **Jason, 2026-12-03, on his phone: "phone app 0.4.0-alpha.3 looks good."**
 - **Size with the palettes (2026-12-03):** about 10 to 11 agent sessions for the code (range 9 to 14), about
   25% of a week's usage (range 20 to 32%); was 8 to 9 sessions and 20%. What was added: 6 sets in the role
   table and the contrast test, the picker with Pro tags, the notification accent following the chosen set
