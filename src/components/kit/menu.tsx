@@ -23,6 +23,11 @@ const RIPPLE = { color: withAlpha(colors.text, 0.12) };
 const GAP = 8;
 const END_GAP = 16;
 
+/** How many Menus are on screen now: each counts itself in while it is mounted. */
+let openMenus = 0;
+/** Whether a Menu is open. Read only: a restart for a new phone theme waits for it (src/theme/useSystemChange.ts). */
+export const anyMenuOpen = (): boolean => openMenus > 0;
+
 export function Menu({
   anchor,
   onClose,
@@ -47,6 +52,12 @@ export function Menu({
   const insets = useSafeAreaInsets();
   const list = React.useRef<ScrollViewInstance>(null);
   const placed = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    openMenus += 1;
+    return () => {
+      openMenus -= 1;
+    };
+  }, []);
   const top = anchor.y + anchor.height + GAP;
   const fieldAt = React.useMemo(
     () => ({ top: anchor.y, left: anchor.x, width: anchor.width }),

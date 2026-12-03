@@ -49,6 +49,11 @@ const SheetContext = React.createContext<SheetCtl>({ close: after => after?.() }
 /** Inside a Sheet: close it (slide down), then run `after`. */
 export const useSheet = () => React.useContext(SheetContext);
 
+/** How many Sheets are on screen now: each counts itself in while it is mounted. */
+let openSheets = 0;
+/** Whether a Sheet is open. Read only: a restart for a new phone theme waits for it (src/theme/useSystemChange.ts). */
+export const anySheetOpen = (): boolean => openSheets > 0;
+
 /**
  * Height of the open soft keyboard in dp, 0 when closed. Edge-to-edge, Android does not resize a Modal's
  * window for the keyboard (adjustResize has no effect), so the sheet lifts itself by this much.
@@ -233,6 +238,13 @@ export function Sheet({
   const [closing, setClosing] = React.useState(false);
   const after = React.useRef<(() => void) | undefined>(undefined);
   const reduceMotion = React.useRef(false);
+
+  React.useEffect(() => {
+    openSheets += 1;
+    return () => {
+      openSheets -= 1;
+    };
+  }, []);
 
   React.useEffect(() => {
     let live = true;

@@ -1,12 +1,14 @@
-// React Navigation theme (tabs, stack backgrounds) from the tokens: the chosen palette's colors (T-087), read
-// once when this file is imported. src/theme/boot.ts has applied the saved choice by then (index.js imports it
-// first). Dark only.
-import { DarkTheme, type Theme } from 'expo-router';
-import { colors, fontFamily } from './tokens.ts';
+// React Navigation theme (tabs, stack backgrounds) from the tokens: the chosen set's colors (T-087: a palette
+// in dark or in light), read once when this file is imported. src/theme/boot.ts has applied the saved palette
+// and Mode by then (index.js imports it first). The status bar's icons go with it.
+import { DarkTheme, DefaultTheme, type Theme } from 'expo-router';
+import { colors, currentScheme, fontFamily } from './tokens.ts';
+
+const light = currentScheme() === 'light';
 
 export const navTheme: Theme = {
-  ...DarkTheme,
-  dark: true,
+  ...(light ? DefaultTheme : DarkTheme),
+  dark: !light,
   colors: {
     primary: colors.accentHi,
     background: colors.bg,
@@ -22,3 +24,6 @@ export const navTheme: Theme = {
     heavy: { fontFamily, fontWeight: '700' },
   },
 };
+
+/** expo-status-bar's `style` names the ICONS: dark icons over a light scheme, light icons over a dark one. */
+export const statusBarStyle: 'light' | 'dark' = light ? 'dark' : 'light';

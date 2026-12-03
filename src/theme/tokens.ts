@@ -1,46 +1,65 @@
 // Design tokens: the one place colors, type and radii are read from (TECH-DESIGN section 8). The colors are
-// the CHOSEN palette's (T-087): one of the three dark sets in palettes.ts, A (Charcoal and Amber) unless
-// applyPalette says otherwise. boot.ts applies the saved choice once, at startup, before any other app module
-// is evaluated, because the kit reads colors at import time (constants, StyleSheets); a new choice applies on
-// the next start. tokens.test.ts holds a frozen copy of A and contrast.test.ts checks every text and
-// background pair of all three. Type, line heights and radii still come from the mockup artboards via the
-// 0.2.0 kit, legacy/src/ui/ui.css, and tokens.test.ts checks they still match it. tailwind.config.js builds the
-// NativeWind theme from this file and paletteVars.ts, and the React Navigation theme (src/theme/navTheme.ts)
-// reads it too. Dark only. Pure, no imports but the palette data: Tailwind's and Expo's configs load this file
-// in Node at build time (there the colors are A's: the window background and the splash).
-import { DEFAULT_PALETTE, PALETTES, type PaletteColors, type PaletteId, type PaletteStatusColors } from './palettes.ts';
+// the CHOSEN set's (T-087): one of the six in palettes.ts (palette A, B or C, in dark or in light), A dark
+// (Charcoal and Amber) unless applyPalette says otherwise. boot.ts applies the saved palette and Mode once, at
+// startup, before any other app module is evaluated, because the kit reads colors at import time (constants,
+// StyleSheets); a new choice applies on the next start. tokens.test.ts holds a frozen copy of A dark and
+// contrast.test.ts checks every text and background pair of all six. Type, line heights and radii still come
+// from the mockup artboards via the 0.2.0 kit, legacy/src/ui/ui.css, and tokens.test.ts checks they still match
+// it. tailwind.config.js builds the NativeWind theme from this file and paletteVars.ts, and the React
+// Navigation theme (src/theme/navTheme.ts) reads it too. Pure, no imports but the palette data: Tailwind's and
+// Expo's configs load this file in Node at build time (there the colors are A dark's: the window background
+// and the splash).
+import {
+  DEFAULT_PALETTE,
+  paletteSet,
+  type PaletteColors,
+  type PaletteId,
+  type PaletteStatusColors,
+  type Scheme,
+} from './palettes.ts';
+
+/** What the app drew before light mode, and what anything that names no scheme gets. */
+const DEFAULT_SCHEME: Scheme = 'dark';
 
 let current: PaletteId = DEFAULT_PALETTE;
+let scheme: Scheme = DEFAULT_SCHEME;
 
 /**
- * Colors of the chosen palette, named as in the 0.2.0 kit's ui.css (`--text-1` is `text1`). One object for the
- * life of the app: applyPalette changes its values in place, so every importer reads the chosen palette
- * whatever the bundler does with a reassigned export.
+ * Colors of the chosen set, named as in the 0.2.0 kit's ui.css (`--text-1` is `text1`). One object for the
+ * life of the app: applyPalette changes its values in place, so every importer reads the chosen set whatever
+ * the bundler does with a reassigned export.
  */
-export const colors: PaletteColors = { ...PALETTES[DEFAULT_PALETTE].colors };
+export const colors: PaletteColors = { ...paletteSet(DEFAULT_PALETTE, DEFAULT_SCHEME).colors };
 
 export type ColorName = keyof PaletteColors;
 
 /**
  * Container colors the 0.2.0 kit's ui.css wrote as literals on the components that use them (status chips,
- * avatars, banners), not as `:root` variables. Kept apart from `colors`, as there. The chosen palette's too.
+ * avatars, banners), not as `:root` variables. Kept apart from `colors`, as there. The chosen set's too.
  */
-export const statusColors: PaletteStatusColors = { ...PALETTES[DEFAULT_PALETTE].statusColors };
+export const statusColors: PaletteStatusColors = { ...paletteSet(DEFAULT_PALETTE, DEFAULT_SCHEME).statusColors };
 
 /**
- * Makes `colors` and `statusColors` palette `id`. Called once at startup (boot.ts), before anything has read
- * a color; a module that already copied a value out (a StyleSheet, a constant) keeps the old one.
+ * Makes `colors` and `statusColors` palette `id` in `scheme` (dark when not given). Called once at startup
+ * (boot.ts), before anything has read a color; a module that already copied a value out (a StyleSheet, a
+ * constant) keeps the old one.
  */
-export function applyPalette(id: PaletteId): void {
-  const next = PALETTES[id];
+export function applyPalette(id: PaletteId, to: Scheme = DEFAULT_SCHEME): void {
+  const next = paletteSet(id, to);
   Object.assign(colors, next.colors);
   Object.assign(statusColors, next.statusColors);
   current = id;
+  scheme = to;
 }
 
 /** The palette `colors` and `statusColors` hold now. */
 export function currentPalette(): PaletteId {
   return current;
+}
+
+/** Whether they hold its light or its dark set: what is drawn, System already resolved. */
+export function currentScheme(): Scheme {
+  return scheme;
 }
 
 /** Font family registered natively by the expo-font config plugin (app.config.ts) with these weights. */

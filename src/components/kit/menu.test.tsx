@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import tailwind from '../../../tailwind.config.js';
 import { SelectField } from './controls';
-import { Menu, MenuRow } from './menu';
+import { anyMenuOpen, Menu, MenuRow } from './menu';
 import { SearchField } from './input';
 import { GroupLabel } from './rows';
 import { Text } from '@/components/ui/text';
@@ -79,4 +79,16 @@ test('an open SelectField has the theme fill, so nothing under it shows through'
   expect(classes).toContain('bg-field');
   // The class exists in the theme, and its color is the palette's open-field variable (set in app/_layout.tsx).
   expect((tailwind.theme?.colors as Record<string, unknown>).field).toBe('var(--pp-field-open)');
+});
+
+test('anyMenuOpen: true while a Menu is showing, false before and after', async () => {
+  expect(anyMenuOpen()).toBe(false);
+  const view = await render(
+    <Menu anchor={anchor} onClose={jest.fn()} field={<Text>the field</Text>}>
+      <MenuRow label="225F" onPress={jest.fn()} />
+    </Menu>,
+  );
+  expect(anyMenuOpen()).toBe(true);
+  await view.rerender(<Text>No menu</Text>);
+  expect(anyMenuOpen()).toBe(false);
 });

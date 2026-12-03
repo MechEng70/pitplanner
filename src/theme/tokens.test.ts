@@ -1,19 +1,20 @@
 // Colors: palette A dark (docs/proposals/2026-12-03-palettes.md, T-087), frozen below so a changed, added or
-// missing token fails. A is the default; applyPalette points the tokens at B or C (the saved choice, applied
-// once at startup by boot.ts), and every Tailwind color class is a CSS variable of the chosen palette. Type,
-// line heights and radii must still equal the 0.2.0 kit's values (legacy/src/ui/ui.css). When legacy/ is
-// deleted (T-039), move those expectations to a frozen copy first.
+// missing token fails. A dark is the default; applyPalette points the tokens at any of the six sets (A, B, C
+// in dark and in light: the saved choice, applied once at startup by boot.ts), and every Tailwind color class
+// is a CSS variable of the chosen set. Type, line heights and radii must still equal the 0.2.0 kit's values
+// (legacy/src/ui/ui.css). When legacy/ is deleted (T-039), move those expectations to a frozen copy first.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import tailwindConfig from '../../tailwind.config.js';
 import { withAlpha } from './color';
-import { PALETTE_IDS, PALETTES, parsePaletteId } from './palettes';
+import { PALETTE_IDS, PALETTES, paletteSet, parsePaletteId, type PaletteId, type Scheme } from './palettes';
 import { cssVar, paletteVars, type TokenName } from './paletteVars';
 import {
   applyPalette,
   chipHintSize,
   colors,
   currentPalette,
+  currentScheme,
   lineHeightRatio,
   radii,
   relaxedLineHeightRatio,
@@ -22,11 +23,16 @@ import {
 } from './tokens';
 
 const ROOT = join(__dirname, '../..');
-/** Every token name: the 27 of `colors` and the 8 of `statusColors`. */
+/** Every token name: the 31 of `colors` and the 14 of `statusColors`. */
 const TOKENS = [...Object.keys(PALETTES.a.colors), ...Object.keys(PALETTES.a.statusColors)] as TokenName[];
+/** The six sets: A, B and C, each in dark and in light. */
+const SETS: [PaletteId, Scheme][] = PALETTE_IDS.flatMap(id => [
+  [id, 'dark'],
+  [id, 'light'],
+]);
 
-// Other tests in this file read the tokens as palette A.
-afterEach(() => applyPalette('a'));
+// Other tests in this file read the tokens as palette A dark.
+afterEach(() => applyPalette('a', 'dark'));
 
 const css = readFileSync(join(__dirname, '../../legacy/src/ui/ui.css'), 'utf8');
 /** The declarations of the first rule whose selector is exactly `selector`. */
@@ -96,30 +102,60 @@ const A_DARK_STATUS = {
 
 test('every color token is palette A dark, with the same names and nothing extra', () => {
   expect(currentPalette()).toBe('a');
+  expect(currentScheme()).toBe('dark');
   expect(Object.keys(colors).sort()).toEqual(Object.keys(A_DARK_COLORS).sort());
   expect(colors).toEqual(A_DARK_COLORS);
 });
 
-test.each(['b', 'c'] as const)('applyPalette(%s) makes every token that palette, and A brings A back', id => {
+test.each(SETS)('applyPalette(%s, %s) makes every token that set, and A dark brings A dark back', (id, scheme) => {
   // Modules that imported `colors` before the change hold these same two objects, so they follow it.
   const [sameColors, sameStatus] = [colors, statusColors];
-  applyPalette(id);
+  // The set as palettes.ts writes it: a palette's own `colors` are its dark set, `light` holds the light one.
+  const written = scheme === 'light' ? PALETTES[id].light : PALETTES[id];
+  applyPalette(id, scheme);
   expect(currentPalette()).toBe(id);
-  expect(colors).toEqual(PALETTES[id].colors);
-  expect(statusColors).toEqual(PALETTES[id].statusColors);
-  expect(colors).not.toEqual(A_DARK_COLORS);
+  expect(currentScheme()).toBe(scheme);
+  expect(colors).toEqual(written.colors);
+  expect(statusColors).toEqual(written.statusColors);
+  expect(colors).toEqual(paletteSet(id, scheme).colors);
   expect(colors).toBe(sameColors);
   expect(statusColors).toBe(sameStatus);
-  applyPalette('a');
+  if (id !== 'a' || scheme !== 'dark') {
+    expect(colors).not.toEqual(A_DARK_COLORS);
+    expect(statusColors).not.toEqual(A_DARK_STATUS);
+  }
+  applyPalette('a', 'dark');
   expect(currentPalette()).toBe('a');
+  expect(currentScheme()).toBe('dark');
   expect(colors).toEqual(A_DARK_COLORS);
   expect(statusColors).toEqual(A_DARK_STATUS);
 });
 
-test('applying a palette never changes the palette data', () => {
+test('a light set is light and its dark set is dark: the backgrounds and the text swap ends', () => {
+  for (const id of PALETTE_IDS) {
+    applyPalette(id, 'light');
+    const light = { bg: colors.bg, text: colors.text };
+    applyPalette(id, 'dark');
+    // #f... against #0...: the first hex digit is enough to tell which end a color is at.
+    expect([id, light.bg[1], light.text[1]]).toEqual([id, 'f', expect.stringMatching(/[01]/)]);
+    expect([id, colors.bg[1], colors.text[1]]).toEqual([id, '0', 'e']);
+  }
+  applyPalette('a', 'light');
+  expect([colors.bg, colors.text, colors.accentText]).toEqual(['#f4f5f7', '#16181b', '#8a5a00']);
+});
+
+test('applyPalette without a scheme is the dark set (the configs that load this file in Node)', () => {
+  applyPalette('b', 'light');
+  applyPalette('b');
+  expect(currentScheme()).toBe('dark');
+  expect(colors).toEqual(PALETTES.b.colors);
+  expect(statusColors).toEqual(PALETTES.b.statusColors);
+});
+
+test('applying a set never changes the palette data', () => {
   const before = JSON.stringify(PALETTES);
-  for (const id of PALETTE_IDS) applyPalette(id);
-  applyPalette('a');
+  for (const [id, scheme] of SETS) applyPalette(id, scheme);
+  applyPalette('a', 'dark');
   expect(JSON.stringify(PALETTES)).toBe(before);
   expect(PALETTES.a.colors).toEqual(A_DARK_COLORS);
   expect(PALETTES.a.statusColors).toEqual(A_DARK_STATUS);
@@ -131,10 +167,11 @@ test('a saved choice that is not a palette is A', () => {
   expect(parsePaletteId('toString')).toBe('a');
 });
 
-test('every palette has the same token names as A', () => {
-  for (const id of PALETTE_IDS) {
-    expect([id, Object.keys(PALETTES[id].colors)]).toEqual([id, Object.keys(A_DARK_COLORS)]);
-    expect([id, Object.keys(PALETTES[id].statusColors)]).toEqual([id, Object.keys(A_DARK_STATUS)]);
+test('every one of the six sets has the same token names as A dark', () => {
+  for (const [id, scheme] of SETS) {
+    const set = paletteSet(id, scheme);
+    expect([id, scheme, Object.keys(set.colors)]).toEqual([id, scheme, Object.keys(A_DARK_COLORS)]);
+    expect([id, scheme, Object.keys(set.statusColors)]).toEqual([id, scheme, Object.keys(A_DARK_STATUS)]);
   }
 });
 
@@ -181,11 +218,20 @@ test('every token has its own CSS variable, named for it', () => {
   expect(new Set(TOKENS.map(cssVar)).size).toBe(45);
 });
 
-test.each(PALETTE_IDS)("paletteVars(%s) gives every variable that palette's value, and nothing else", id => {
-  const all = { ...PALETTES[id].colors, ...PALETTES[id].statusColors };
-  const vars = paletteVars(id);
+test.each(SETS)("paletteVars(%s, %s) gives every variable that set's value, and nothing else", (id, scheme) => {
+  const written = scheme === 'light' ? PALETTES[id].light : PALETTES[id];
+  const all = { ...written.colors, ...written.statusColors };
+  const vars = paletteVars(id, scheme);
   expect(Object.keys(vars).sort()).toEqual(TOKENS.map(cssVar).sort());
   for (const token of TOKENS) expect([token, vars[cssVar(token)]]).toEqual([token, all[token]]);
+});
+
+test('paletteVars without a scheme is the dark set, and a light set differs from it', () => {
+  for (const id of PALETTE_IDS) {
+    expect(paletteVars(id)).toEqual(paletteVars(id, 'dark'));
+    expect(paletteVars(id, 'light')).not.toEqual(paletteVars(id, 'dark'));
+    expect(paletteVars(id, 'light')['--pp-bg']).toBe(PALETTES[id].light.colors.bg);
+  }
 });
 
 test("the Tailwind theme has a color class for every token, each the token's variable, and no other color", () => {
@@ -201,7 +247,7 @@ test("the Tailwind theme has a color class for every token, each the token's var
   expect(Object.keys(theme.fontSize).sort()).toEqual(Object.keys(type).sort());
 });
 
-test("global.css gives every variable palette A's value at :root, and no other variable", () => {
+test("global.css gives every variable palette A dark's value at :root, and no other variable", () => {
   const globalCss = readFileSync(join(ROOT, 'global.css'), 'utf8');
   const blocks = [...globalCss.matchAll(/:root\s*\{([^}]*)\}/g)];
   expect(blocks.length).toBe(1);
@@ -211,7 +257,7 @@ test("global.css gives every variable palette A's value at :root, and no other v
     .filter(Boolean)
     .map(d => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()]);
   expect(declared.length).toBe(45);
-  expect(Object.fromEntries(declared)).toEqual(paletteVars('a'));
+  expect(Object.fromEntries(declared)).toEqual(paletteVars('a', 'dark'));
 });
 
 // Tailwind cannot put an opacity on a variable: `bg-surface/50` compiles to no rule at all, and the view has

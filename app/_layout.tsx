@@ -1,7 +1,10 @@
-// Root stack: global styles (NativeWind), the dark navigation theme and light system bar icons.
-// The colors are the chosen palette's (T-087): index.js applied the saved choice before this file was loaded
-// (src/theme/boot.ts), so the tokens and navTheme already hold it, and the view around everything here gives
-// the color classes' variables its values (PALETTE_VARS). All three palettes are dark: the bar icons stay light.
+// Root stack: global styles (NativeWind), the navigation theme and the status bar's icons.
+// The colors are the chosen set's (T-087: palette A, B or C, in dark or in light): index.js applied the saved
+// palette and Mode before this file was loaded (src/theme/boot.ts), so the tokens and navTheme already hold
+// it, and the view around everything here gives the color classes' variables its values (PALETTE_VARS). The
+// status bar's icons are dark on a light set and light on a dark one. A new choice applies by restarting the
+// app; so does Mode System when the phone's own setting has changed, the next time the app comes to the
+// foreground (SystemChange below, src/theme/useSystemChange.ts).
 // Roboto is registered natively by the expo-font config plugin (app.config.ts), so nothing loads at startup.
 // The database is opened and migrated here, before any screen (T-010): the store is built over it, or, when
 // a migration failed, the error screen is shown instead of the app. The 0.2.0 data is imported here too,
@@ -33,9 +36,10 @@ import { shareFilesAsTar, shareTextFile } from '@/platform/shareFile';
 import { OpenedPlanProvider } from '@/screens/shared/OpenedPlan';
 import { ImportNotice } from '@/screens/shared/ImportNotice';
 import { MigrationErrorScreen } from '@/screens/shared/MigrationError';
-import { navTheme } from '@/theme/navTheme';
+import { navTheme, statusBarStyle } from '@/theme/navTheme';
 import { paletteVars } from '@/theme/paletteVars';
-import { currentPalette } from '@/theme/tokens';
+import { currentPalette, currentScheme } from '@/theme/tokens';
+import { useSystemChange } from '@/theme/useSystemChange';
 
 // react-native-css-interop (NativeWind) wraps ImageBackground at import time, so RN 0.88 warns on every dev
 // start. Not ours to fix; its LogBox toast covered the tab bar on the emulator (T-006). Remove when NativeWind
@@ -43,11 +47,11 @@ import { currentPalette } from '@/theme/tokens';
 LogBox.ignoreLogs(['ImageBackground is deprecated']);
 
 /**
- * The chosen palette's value for every color variable (`bg-surface` is `var(--pp-surface)`, tailwind.config.js).
+ * The chosen set's value for every color variable (`bg-surface` is `var(--pp-surface)`, tailwind.config.js).
  * Set on the root view: NativeWind hands variables down through React context, so they reach every screen and
  * the kit's Modals (Sheet, Menu) too. Built once: a new choice restarts the app.
  */
-const PALETTE_VARS = vars(paletteVars(currentPalette()));
+const PALETTE_VARS = vars(paletteVars(currentPalette(), currentScheme()));
 
 /** Export my data: the JSON dump, or the database files themselves (one tar) when it could not be opened. */
 function exportData(db: Db | null): Promise<void> {
@@ -70,6 +74,15 @@ function AlarmWiring() {
 /** The app's own log hears alarms ring and uncaught errors (T-065); "Send to developer" sends it. */
 function EventLogWiring() {
   useEventLogWiring(alarmService, onUncaughtError);
+  return null;
+}
+
+/**
+ * Mode System, the phone's setting changed while the app ran: restart into it when the app next comes to the
+ * foreground and nothing is being edited, never while it is on screen (T-087).
+ */
+function SystemChange() {
+  useSystemChange(onResume);
   return null;
 }
 
@@ -111,7 +124,8 @@ export default function RootLayout() {
   return (
     <View className="flex-1" style={PALETTE_VARS}>
       <ThemeProvider value={navTheme}>
-        <StatusBar style="light" />
+        <StatusBar style={statusBarStyle} />
+        <SystemChange />
         {data ? (
           <StoreProvider repos={data} alarms={alarmService} billing={playBilling}>
             <AlarmWiring />

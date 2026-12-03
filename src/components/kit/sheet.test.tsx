@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Keyboard, Pressable, StyleSheet, type ViewStyle } from 'react-native';
 import * as SafeArea from 'react-native-safe-area-context';
-import { Sheet, SHEET_OUT_MS, useSheet } from './sheet';
+import { anySheetOpen, Sheet, SHEET_OUT_MS, useSheet } from './sheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 
@@ -205,4 +205,31 @@ test('a tall sheet has its full height whatever the content; others only a limit
   expect(frame().height).toBe(limit);
   expect(frame().maxHeight).toBeUndefined();
   insets.mockRestore();
+});
+
+test('anySheetOpen: true while at least one Sheet is showing, false before and after', async () => {
+  // The tests above restore their own insets spy, which leaves the shared mock answering nothing.
+  jest.spyOn(SafeArea, 'useSafeAreaInsets').mockReturnValue({ top: 24, left: 0, right: 0, bottom: 24 });
+  const one = (title: string, more?: React.ReactNode) => (
+    <Sheet title={title} onClose={jest.fn()}>
+      <Text>Body</Text>
+      {more}
+    </Sheet>
+  );
+  expect(anySheetOpen()).toBe(false);
+  const view = await render(one('Alerts'));
+  expect(anySheetOpen()).toBe(true);
+  // A second sheet opened over the first, then closed: the first is still open.
+  await view.rerender(one('Alerts', one('Units')));
+  expect(anySheetOpen()).toBe(true);
+  await view.rerender(one('Alerts'));
+  expect(anySheetOpen()).toBe(true);
+  await view.rerender(<Text>No sheet</Text>);
+  expect(anySheetOpen()).toBe(false);
+  // Sliding down it is still on screen: open until it is gone.
+  const closing = await render(one('Alerts'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  expect(anySheetOpen()).toBe(true);
+  await closing.unmount();
+  expect(anySheetOpen()).toBe(false);
 });
