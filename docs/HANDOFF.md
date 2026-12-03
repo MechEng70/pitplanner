@@ -87,8 +87,12 @@ Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here
   https://claude.ai/artifact/X6LxTn9TgKUvkGVLoccPRx (Plan, Live cook, Gear and a sheet in A dark and A light,
   and the Colors and Mode picker; `docs/mockups/` 21 to 29).
 - **Pictures in the six sets (T-130, planned; Jason, 2026-12-03).** The website gets a palette switcher with
-  0.4.0 and all its screenshots in 6 sets, from the rig; the store listing keeps A dark; the guide keeps A
-  dark, yours to confirm. Inventory and plan: `docs/proposals/2026-12-03-picture-inventory.md`.
+  0.4.0 and all its screenshots in 6 sets, from the rig; the store listing keeps A dark. Inventory and plan:
+  `docs/proposals/2026-12-03-picture-inventory.md` (90 site files, 97 captures a release, about 5 agent
+  sessions). For you: the guide keeps A dark (to confirm); how many store screenshots there are and whether
+  there is a feature graphic; the site's notification picture has no known source; and whether you want a B
+  dark and C dark preview of the site before 0.4.0 (recommended as real rig shots from a throwaway branch, not
+  a recolor script).
 - **Custom colors (T-127): Pro, after 0.4.0 (Jason, 2026-12-02).** The user can change any app color. Not
   started.
 - **Your testers' exact smoker models for the catalog.**
@@ -152,7 +156,6 @@ Jason's rules for today: docs and mockups commit on `main`, code on `ha-0.4.0`; 
 
 - [ ] **A cook is running in PP HA Test on Jason's phone** (started 2026-12-02; its fire alert: Sat 06:20). No cook in the Play app at the same time. The app is still connected to his Home Assistant (Disconnect, steps 6 and 14, is not done yet). The old `.debug` app's removal is his own tap (Jason)
 - [ ] PP HA Test 0.4.0-alpha.3 on `ha-0.4.0`: the code is built (`2fce439` A dark, the contrast test and the alert accent; `9615756` the oven label; `43f7d0f` the 5 s redraw; `6804732` the three texts; `efe0f9e` the host-name check); next the gate, the emulator pictures, the build and the install over alpha.2 with the Sat 06:20 alarm checked before and after (Claude)
-- [ ] The picture inventory and plan, `docs/proposals/2026-12-03-picture-inventory.md` (T-130): a read-only Sonnet agent counts both repos, the main session writes it (Claude)
 - [ ] Still to do on the phone, from the checklist (`docs/proposals/2026-12-01-cook-day-checklist.md` on `ha-0.4.0`): steps 6 and 14 (Disconnect and its texts), step 13 (the `last_reported` line), steps 10 and 12 (stale tiles; step 12 starts with the probe in its charger dock or case) (Jason)
 - [ ] For Jason to decide, both proposed, not started (TASKS on `ha-0.4.0`): T-128, change a food's probe during a cook; T-129, a quiet note on the pit tile when the smoker's set temp differs from the plan's (Jason)
 - [ ] Still to see against the real Home Assistant, on cook day: how a Chef iQ probe out of range shows up and how fast it goes unavailable; whether state messages carry `last_reported`; ping, unsubscribe and compressed events with the non-admin token; the real registry keys (Jason)
@@ -176,6 +179,7 @@ Running agents only, one row each. A row is removed once the agent is done and i
 - Jason's decisions on the color palettes (2026-12-03), recorded in T-087, the sizing file's "Answers", ROADMAP and Later above: three palettes (A "Charcoal and Amber" free and the default, B "Night and Blue Flame" and C "Smoke and Sage" Pro), Colors x Mode, 6 sets, the ember dropped. `docs/proposals/2026-12-03-palettes.md` maps all 35 tokens to the six sets, proposes the roles he left open (timeline bars, warning, error, scrims) and checks 66 text pairs a set at 4.5:1: 0 under in all six after five of his light values got a passing shade (A light ok; B light accent text and ok; C light accent text and ok, which are one value); today's palette has 4 under (tertiary text on three surfaces, the oven bar's label at 2.41:1). Clashes solved: B's griddle is violet; C's one green is told apart by form; found: A's amber accent against the amber warning (orange in A). Size now: 10 to 11 agent sessions (range 9 to 14), about 25% of a week (Claude)
 - Mockups for T-087 (2026-12-03): `docs/mockups/` 21 to 29 and their sources in `docs/mockups/source/palettes/`, made from the canvas artboards with every color replaced by its role (not recolored pictures): Plan, Live cook, Gear and the Cook options sheet in A dark and A light; new, the Colors and Mode picker in A dark with Pro tags on B and C. Review page, questions P1 to P12: https://claude.ai/artifact/X6LxTn9TgKUvkGVLoccPRx. Found while drawing: the Pro row's "pro" is drawn in the warning color, so it is orange in A; a role of its own is proposed (palettes file) (Claude)
 - alpha.3's code on `ha-0.4.0`, an Opus agent, 7:58 to 8:07 AM, tests first, no file outside its list: `2fce439`, `9615756`, `43f7d0f`, `6804732`, `efe0f9e` (Claude, an Opus agent)
+- The picture inventory and plan (T-130), `docs/proposals/2026-12-03-picture-inventory.md`: counted read only by a Sonnet agent (8:01 to 8:05 AM; the site repo was not edited), written by the main session. 88 tracked pictures in the app repo outside `legacy/`, 17 served by the site; 26 app screenshots in the guide and 15 on the site, 27 states; 90 site files for 6 sets, 97 captures a release; no single command makes today's pictures (17 straight from the rig, 8 retaken by hand, 1 by hand) and the rig sets no light or dark; the site's Add food picture is out of date and its notification picture has no known source; the converter for the site's WebP files is not recorded. About 5 agent sessions (Claude, a Sonnet agent)
 - Jason's decisions on pictures (2026-12-03), recorded in T-087, the sizing's answer 4, ROADMAP and the new T-130 (Planned): the website shows all 6 sets with 0.4.0, the store listing and the guide keep A dark (the guide: his to confirm), shipped pictures come from the rig, never recolored (Claude)
 
 

@@ -5140,7 +5140,24 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Rule (Jason):** shipped pictures come from the rig, never by recoloring screenshots. Why: anti-aliased
   edges and semi-transparent layers do not map, one dark color plays two roles in light mode, and dark to
   light is an inversion.
-- **Status:** Planned, 0.4.0. The inventory and the plan are being written (2026-12-03):
+- **Status:** Planned, 0.4.0. Inventory and plan written 2026-12-03, nothing built:
   `docs/proposals/2026-12-03-picture-inventory.md`. Blocked on: T-087 (light mode and the palettes built in
-  the app).
+  the app), the rig's pinned clock on `main`, and 0.4.0 shipped before the site shows B and C.
+- **Counts:** 88 tracked pictures in the app repo outside `legacy/`, 17 served by the site. App screenshots in
+  use: 26 (21 guide, 5 fidelity) and 15 on the site, 27 different states. All 6 sets: the site's 15, so 90
+  files. A dark only: the guide's 26, the store listing's (count not in the repo) and `og.png`; all are redone
+  once, since every picture today shows the dropped palette. A release run is 97 captures (14 states x 6, 13
+  in A dark).
+- **What is built when it starts:** one command (`tools/device/shots.sh`) from a table of the 27 states, with
+  the pinned clock, the palette set by a dev link and the mode by `cmd uimode night`, the status bar cropped,
+  half-size WebP for the site, names that carry the file's hash and a manifest the site reads (no file is ever
+  replaced under its name); the 9 pictures made by hand today become rig steps. The site: 6 variable blocks,
+  a palette switcher beside the theme switch (saved), only the chosen set's images load, JS off shows A in the
+  system's mode.
+- **Size and who:** about 5 agent sessions (range 4 to 7), about 10 to 14% of a week; rig work for a Fable or
+  Opus agent, the site for an Opus agent on Jason's word, the runs for the main session.
+- **For Jason:** the guide keeps A dark (to confirm); the store's screenshot count and whether a feature
+  graphic exists; the icon (sizing question 3); the site's notification picture has no known source. Optional
+  preview of B dark and C dark before 0.4.0: the reviewer recommends real rig shots from a throwaway branch
+  with `tokens.ts` set to B dark and C dark, not a recolor script (the file's section 5).
 - **Numbering:** T-128 and T-129 are taken on `ha-0.4.0`.
