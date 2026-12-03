@@ -5563,6 +5563,10 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   `-01-plan-v2`, `-02-live-cook`, `-03-add-food-pro`, `-04-food-details`, `-05-cook-options-v3`,
   `-06-colors`, and `contact-sheet-v3.png`. 05-v2 and the v2 contact sheet are in `replaced/`. All six
   checked again: RGB PNG, 1269 x 2256, 146 to 190 KB. 05 is the only one at 100%; the other five are at 115%.
+- **Jason (2026-12-03, about 4:15 PM), for Friday, first:** the store's 01 to 04 and 06 are shot again at 100%
+  text size, the same states, names `-v4`, a new contact sheet, so all six match 05-v3. Then the site's 15,
+  also at 100%. The emulator's text size goes back to 115% after each run (`settings put system font_scale`,
+  read back).
 - **A Mode change on the free install, seen while shooting (Friday's item, done early):** Dark on the free
   install restarted the app, came back into the picker and drew A dark; back to System the same.
 - **Left, in Jason's order (2026-12-03, about 3:30 PM):** the store's six screenshots (done, above), shown to him
