@@ -189,6 +189,7 @@ export function CheckRow({
       {leading}
       <TitleBlock title={title} subtitle={subtitle} strong />
       <View
+        testID="check-box"
         className={cn(
           'h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border-2',
           checked ? 'border-ember bg-ember' : 'border-outline-2',

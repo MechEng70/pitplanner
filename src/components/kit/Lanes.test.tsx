@@ -195,9 +195,11 @@ describe('regression (T-108): a label that does not fit its segment is not drawn
   });
 });
 
-// T-087: the oven bar is a quiet grey (outline2), so its label is drawn in the primary text color, which
-// reads on it (5.4:1); the dark on-accent label did not (3:1). The other phases keep theirs.
-describe('each phase label is drawn in a color that reads on its bar', () => {
+// T-087: the oven bar is a quiet grey, so its label is drawn in the light text color of dark mode, which reads on
+// it (5.4:1); the dark on-accent label did not (3:1). T-087 light: the bars, their labels, the hold's edge and
+// the now line are the timeline's own roles (A light's amber bars are lighter than its accent text, its oven bar
+// is darker than its outline), each equal in dark to the color it replaces.
+describe('each phase is drawn in its lane color, its label in a color that reads on it', () => {
   const allTones: Lane[] = [
     {
       id: 't',
@@ -214,21 +216,42 @@ describe('each phase label is drawn in a color that reads on its bar', () => {
     },
   ];
   const layout = (width: number) => ({ nativeEvent: { layout: { x: 0, y: 0, width, height: 32 } } });
-  const classes = (text: string) =>
-    String(screen.getByText(text, { includeHiddenElements: true }).props.className).split(/\s+/);
+  const split = (el: { props: { className?: string } }) => String(el.props.className ?? '').split(/\s+/);
+  const classes = (text: string) => split(screen.getByText(text, { includeHiddenElements: true }));
+  const bar = (id: string) => split(screen.getByTestId(id, { includeHiddenElements: true }));
 
-  test('oven: primary text; smoke, smoke2, hot and griddle: on-accent; hold: secondary', async () => {
+  test('the bars: smoke, smoke2, hot, griddle and oven fills, the hold a dashed edge', async () => {
+    await show({ lanes: allTones });
+    expect(bar('seg-t-0')).toContain('bg-lane-smoke');
+    expect(bar('seg-t-1')).toContain('bg-lane-smoke2');
+    expect(bar('seg-t-2')).toContain('bg-lane-hot');
+    expect(bar('seg-t-3')).toContain('bg-lane-griddle');
+    expect(bar('seg-t-4')).toContain('bg-lane-oven');
+    expect(bar('seg-t-5')).toEqual(expect.arrayContaining(['border-dashed', 'border-lane-hold']));
+    // Not the accent, the griddle's own color, the outline or the tertiary text: those are other roles.
+    const all = ['seg-t-0', 'seg-t-1', 'seg-t-2', 'seg-t-3', 'seg-t-4', 'seg-t-5'].flatMap(bar);
+    for (const old of ['bg-ember', 'bg-griddle', 'bg-outline-2', 'border-ink-3']) expect(all).not.toContain(old);
+  });
+
+  test('the labels: on-lane on smoke, smoke2, hot and griddle; on-lane-oven on the oven; hold: secondary', async () => {
     await show({ lanes: allTones });
     // The oven bar is wide enough for its label, so the label is drawn.
     await fireEvent(screen.getByTestId('seg-t-4'), 'layout', layout(120));
     await fireEvent(screen.getByText('oven', { includeHiddenElements: true }), 'layout', layout(40));
     expect(StyleSheet.flatten(screen.getByText('oven').props.style).opacity).toBe(1);
-    expect(classes('oven')).toContain('text-ink');
-    expect(classes('oven')).not.toContain('text-ember-on');
+    expect(classes('oven')).toContain('text-lane-on-oven');
+    expect(classes('oven')).not.toContain('text-ink');
     for (const label of ['smoke', 'wrapped', '400F', 'sear']) {
-      expect([label, classes(label).includes('text-ember-on')]).toEqual([label, true]);
+      expect([label, classes(label).includes('text-lane-on')]).toEqual([label, true]);
+      expect([label, classes(label).includes('text-ember-on')]).toEqual([label, false]);
     }
     expect(classes('rest')).toContain('text-ink-2');
-    expect(classes('rest')).not.toContain('text-ember-on');
+    expect(classes('rest')).not.toContain('text-lane-on');
+  });
+
+  test('the now line is the now-line color', async () => {
+    await show();
+    expect(bar('lane-now')).toContain('bg-lane-now');
+    expect(bar('lane-now')).not.toContain('bg-ink');
   });
 });

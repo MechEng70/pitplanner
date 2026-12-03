@@ -22,6 +22,26 @@ test('CheckRow toggles: pressing reports the opposite of checked', async () => {
   expect(onChange).toHaveBeenLastCalledWith(false);
 });
 
+/** An element's classes, one by one (so `text-ember` does not match `text-ember-text`). */
+const classes = (el: { props: { className?: string } }) => String(el.props.className ?? '').split(/\s+/);
+
+// T-087 light: a checked box is an accent FILL with the on-accent check on it; it keeps the accent.
+test('CheckRow checked: the box keeps the accent fill', async () => {
+  const { rerender } = await render(<CheckRow title="Griddle" checked onChange={() => {}} />);
+  const box = () => screen.getByTestId('check-box', { includeHiddenElements: true });
+  expect(classes(box())).toEqual(expect.arrayContaining(['border-ember', 'bg-ember']));
+  await rerender(<CheckRow title="Griddle" checked={false} onChange={() => {}} />);
+  expect(classes(box())).toContain('border-outline-2');
+  expect(classes(box())).not.toContain('bg-ember');
+});
+
+// T-087 light: an accent row's title is accent as text: the accent text role.
+test('ListRow tone accent: the title is the accent text color', async () => {
+  await render(<ListRow title="Add a cooker" tone="accent" onPress={() => {}} />);
+  expect(classes(screen.getByText('Add a cooker'))).toContain('text-ember-text');
+  expect(classes(screen.getByText('Add a cooker'))).not.toContain('text-ember');
+});
+
 test('StatusRow shows On when ok, otherwise its action', async () => {
   const { rerender } = await render(<StatusRow title="Notifications" subtitle="Step alerts" ok />);
   expect(screen.getByText('On')).toBeOnTheScreen();

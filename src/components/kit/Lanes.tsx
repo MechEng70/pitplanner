@@ -33,24 +33,29 @@ const LAST_TICK_ROOM = 0.72;
 /** A segment narrower than this share of the chart has no room for its label. */
 const LABEL_MIN = 0.1;
 
+/**
+ * Each bar in the timeline's own colors (T-087 light): in dark they are the accent, the griddle's color, the
+ * outline and the tertiary text as before; in light they differ (A light's oven bar is darker than its outline).
+ */
 const SEG: Record<LaneSegment['tone'], string> = {
-  smoke: 'bg-ember',
+  smoke: 'bg-lane-smoke',
   smoke2: 'bg-lane-smoke2',
   hot: 'bg-lane-hot',
-  griddle: 'min-w-[6px] rounded-[6px] bg-griddle',
-  oven: 'bg-outline-2',
-  hold: 'rounded-[6px] border-[1.5px] border-dashed border-ink-3',
+  griddle: 'min-w-[6px] rounded-[6px] bg-lane-griddle',
+  oven: 'bg-lane-oven',
+  hold: 'rounded-[6px] border-[1.5px] border-dashed border-lane-hold',
 };
 /**
- * The label color on each bar. The oven bar is a quiet grey, so its label is the primary text color (the dark
- * on-accent label read at 3:1 on it; T-087); a hold is a dashed outline on the track.
+ * The label color on each bar. The oven bar is a quiet grey, so its label has a color of its own (the light
+ * text in dark: the dark on-accent label read at 3:1 on it; T-087); a hold is a dashed outline on the track,
+ * its label the secondary text on the track.
  */
-const LABEL_TONE: Record<LaneSegment['tone'], 'onAccent' | 'primary' | 'secondary'> = {
-  smoke: 'onAccent',
-  smoke2: 'onAccent',
-  hot: 'onAccent',
-  griddle: 'onAccent',
-  oven: 'primary',
+const LABEL_TONE: Record<LaneSegment['tone'], 'onLane' | 'onLaneOven' | 'secondary'> = {
+  smoke: 'onLane',
+  smoke2: 'onLane',
+  hot: 'onLane',
+  griddle: 'onLane',
+  oven: 'onLaneOven',
   hold: 'secondary',
 };
 
@@ -134,7 +139,11 @@ export function Lanes({
           />
         ) : null}
         {now >= from && now <= to ? (
-          <View testID="lane-now" className="absolute w-0.5 bg-ink" style={[styles.now, { left: pct(share(now)) }]} />
+          <View
+            testID="lane-now"
+            className="absolute w-0.5 bg-lane-now"
+            style={[styles.now, { left: pct(share(now)) }]}
+          />
         ) : null}
       </View>
       <View className="mt-1 flex-row" style={{ height: Math.round(TICK_H * scale) }}>

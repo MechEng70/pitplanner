@@ -5,6 +5,9 @@ import { Close } from './icons';
 import { Num } from './num';
 import { Text } from '@/components/ui/text';
 
+/** An element's classes, one by one (so `border-ember` does not match `border-ember-text`). */
+const classes = (el: { props: { className?: string } }) => String(el.props.className ?? '').split(/\s+/);
+
 const opts = [
   { id: 'f', label: 'F' },
   { id: 'c', label: 'C' },
@@ -124,6 +127,14 @@ test('Field shows its label, control and note', async () => {
 // and at 130%. Five equal segments left about 40 dp for a word that needs about 47 dp. Jason: no segment label
 // ever breaks or is cut at any font scale; segments stay equal when every label fits, otherwise each takes
 // the width its label needs and the others give up their spare room.
+// T-087 light: the selected segment is an accent FILL with the on-accent label on it; it stays the accent.
+test('the selected segment keeps the accent fill with the on-accent label', async () => {
+  await render(<Segmented label="Timing" options={opts} value="c" onChange={() => {}} />);
+  expect(classes(screen.getByRole('radio', { name: 'C' }))).toContain('bg-ember');
+  expect(classes(screen.getByText('C'))).toContain('text-ember-on');
+  expect(classes(screen.getByRole('radio', { name: 'F' }))).not.toContain('bg-ember');
+});
+
 describe('Segmented: no label breaks or is cut', () => {
   const steps = ['5F', '10F', '15F', '25F', 'Other'].map(label => ({ id: label.toLowerCase(), label }));
   type Seg = {
@@ -244,6 +255,19 @@ describe('SelectField', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  // T-087 light: the open field's border and caption are accent as a line and as text: the accent text role.
+  test('open: the border and the caption are the accent text color', async () => {
+    const { rerender } = await render(<SelectField label="Smoker temp" value="225F" open onPress={() => {}} />);
+    const field = classes(screen.getByRole('button', { name: 'Smoker temp' }));
+    expect(field).toContain('border-ember-text');
+    expect(field).not.toContain('border-ember');
+    expect(classes(screen.getByText('Smoker temp'))).toContain('text-ember-text');
+    expect(classes(screen.getByText('Smoker temp'))).not.toContain('text-ember');
+    await rerender(<SelectField label="Smoker temp" value="225F" onPress={() => {}} />);
+    expect(classes(screen.getByRole('button', { name: 'Smoker temp' }))).toContain('border-outline');
+    expect(classes(screen.getByText('Smoker temp'))).toContain('text-ink-2');
+  });
+
   test('without onPress it is a read-only field, not a button', async () => {
     await render(<SelectField label="Hopper" value="21 lb" />);
     expect(screen.getByText('21 lb')).toBeOnTheScreen();
@@ -275,10 +299,13 @@ describe('ChoiceCards', () => {
     expect(onChange).toHaveBeenCalledWith('move');
   });
 
-  test('the selected card has the accent border; the text wraps and is never cut', async () => {
+  test('the selected card has the accent text color as its border, on the soft ember; the text wraps and is never cut', async () => {
     await render(<ChoiceCards label="Serve time" options={cards} value="keep" onChange={jest.fn()} />);
-    expect(screen.getByRole('radio', { name: /^Keep serve/ }).props.className).toContain('border-ember');
-    expect(screen.getByRole('radio', { name: 'Move serve' }).props.className).not.toContain('border-ember');
+    // T-087 light: a selected border is accent as a line, the accent text role (A light: dark amber).
+    const keep = classes(screen.getByRole('radio', { name: /^Keep serve/ }));
+    expect(keep).toEqual(expect.arrayContaining(['border-ember-text', 'bg-ember-soft']));
+    expect(keep).not.toContain('border-ember');
+    expect(classes(screen.getByRole('radio', { name: 'Move serve' }))).not.toContain('border-ember-text');
     expect(screen.getByText('use up hold time').props.numberOfLines).toBeUndefined();
     expect(screen.getByText('5:00 PM').props.numberOfLines).toBeUndefined();
   });

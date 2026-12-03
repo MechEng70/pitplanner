@@ -5,6 +5,8 @@ import { Button } from './button';
 import { Text, textStyle } from './text';
 
 const styleOf = (label: string) => StyleSheet.flatten(screen.getByText(label).props.style);
+/** A text's classes, one by one (so `text-ember` does not match `text-ember-text`). */
+const classes = (label: string) => String(screen.getByText(label).props.className).split(/\s+/);
 
 test('text variants use Roboto at the token size, weight and line height', async () => {
   await render(
@@ -73,8 +75,48 @@ test('a disabled primary turns grey with a tertiary label; tones recolor outline
   expect(start).toBeDisabled();
   expect(start.props.className).toContain('bg-surface-2');
   expect(screen.getByText('Start cook').props.className).toContain('text-ink-3');
-  expect(screen.getByText('Add food').props.className).toContain('text-ember');
-  expect(screen.getByText('Remove').props.className).toContain('text-error');
+  expect(classes('Add food')).toContain('text-ember-text');
+  expect(classes('Remove')).toContain('text-error');
+});
+
+// T-087 light: accent as text is its own role (A light: dark amber on white); the accent fill keeps its
+// on-accent label. A danger button is error-colored text on the surface, not an error fill: no on-error label.
+test("accent text is the accent text color; a fill's label is the on-accent color", async () => {
+  await render(
+    <>
+      <Text tone="accent">Full timeline</Text>
+      <Button kind="text">
+        <Text>Raise</Text>
+      </Button>
+      <Button>
+        <Text>Start cook</Text>
+      </Button>
+      <Button kind="small">
+        <Text>Fix</Text>
+      </Button>
+      <Button kind="text" tone="danger">
+        <Text>Remove</Text>
+      </Button>
+    </>,
+  );
+  for (const label of ['Full timeline', 'Raise']) {
+    expect(classes(label)).toContain('text-ember-text');
+    expect(classes(label)).not.toContain('text-ember');
+  }
+  for (const label of ['Start cook', 'Fix']) expect(classes(label)).toContain('text-ember-on');
+  expect(classes('Remove')).toContain('text-error');
+  expect(classes('Remove')).not.toContain('text-error-on');
+});
+
+test('the lane label tones are the lane label colors', async () => {
+  await render(
+    <>
+      <Text tone="onLane">smoke</Text>
+      <Text tone="onLaneOven">oven</Text>
+    </>,
+  );
+  expect(classes('smoke')).toContain('text-lane-on');
+  expect(classes('oven')).toContain('text-lane-on-oven');
 });
 
 test('clamp is one line; clamp={2} lets secondary text wrap to a second line before it is cut', async () => {

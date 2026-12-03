@@ -3,11 +3,22 @@
 // follows the system font scale (never capped) and tests can read it. Color and layout are NativeWind classes.
 // Buttons and other containers set defaults for the text inside them through TextContext, and a Text passes
 // its own type and tone to Text nested in it (like CSS inheritance), so `<Num>` inside a sentence matches it.
+// Tones are roles, not colors (T-087 light): `accent` is the accent as text (accentText: in light it is darker
+// than the accent fill, which is under 3:1 on white); `onAccent` is the label on an accent fill; `onLane` and
+// `onLaneOven` are the labels on the lane chart's bars.
 import { Slot } from '@rn-primitives/slot';
 import * as React from 'react';
 import { Text as RNText, type TextStyle, useWindowDimensions } from 'react-native';
 import { cn } from '@/lib/utils';
-import { colors, fontFamily, lineHeightRatio, relaxedLineHeightRatio, type, type TypeName } from '@/theme/tokens';
+import {
+  colors,
+  statusColors,
+  fontFamily,
+  lineHeightRatio,
+  relaxedLineHeightRatio,
+  type,
+  type TypeName,
+} from '@/theme/tokens';
 
 export type TextVariant = TypeName;
 export type TextWeight = '400' | '500' | '700';
@@ -23,14 +34,16 @@ export type TextTone =
   | 'ok'
   | 'warn'
   | 'error'
-  | 'griddle';
+  | 'griddle'
+  | 'onLane'
+  | 'onLaneOven';
 
 const TONE: Record<TextTone, string> = {
   primary: 'text-ink',
   soft: 'text-ink-1',
   secondary: 'text-ink-2',
   tertiary: 'text-ink-3',
-  accent: 'text-ember',
+  accent: 'text-ember-text',
   accentHi: 'text-ember-hi',
   onAccent: 'text-ember-on',
   onAccentContainer: 'text-ember-on-container',
@@ -38,6 +51,8 @@ const TONE: Record<TextTone, string> = {
   warn: 'text-warn',
   error: 'text-error',
   griddle: 'text-griddle',
+  onLane: 'text-lane-on',
+  onLaneOven: 'text-lane-on-oven',
 };
 
 /** The hex value behind each tone, for things drawn in the text color (icons). */
@@ -46,7 +61,7 @@ export const toneColor: Record<TextTone, string> = {
   soft: colors.text1,
   secondary: colors.text2,
   tertiary: colors.text3,
-  accent: colors.accent,
+  accent: colors.accentText,
   accentHi: colors.accentHi,
   onAccent: colors.onAccent,
   onAccentContainer: colors.onAccentContainer,
@@ -54,6 +69,8 @@ export const toneColor: Record<TextTone, string> = {
   warn: colors.warn,
   error: colors.error,
   griddle: colors.griddle,
+  onLane: statusColors.onLane,
+  onLaneOven: statusColors.onLaneOven,
 };
 
 /** Font, size, weight and line height for a type-scale entry (ui.css `.t-*`); `relaxed` is ui.css `.lh`. */

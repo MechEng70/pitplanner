@@ -20,7 +20,8 @@ import { Text } from '@/components/ui/text';
 import { colors } from '@/theme/tokens';
 
 test.each([
-  ['smoker', colors.accent],
+  // The flame is accent as an icon on the soft ember circle: the accent text color (T-087 light).
+  ['smoker', colors.accentText],
   ['griddle', colors.griddle],
   ['oven', colors.text1],
 ] as const)('Avatar shows the %s icon in its color (T-017 PR-2)', async (kind, color) => {
@@ -251,11 +252,23 @@ test('a banner action is a small button: 40 dp tall with a 48 dp touch target', 
   expect(onPress).toHaveBeenCalledTimes(1);
 });
 
-test('IconAvatar bare has no circle and gives its icon the accent color (T-026)', async () => {
+test('IconAvatar bare has no circle and gives its icon the accent text color (T-026; T-087 light)', async () => {
   await render(
     <IconAvatar tone="bare">
       <Bell testID="bell" />
     </IconAvatar>,
   );
-  expect(screen.getByTestId('bell', { includeHiddenElements: true }).props.stroke).toBe(colors.accent);
+  expect(screen.getByTestId('bell', { includeHiddenElements: true }).props.stroke).toBe(colors.accentText);
+});
+
+// T-087 light, T-132: what sits on the gold circle (Gear's "pro") is its own role. In A that is the amber, no
+// longer the warning orange; in B and C it is still the warning color.
+test('IconAvatar gold draws its icon in the on-gold color, on the gold container', async () => {
+  await render(
+    <IconAvatar tone="gold">
+      <Bell testID="bell" />
+    </IconAvatar>,
+  );
+  expect(screen.getByTestId('bell', { includeHiddenElements: true }).props.stroke).toBe(colors.onGoldContainer);
+  expect(colors.onGoldContainer).not.toBe(colors.warn);
 });

@@ -219,10 +219,13 @@ export const Thermo = (p: IconProps) => (
 );
 export type CookerKind = 'smoker' | 'griddle' | 'oven';
 
-/** Avatar glyph: ember flame for a smoker, blue griddle, plain oven (mockups 01, 05, 17). */
+/**
+ * Avatar glyph: ember flame for a smoker, blue griddle, plain oven (mockups 01, 05, 17). The flame is accent as
+ * an icon on a quiet circle: the accent text color (T-087 light, mockup 22).
+ */
 export function CookerIcon({ kind, size = 22 }: { kind: CookerKind; size?: number }) {
   const testID = `cooker-icon-${kind}`;
   if (kind === 'griddle') return <GriddleIcon size={size} color={colors.griddle} testID={testID} />;
   if (kind === 'oven') return <OvenIcon size={size} color={colors.text1} testID={testID} />;
-  return <Flame size={size} color={colors.accent} testID={testID} />;
+  return <Flame size={size} color={colors.accentText} testID={testID} />;
 }

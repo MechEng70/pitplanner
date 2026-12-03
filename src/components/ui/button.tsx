@@ -37,11 +37,13 @@ const LABEL: Record<Kind, { variant: TextVariant; weight: TextWeight; tone: Text
   small: { variant: 'body', weight: '400', tone: 'onAccent' },
 };
 
-const RIPPLE: Record<Kind, string> = {
+/** The press ripple per kind: the label's color, faint. */
+export const buttonRipple: Record<Kind, string> = {
   primary: withAlpha(colors.onAccent, 0.16),
   outline: withAlpha(colors.text, 0.12),
   tonal: withAlpha(colors.onAccentContainer, 0.16),
-  text: withAlpha(colors.accent, 0.16),
+  // The press shade of a text button is its label's color: accent as text.
+  text: withAlpha(colors.accentText, 0.16),
   small: withAlpha(colors.onAccent, 0.16),
 };
 
@@ -71,7 +73,7 @@ function Button({ className, kind, block, tone, disabled, ...props }: ButtonProp
             off && (k === 'primary' ? 'bg-surface-2' : 'opacity-50'),
             className,
           )}
-          android_ripple={{ color: RIPPLE[k] }}
+          android_ripple={{ color: buttonRipple[k] }}
           role="button"
           aria-disabled={off}
           disabled={off}

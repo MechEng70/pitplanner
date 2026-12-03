@@ -67,6 +67,22 @@ test('OptionCard: the header is a checkbox that toggles; the body stays when it 
   expect(screen.getByText('Model')).toBeOnTheScreen();
 });
 
+/** An element's classes, one by one (so `border-ember` does not match `border-ember-text`). */
+const classes = (id: string) =>
+  String(screen.getByTestId(id, { includeHiddenElements: true }).props.className ?? '').split(/\s+/);
+
+// T-087 light: the selected card's border is accent as a line (the accent text role); its round check is an
+// accent FILL with the on-accent check on it, and keeps the accent.
+test('OptionCard selected: the border is the accent text color, the radio keeps the accent fill', async () => {
+  const { rerender } = await render(<OptionCard selected title="Pellet smoker" onToggle={() => {}} />);
+  expect(classes('option-card')).toContain('border-ember-text');
+  expect(classes('option-card')).not.toContain('border-ember');
+  expect(classes('option-radio')).toEqual(expect.arrayContaining(['border-ember', 'bg-ember']));
+  await rerender(<OptionCard selected={false} title="Pellet smoker" onToggle={() => {}} />);
+  expect(classes('option-card')).toContain('border-transparent');
+  expect(classes('option-radio')).not.toContain('bg-ember');
+});
+
 test('DashedButton is a button with its label', async () => {
   const onPress = jest.fn();
   await render(<DashedButton label="Add another cooker" onPress={onPress} />);

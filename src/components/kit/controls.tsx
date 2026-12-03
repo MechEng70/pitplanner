@@ -1,6 +1,8 @@
 // Controls (legacy/src/ui/components.tsx "Buttons" and "Inputs"; sizes from ui.css): icon button, chips,
 // segmented, stepper, field. Every target is at least 48 dp. Accessibility roles and labels are the legacy
 // kit's (radiogroup/radio, group, "Less x"/"More x"), so tests and Maestro flows find them the same way.
+// A selected or focus border is the accent as a line (`border-ember-text`); a selected fill with the on-accent
+// label on it keeps the accent (T-087 light).
 import * as React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Minus, Plus } from '@/components/kit/icons';
@@ -408,7 +410,7 @@ export function ChoiceCards({
             className={cn(
               'min-h-[64px] shrink-0 grow basis-[130px] items-center justify-center gap-0.5 overflow-hidden rounded-control',
               // The selected border is 1 dp thicker; the padding gives that back so nothing moves.
-              on ? 'border-2 border-ember bg-ember-soft px-[9px] py-[7px]' : 'border border-outline px-2.5 py-2',
+              on ? 'border-2 border-ember-text bg-ember-soft px-[9px] py-[7px]' : 'border border-outline px-2.5 py-2',
             )}
           >
             <Text variant="bodyM" center>
@@ -446,7 +448,7 @@ export function SelectField({
 }) {
   const className = cn(
     'min-h-[60px] w-full shrink-0 flex-row items-center gap-2.5 overflow-hidden rounded-control',
-    open ? 'border-2 border-ember bg-field px-[15px] py-[7px]' : 'border border-outline px-4 py-2',
+    open ? 'border-2 border-ember-text bg-field px-[15px] py-[7px]' : 'border border-outline px-4 py-2',
   );
   const body = (
     <>

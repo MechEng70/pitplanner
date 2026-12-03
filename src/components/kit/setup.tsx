@@ -138,9 +138,11 @@ export function OptionCard({
 }) {
   return (
     <View
+      testID="option-card"
       className={cn(
         'shrink-0 overflow-hidden rounded-card border-2 bg-surface',
-        selected ? 'border-ember' : 'border-transparent',
+        // The selected border is the accent as a line; the round check below is an accent fill (T-087 light).
+        selected ? 'border-ember-text' : 'border-transparent',
       )}
     >
       <Pressable
@@ -163,6 +165,7 @@ export function OptionCard({
           ) : null}
         </View>
         <View
+          testID="option-radio"
           className={cn(
             'h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2',
             selected ? 'border-ember bg-ember' : 'border-outline-2',
@@ -226,7 +229,7 @@ export function PickRow({
         </Text>
       </View>
       {pro ? <ProTag /> : null}
-      {selected ? <Check size={22} color={colors.accent} /> : null}
+      {selected ? <Check testID="pick-check" size={22} color={colors.accentText} /> : null}
     </Pressable>
   );
 }

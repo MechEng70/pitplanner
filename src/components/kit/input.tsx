@@ -1,5 +1,7 @@
 // Text input with a label above and an optional note below (legacy/src/ui/components.tsx InputField; ui.css
 // `.input`): 52 dp tall, 16 dp radius, outline border that turns 2 dp accent on a darker fill while focused.
+// The focus border and the cursor are lines: the accent text color. The selection highlight is a fill under the
+// selected text, so it keeps the accent (T-087 light: dark text on A light's amber).
 // The label is also the input's accessibility label, so tests and Maestro flows find the field by it.
 import * as React from 'react';
 import { StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
@@ -39,7 +41,7 @@ export function InputField({
         placeholderTextColor={colors.text3}
         keyboardType={numeric ? 'decimal-pad' : 'default'}
         selectionColor={colors.accent}
-        cursorColor={colors.accent}
+        cursorColor={colors.accentText}
         ref={ref}
         onFocus={() => {
           setFocused(true);
@@ -84,7 +86,7 @@ export function TextArea({
       placeholderTextColor={colors.text3}
       multiline
       selectionColor={colors.accent}
-      cursorColor={colors.accent}
+      cursorColor={colors.accentText}
       ref={ref}
       onFocus={() => {
         setFocused(true);
@@ -116,7 +118,7 @@ export function SearchField({
         placeholder={placeholder}
         placeholderTextColor={colors.text2}
         selectionColor={colors.accent}
-        cursorColor={colors.accent}
+        cursorColor={colors.accentText}
         returnKeyType="search"
         autoCorrect={false}
         style={styles.search}
@@ -143,8 +145,8 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   areaIdle: { borderWidth: 1, borderColor: colors.outline, paddingHorizontal: 16, paddingVertical: 14 },
-  areaFocused: { borderWidth: 2, borderColor: colors.accent, paddingHorizontal: 15, paddingVertical: 13 },
+  areaFocused: { borderWidth: 2, borderColor: colors.accentText, paddingHorizontal: 15, paddingVertical: 13 },
   num: { fontVariant: ['tabular-nums'] },
   idle: { borderWidth: 1, borderColor: colors.outline, paddingHorizontal: 16 },
-  focused: { borderWidth: 2, borderColor: colors.accent, paddingHorizontal: 15, backgroundColor: colors.fieldOpen },
+  focused: { borderWidth: 2, borderColor: colors.accentText, paddingHorizontal: 15, backgroundColor: colors.fieldOpen },
 });
