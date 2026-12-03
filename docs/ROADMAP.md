@@ -262,6 +262,9 @@ only, with a pasted token.
   T-128.
 - **T-137** A probe tile shows how close the food is to its target temp (Later, proposed; Jason's idea,
   2026-12-03). Needs target temps per step in the data first. A look, not an alarm.
+- **T-140** Home Assistant: "Set up", "Live" and a switch to pause it (0.4.0, proposed; Jason, 2026-12-03).
+  "Connected" reads as an open connection, but the app connects only while Live cook or the sheet is on
+  screen. A "Use Home Assistant" switch pauses it and keeps the setup; Gear's row says "Paused". Mockup first.
 - **T-139** A user can change a food's adjust step (Later, proposed; Jason, 2026-12-03). An override on the
   food's default from T-135, set in a settings screen. Waits until someone asks for it.
 - **T-134** A repeat of an unanswered alert wakes the screen again (0.3.2, proposed; Jason, 2026-12-03). Why:

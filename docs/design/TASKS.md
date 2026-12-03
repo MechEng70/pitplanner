@@ -4228,8 +4228,91 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
     `3097a0374fa79740abb4ff15149ee5506a0603b72c2efa6ec0991a2c16b8c1d6`, the same file and emulator checks as
     alpha.3. On Jason's phone since 2026-12-03, 12:24 PM, installed over alpha.3 on his yes (no alarm of the app
     was registered before; the Play app's record identical before and after).
-  - **Left for later in T-087:** light mode and the Mode row, switching without a restart, the window and
-    splash background per palette (a B or C user sees A's background until the first frame), the role splits.
+  - **Left after alpha.4:** light mode and the Mode row, the window background per palette, the role splits:
+    all in alpha.5 below. Switching without a restart is dropped.
+- **alpha.5, built and gated on `ha-0.4.0` (2026-12-03): light mode and the Mode row; all six sets.**
+  - **What it does:** Gear's Colors sheet has a Mode row under the palettes: System (the default), Light, Dark.
+    System follows the phone. The saved Mode is kept beside the palette (`pit_alarms`, key `mode`) and read at
+    startup with it; a change applies by restarting, as for a palette, and only when the new Mode draws a
+    scheme other than the one showing (System to Light on a light phone restarts nothing).
+  - **The System-change rule:** with Mode System, a change of the phone's dark theme does nothing while the
+    app is on screen. The app restarts into it the next time it comes to the foreground, and not while a
+    sheet or a menu is open or a text field has focus (`src/theme/systemChange.ts`, `useSystemChange.ts`);
+    then the foreground after that asks again. Seen on the emulator: a sheet left open on a tab that is not
+    showing (a link moved to another tab) also holds the restart until it is closed; as built, noted.
+  - **Native:** the app's night mode follows the Mode (`UiModeManager.setApplicationNightMode` on Android 12
+    and up, AppCompat below), so Android's own pickers and dialogs match; the window background is the saved
+    set's `bg`, so a start or a restart shows the right color behind the first frame; the status and
+    navigation bar icons are dark on a light set and light on a dark one; the alert accent follows palette
+    and scheme; the splash is light or dark with palette A's background (Android draws it before the app
+    can choose). On Android 12 and up the phone's own setting is read from `UiModeManager` while a Mode is
+    forced, because the forced Mode shows in the app's own configuration (`AppScheme.kt`).
+  - **Roles added for light** (in dark each equals the token it replaces, so dark looks as in alpha.4):
+    `accentText` (the accent as text, icon and border; `accent` stays for fills), `onError`, `nowLine`, the
+    timeline's `laneSmoke`, `laneGriddle`, `laneOven`, `laneHold` with the labels `onLane` and `onLaneOven`.
+    Kit and screens were swept onto them; `src/screens/lightRoles.test.ts` scans the screens for an accent
+    used as text.
+  - **Contrast:** the table runs on all six sets at 4.5:1, 0 under. Lowest: A dark 4.59, A light 4.62, B dark
+    4.57, B light 4.60, C dark 4.59, C light 4.53.
+  - **Commits:** groundwork `b7f41d7` (main session: the six sets, classes, variables, the Mode interface);
+    native `594329b`, `700e317`, `5790d10`; theme `8513e0e`; kit `165edbd`; screens `c61ba17` and, apart,
+    its Home Assistant files `bb5ed03`; picker `0cc5209`; `7baa0da`. Five agents in parallel on files that
+    did not overlap (Fable: theme, native; Opus: kit, screens, picker), merged one at a time with the gate
+    after each: 6 of 6 every time; Jest 2463, 2748, 2770, 2783, 2819. Home Assistant changes are in their own
+    commit (`bb5ed03`), as Jason asked for the beta.4 port; three files hold both and are resolved by hand
+    there (`GearScreen.tsx`, `app.config.ts`, the scan test's allow-list).
+  - **On the emulator (2026-12-03, the dev build of `7baa0da`, 115%, against the stand-in server):** 36
+    pictures in `tools/device/out/alpha5-2026-12-03/`, for each of `a-dark`, `a-light`, `b-dark`, `b-light`,
+    `c-dark`, `c-light`: `plan-`, `live-cook-` (three live tiles), `gear-`, `picker-` (with the Mode row),
+    `sheet-` and `cook-overdue-<set>-115.png` (the Cook tab four minutes or less after an overnight step
+    came due); also `alert-headsup-c-dark-115.png`. A running cook's 13 alarms were identical before and
+    after each of 11 palette and Mode changes and after the phone went dark and light with Mode System (the
+    same process each time). The System-change rule as written above. Mode Light on a dark phone: light,
+    dark bar icons, kept through cold starts. 13 cold starts of the dev build (the process killed) with a
+    stored Pro purchase, a running cook, palette B: Pro on at the first screen, alarms unchanged, the Cook
+    tab on the cook, 13 of 13 (`coldstart-a5.txt` in the session's scratch, numbers here).
+  - **Two things that were the test's doing, not the app's:** the first System-change run failed because the
+    session's script had left the picker's sheet open (the rule then waits, as designed); and a cook ended
+    when a debug line was hot-reloaded into the dev build, because the dev-only test link screen
+    (`app/dev/alarm.tsx`, `cook=end`) ran its effect again. Neither can happen in a release build; the debug
+    line was removed.
+  - **The APK and the phone:** `release/pitplanner-dev-0.4.0-alpha.5.apk` (the `ha` worktree), SHA-256
+    `6900a6e327c4102f5cb6cdf8dec9258aa930dd7e0be65d1a16b4186c9a6c0dc9`; io.github.mecheng70.pitplanner.dev,
+    0.4.0-alpha.5 (400005), the debug certificate, variant cooktest, not debuggable; the gate again inside
+    `tools/cooktest.sh`, 6 of 6. On the emulator over alpha.4 with a cook running: its 4 alarms identical
+    after the install without opening the app, the Play-ID app's record the same, the link schemes as
+    before, Pro "On. Thank you.", four palette and Mode changes inside the APK (same process, alarms
+    identical, the right background each time), both redirect cases with the same text and no token on the
+    handshake, Disconnect and a cold start leave "Not connected". 13 restarts of the emulator
+    with a cook running in the APK, palette B, Mode Light forced on a phone set to dark: the 4 alarms back
+    6 to 9 s after the emulator answered and before the app was opened, the cold start on Live cook in B
+    light, Pro on, 13 of 13 (`cooktest-alpha5-reboots-13.txt`). On Jason's phone since
+    2026-12-03, 2:15 PM, installed over alpha.4 on his yes (no alarm of the app registered before; the Play
+    app's record identical before and after; the block off 2:15:18 to 2:15:24 PM).
+  - **Flagged by the agents, his to decide (none blocks):** in A light a dimmed avatar is 1.9:1 and amber
+    fills sit at about 2:1 on white (fills, not text); the picker's Mode control uses the kit's Segmented
+    (accent fill) where mockup 29 draws the tint; "Restarting to apply colors" sits at the sheet's bottom;
+    the bar icons change at the save, about 700 ms before the restart.
+  - **His phone check (Jason, 2026-12-03, about 2:20 PM): "colors, Mode, screens, cook and the test alert
+    (blue in B) all good."** One fix asked: after a palette or Mode change restarts the app, come back into
+    the Colors picker (see the next entry).
+  - **Back into the picker after the restart (Jason's fix, 2026-12-03; `dc9799f`, an Opus agent, tests
+    first):** just before its restart the picker sets a one-time flag (a key of its own, `reopenColors`,
+    beside the stored `ui` state: no migration, no native change); Gear takes it as it mounts, which clears
+    it, opens the picker on the saved choice and scrolls the Colors row into view by its measured place. A
+    later start does not reopen it. Not set by a System-change restart, nor by a choice that restarts
+    nothing; cleared again if the restart fails. On the release branch as `d5e36f8`. The gate on the release
+    branch at `d5e36f8` (2:47 PM): 6 of 6, Jest 1886. **The gate on `ha-0.4.0` at `dc9799f` has not
+    passed:** two runs, steps 1 to 3 pass, step 4 stops on Jest timeouts only. The first run had 12 tests
+    time out with the machine at a load average of 53; the rerun had one, 2832 of 2833:
+    `SmokerPicker.test.tsx`, "no unverified catalog entry carries specs into the form". By his rule the
+    rerun counts. That test renders the picker once for each of the 17 unverified smokers inside one test
+    with Jest's default 5 s limit; by itself the file passes (25 of 25, 9.8 s). It also timed out in 2 of
+    5 gate runs on the release branch today, and neither branch's work touches it. Open, his word: give
+    that one test a longer limit, or split it per smoker (a test-only change on both branches).
+  - **What is left in T-087 (estimate, 2026-12-03):** the points above if he wants them changed; the Pro chip's role (T-132, built, see there); the launcher
+    icon question; the pictures (T-130, and T-138 for the launch build). About 1 to 2 agent sessions, 3 to
+    5% of a week, the launch build (T-138) not counted.
 - **Approved (Jason, 2026-12-03, after the alpha.3 install):** A light's cooler neutrals, and A's warning
   stays orange. On his yes the warm draws of mockups 22, 24, 26 and 28 and their sources were deleted and the
   cool ones (drawn as 22b to 28b) took the plain numbers. The Pro chip's own color role is T-132 (proposed).
@@ -5245,18 +5328,27 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Size and who:** S to M, an Opus agent, tests first.
 
 ### T-132 The Pro chip gets its own color role
-- **Jason (Thu 2026-12-03):** recorded as a 0.4.0 task, proposed. No code fix without his word.
-- **Status:** Proposed, 0.4.0. Not started. Part of T-087's role table when that is built; listed apart so it
-  is not lost.
-- **What was seen** (alpha.3, 2026-12-03): Gear's Pit Planner Pro row draws "pro" on its gold circle in the
-  warning color (`src/components/kit/surfaces.tsx`: the gold tone's color is `colors.warn`). In palette A the
-  warning is orange, so "pro" reads orange on gold (5.9:1, it passes; it is the wrong meaning).
-- **What it should do:** a role of its own for what sits on the gold container, `onGoldContainer` in
-  `docs/proposals/2026-12-03-palettes.md` (amber in A, #f2b33d dark and #8a5a00 light; the warning amber in B
-  and C). Mockups 25 and 26 draw it that way.
-- **Files (when built):** `src/theme/tokens.ts` (one new token), `tailwind.config.js`,
-  `src/components/kit/surfaces.tsx`, `tokens.test.ts`, `contrast.test.ts` (the pair on `goldContainer`).
-- **Size and who:** S.
+- **Jason (Thu 2026-12-03, morning):** recorded as a 0.4.0 task, proposed.
+- **Jason (Thu 2026-12-03, about 1:55 PM): build it, and it goes into the launch build (T-138).** "pro" on
+  Gear's Pit Planner Pro row is orange-red on amber in A light and reads like an error. A calm role per set;
+  his suggestion: the accent tint with the text color that sits on it; 4.5:1 in all six sets. On `ha-0.4.0`
+  first, then ported with the theme commits. Not in alpha.5 (his call: no rebuild).
+- **Status:** **built** 2026-12-03 on branch `a5-prochip` (`f6dfe7a`), tests written failing first; ported to
+  `release-0.3.1-beta.4` (`ee5e255`). On `ha-0.4.0` as the same commit
+  (fast-forward, 2026-12-03); the gate there: 6 of 6, 2813 Jest (6 fewer: the warning color is no longer
+  checked on the gold container, which is gone).
+- **What was seen** (alpha.3 to alpha.5): the letters were drawn in Text's warning tone on the gold circle
+  (5.9:1 in A dark, 4.92 in A light: they passed; it was the wrong meaning).
+- **What it does now:** the gold pair is the Pro chip's own pair, `proContainer` and `onProContainer`
+  (classes `bg-pro-container`, `text-pro-on-container`). In every set they are that set's `accentContainer`
+  and `onAccentContainer`: A dark #4a3a17 / #fbd98a (8.06:1), A light #f6dfa6 / #5c3d00 (7.55), B dark
+  #164152 / #a8e6fa (8.04), B light #c3e3f6 / #01446a (7.68), C dark #214532 / #bdf0d2 (8.44), C light
+  #bfe3d0 / #0f4a32 (7.39). The contrast table holds the pair at 4.5:1 in all six; a test says the pair is
+  the accent tint in every set and never the warning color. Nothing else used the gold pair, so it is gone.
+  This replaces the morning's proposal (`onGoldContainer`: amber in A, the warning amber in B and C).
+- **Files:** `src/theme/palettes.ts`, `tailwind.config.js`, `global.css`, `src/components/kit/surfaces.tsx`,
+  `src/components/ui/text.tsx`, `src/screens/gear/GearScreen.tsx`, `app/dev/kit.tsx`, their tests.
+- **Picture:** Gear's Pro row in all six sets, with the beta.4 pictures (T-138).
 
 ### T-133 A step alert does not wake the screen while an earlier alert sits unanswered (Android 16.0)
 - **Jason (Thu 2026-12-03):** investigate before 0.3.1-beta.3 goes for review; fix nothing without his word.
@@ -5388,8 +5480,39 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   closed testers by about 2026-12-06, for a few days of use before review around 2026-12-08.
 - **After launch, in this order:** 0.3.2 (T-084, T-085, T-088, T-123, T-126, T-134, T-135), then 0.4.0 (Home
   Assistant and its tasks).
-- **Status:** Planned. Waits for alpha.5 on his phone and his word that it is good. Nothing is pushed, tagged
-  or uploaded by Claude: he uploads the bundle himself.
+- **Status:** **in progress** since 2026-12-03, about 2:05 PM, on his word ("alpha.5 is good. Start the beta.4
+  port now", T-132 included). His word came before alpha.5 was on his phone (installed 2:15 PM), so it is
+  not the phone check gate 1 names; Claude said so and started, the port being local. Nothing is pushed,
+  tagged or uploaded by Claude: he uploads the bundle himself. Today's usage budget is 65% of the week for
+  this (his call, one day); if the port cannot finish under it, stop at a clean point and say what is left.
+- **The port (2026-12-03, an Opus agent, about 2:05 to 2:15 PM):** `release-0.3.1-beta.4` is the tag plus 18
+  commits, tip `ee5e255`; on it tsc, Prettier and ESLint clean and Jest 1866 of 1866 (the agent's runs; the
+  gate is the main session's). The gate on the branch (main session, 2:36 PM, at `a547f9f`): 6 of 6, Jest
+  1866, the Android tests included, so the new Kotlin file compiles and is found. Before it: a first run
+  failed Snyk on four findings in build tooling (cross-spawn, ws), fixed on `main` on 2026-12-01 after the
+  tag, so that lockfile commit (`d62e687`) is picked onto the branch as `a547f9f` (the lockfile now equals
+  `main`'s); a second run had one Jest timeout under load in a test the port does not touch
+  (`SmokerPicker.test.tsx`) and was rerun once, as his rule says.
+  - **Ported** (source on `ha-0.4.0`, then the new commit): `2fce439` `1b27177`, `9615756` `7dd84ce`,
+    `4fe9355` `cf8510c`, `036bc0c` `9f62e60`, `f9426af` `67b7f1c`, `9dd1fb9` `1faeb23`, `ed36973` `2198a2b`,
+    `836693b` `f37b4ef`, `b7f41d7` `3bc73d9`, `594329b` `5a08087`, `700e317` `f41c33b`, `5790d10` `97db7c6`,
+    `8513e0e` `d3a08e8`, `165edbd` `2e3f255`, `c61ba17` `9b78598`, `0cc5209` `d28824a`, `7baa0da` `3b72428`,
+    and T-132 `f6dfe7a` `ee5e255`.
+  - **Left out:** the Home Assistant commits (`43f7d0f`, `6804732`, `efe0f9e`, `bb5ed03`) and everything
+    under them; in the ported commits by hand: the cook-test variant (its tests, `COOK_TEST` and
+    `proUnlocked` in `_layout.tsx`), the 0.3.2 stack's pieces (`is24Hour` in Kotlin and `index.ts`,
+    `ClockSetting`, the keyboard-taps sheet test), Home Assistant's pieces (Gear's `ha` prop, sheets and
+    imports, `HaLeftovers`, the secure-store plugin, the scan test's allow-list entry, which is now empty).
+    beta.3's own "Home Assistant, Coming later" row stays as it is.
+  - **One stop, and the decision (main session; Jason told, his to reverse):** the native light-mode commit
+    (`700e317`) puts its hooks in `PitAlarmsPackage.kt` and needs appcompat on the module's class path; both
+    first came with the no-redirect work (T-046) on `ha-0.4.0`. On the release branch the file is new with
+    the theme hooks only (no redirect code), and `build.gradle` gets the one line
+    `implementation 'com.facebook.react:react-android'` (React Native itself, already in the app; no new
+    library in the APK). No Home Assistant code is ported.
+  - **Looked for the other way round:** nothing at the tag that the sweeps never saw (no hex colors in
+    `src/` or `app/` outside the palette data, no opacity suffixes, no accent used as text; no screen exists
+    only at the tag).
 - **The build, once he says so:**
   1. A release branch from the tag `v0.3.1-beta.3` (`73f82eb`), `release-0.3.1-beta.4`. The theme work is
      ported from `ha-0.4.0`: the palettes, light mode, the picker and its Mode row, the saved choice read at
@@ -5426,3 +5549,23 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Before any build:** where the setting lives (no screen for it is in the mockups or SPEC: ask Jason),
   the allowed steps, whether a backup file carries it. A stored override needs a new migration.
 - **Size and who:** S to M once T-135 is in. Mockup first.
+
+### T-140 Home Assistant: "Set up", "Live" and a switch to pause it
+- **Jason (Thu 2026-12-03):** a 0.4.0 task, proposed, mockup first. Not for beta.4.
+- **Status:** Proposed, 0.4.0. Not started. Next: the mockups, then his yes.
+- **Why:** the Home Assistant sheet's "Status: Connected" reads as an open connection, but the app connects
+  only while Live cook or the Home Assistant sheet is on screen.
+- **What:**
+  1. Status wording: "Set up" when the app is linked and idle; "Live" with "Updated N s ago" only while it
+     is reading.
+  2. A "Use Home Assistant" switch at the top of the sheet. Off pauses it: no probe sheet at Start cook, no
+     tiles on Live cook, no offline banner. The token, the address and the sensors stay. Gear's row says
+     "Paused". Disconnect stays as the full removal.
+- **Mockups first:** the sheet set up, live and paused; Gear's row paused; Start cook with Home Assistant
+  paused.
+- **To settle in the mockups:** Gear's row line when set up and idle (it reads "Connected, N sensors"
+  today); what a cook already running with probes does when the switch goes off; whether T-131 (Gear reads
+  "Connected" after a redirect on the socket) is answered by the same wording.
+- **Files (when built):** the Home Assistant sheets and Gear's row on `ha-0.4.0`, `src/lib/ha/**` for the
+  paused state (a stored setting), Start cook's probe step, Live cook's tiles and banner, their tests, SPEC.
+- **Size and who:** M. Mockups by the main session; the build by an Opus agent, tests first.
