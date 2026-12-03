@@ -5272,3 +5272,68 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Files (when built):** `modules/pit-alarms/android/.../Receivers.kt`, `Notifications.kt`, `RingService.kt`
   and their tests.
 - **Size and who:** S to M, a Fable or Opus agent (native), the emulator runs by the main session.
+
+### T-135 Adjust steps follow the food
+- **Jason (Thu 2026-12-03, after his griddle cook with chicken breasts):** "15 minutes just does not work" for
+  chicken breasts and wings. A 0.3.2 task, proposed, mockup first.
+- **Status:** Proposed, 0.3.2. Not started. Next: the mockups, then his yes.
+- **Today:** one step for every food. `src/screens/cook/CookOptions.tsx` has `const STEP = 15` for "Running
+  behind or ahead"; the step card's Adjust opens the same sheet.
+- **What:**
+  - A per-food adjust step in `data/foods.json` (data, not code). Proposed, his to confirm: wings 2 min,
+    chicken breasts 2 min; brisket, St. Louis ribs, baby back ribs, pork butt and whole turkey 15 min; tri-tip
+    5 min.
+  - "Running behind or ahead" in Cook options uses the step of the next step's food. The Adjust button on a
+    step card uses that step's food.
+  - A cook that mixes foods (brisket and breasts): his suggestion is that the next step's food decides. So
+    the stepper moves in 15 min while the brisket's wrap is next and in 2 min while the breasts' flip is next.
+    To settle in the mockup: a step that belongs to no food (Fire the smoker, Serve) takes the smallest step
+    of the foods still cooking, or the largest; what the buttons read when the step changes while the sheet
+    is open; whether the shift already entered (say +30 min) stays when the step changes.
+- **Not in this task unless he says so:** the alert's "+15 min" button and "Not yet, check again in 30 min"
+  (both fixed today; the same complaint may apply to them for wings and breasts). The 5 min step of the Cook
+  finished "fix the time" sheet.
+- **Mockups first:** Cook options and the step card's Adjust with a 2-minute step for breasts, at 115% and
+  130%.
+- **Files (when built):** `data/foods.json`, `engine/rules.ts` (the schema) with a unit test, `src/lib/rules.ts`,
+  `src/screens/cook/CookOptions.tsx`, `CookScreen.tsx`, their tests, SPEC.
+- **Size and who:** S to M, an Opus agent, tests first.
+
+### T-136 Probe battery on Live cook
+- **Jason's idea (Thu 2026-12-03):** a 0.4.0 task, proposed, mockup first. The found screen already reads a
+  wireless probe's battery from Home Assistant.
+- **Status:** Proposed, 0.4.0 (on `ha-0.4.0` when built). Not started. Next: the mockups, then his yes.
+- **What:**
+  - Wireless probes only: no icon for a wired probe.
+  - A small battery icon by the probe's name on its Live cook tile. Under 20% it turns the warning color
+    with the word "Low"; at 10% or under, "Charge soon". Never color alone.
+  - "Probes for this cook" at Start cook flags a probe under 20%.
+  - A battery reading older than the stale rule, or from a probe that is offline, shows nothing. Seen on his
+    phone: Probe 3 read 1% on 2026-12-02 while it was low and offline, and 77% on 2026-12-03 after charging in
+    its base.
+- **How it fits with T-128 (change a food's probe during a cook):** the picker T-128 opens from a tile is the
+  natural place to show each probe's battery too, and a "Low" tile is a reason to swap; the two share the
+  tile's tap area and its second line, so their mockups are drawn together. T-136 alone adds nothing to tap.
+- **Mockups first:** Live cook's tiles at normal, Low and Charge soon, and the Start cook flag, at 115% and
+  130% (the tile row already wraps at 115% with a long second line: `tools/device/out/t050-2026-12-02/`).
+- **Files (when built):** `src/lib/ha/live.ts` (the battery entity beside the temp, its age), `engine/probe.ts`
+  if the stale rule is shared, `src/screens/cook/ProbeTiles.tsx`, `src/screens/plan/ProbesSheet.tsx`, the kit's
+  icons, their tests, `docs/HA-INTEGRATION.md`.
+- **Size and who:** M, an Opus agent, tests first; the phone check is his (a probe's real battery).
+
+### T-137 A probe tile shows how close the food is to its target temp
+- **Jason's idea (Thu 2026-12-03):** chicken at 165F, a "getting close" look at 155F, another at 160F. Later
+  (after 0.4.0), proposed.
+- **Status:** Proposed. Phase: Later, no version. Not started.
+- **Needs first:** a target temp per step in `data/foods.json`. There is none today, and alpha.2 left
+  `nextTempEvent` out for that reason (T-050). Chicken 165F (the FSIS default, decided 2026-11-19); the
+  brisket's wrap check about 165F and its finish about 200 to 205F; the rest from the food research. The
+  thresholds are relative to each step's target and live in the data.
+- **What:** a look on the tile only, as the food nears the step's target. Never color alone: color plus words
+  ("10F to go", "Almost", "Done"), in both themes and all palettes (T-087's roles and its contrast test).
+- **Not part of this task, an open question for him:** an alarm driven by temperature. Alerts ring by time
+  today, and such an alarm would have to work with the app closed, which reading Home Assistant from the app
+  does not do.
+- **Also to settle:** a range as a target (200 to 205F); what shows when the probe is in a different food than
+  the step's; Celsius; how it sits with the battery (T-136) and the stale line on the same tile.
+- **Mockups first.** Size and who: not sized.

@@ -95,6 +95,12 @@ Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here
   tested on Android 15, 16.0 and your phone first. `docs/proposals/2026-12-03-second-alert-no-wake.md`. The
   repeat's fix is its own 0.3.2 task now, T-134, proposed and not waiting for your phone (your word,
   2026-12-03): post each repeat as a new alert; no code before your yes.
+- **Three more proposed tasks from your griddle cook of 2026-12-03, each with mockups first:** T-135 (0.3.2),
+  adjust steps follow the food: 2 min for wings and breasts, 15 for the long cooks, tri-tip 5 to confirm; the
+  next step's food decides in a mixed cook. T-136 (0.4.0), probe battery on Live cook: wireless only, "Low"
+  under 20%, "Charge soon" at 10% or under, a flag at Start cook. T-137 (later), a tile shows how close the
+  food is to its target temp; needs target temps in the data; whether a temperature should ever ring is an
+  open question for you, not part of it.
 - **Two proposed 0.4.0 tasks (2026-12-03), yours to say yes to:** T-131, Gear says what is wrong when the
   address answers but the live connection does not (today it reads "Connected"); T-132, the Pro chip's own
   color (today "pro" is the warning orange).

@@ -248,6 +248,14 @@ only, with a pasted token.
 - **T-131** Home Assistant: after a redirect on the socket, Gear says what is wrong, not "Connected" (seen
   2026-12-03 on the emulator). Why: "Connected" with no live data misleads. Proposed; his word and wording
   first.
+- **T-135** Adjust steps follow the food (0.3.2, proposed; Jason, 2026-12-03: "15 minutes just does not work"
+  for chicken breasts and wings). A per-food step in the data: 2 min for wings and breasts, 15 for the long
+  cooks, 5 for tri-tip (to confirm). Mockup first.
+- **T-136** Probe battery on Live cook (0.4.0, proposed; Jason's idea, 2026-12-03). Wireless probes: an icon
+  on the tile, "Low" under 20%, "Charge soon" at 10% or under; a flag at Start cook. Mockup first, drawn with
+  T-128.
+- **T-137** A probe tile shows how close the food is to its target temp (Later, proposed; Jason's idea,
+  2026-12-03). Needs target temps per step in the data first. A look, not an alarm.
 - **T-134** A repeat of an unanswered alert wakes the screen again (0.3.2, proposed; Jason, 2026-12-03). Why:
   on Android 15 and 16.0 the 10-minute repeat rings with the screen dark (T-133). Likely fix: post each repeat
   as a new alert. Tested on Android 15, 16.0 and his phone before it merges.
