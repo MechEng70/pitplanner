@@ -68,7 +68,7 @@ export function TempMenu({
           open
           label="Smoker temp"
           value={<Num>{shown(input.pitTempF)}</Num>}
-          trailing={<ChevronUp size={20} color={colors.accent} />}
+          trailing={<ChevronUp testID="temp-chevron" size={20} color={colors.accentText} />}
           onPress={onClose}
         />
       }
@@ -101,7 +101,7 @@ export function TempMenu({
           <MenuRow
             key={t}
             selected={t === input.pitTempF}
-            check={<Check size={18} color={colors.accent} />}
+            check={<Check testID="temp-check" size={18} color={colors.accentText} />}
             onPress={() => onPick(t)}
             label={<Num>{shown(t)}</Num>}
             trailing={

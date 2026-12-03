@@ -81,7 +81,7 @@ function Point({ children }: { children: string }) {
   return (
     <View className="flex-row items-start gap-3">
       <View style={nudge}>
-        <Check size={20} color={colors.accent} />
+        <Check testID="point-check" size={20} color={colors.accentText} />
       </View>
       <Text variant="bodyM" relaxed className="min-w-0 flex-1 basis-0">
         {children}

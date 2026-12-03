@@ -7,6 +7,8 @@ import type { ActiveCook } from '@/lib/cook';
 import { fakeAlarms, fakeResume } from '@/platform/fakes';
 import { AT_1023, MIN, cookAt, cookGear, cookMenu } from '@/test/cook';
 import { storeWrapper, testRepos } from '@/test/store';
+import { colors } from '@/theme/tokens';
+import { inColorSet, strokeOf } from '../colorSet.testutil';
 import { CookScreen } from './CookScreen';
 
 beforeEach(() => jest.useFakeTimers());
@@ -543,5 +545,20 @@ describe('Undo the most recent Done', () => {
       alarms: expect.arrayContaining([expect.objectContaining({ at: clock.now + 10 * MIN })]),
     });
     expect(screen.getByText('Overdue since 11:35 AM')).toBeOnTheScreen();
+  });
+});
+
+// T-087, light mode: the flame of "Pit went out" is the accent as an icon on the sheet (mockup 28), so
+// accentText (A light's #e9a21b fill color is 2.1:1 on white; its accentText is #8a5a00).
+describe('in A light', () => {
+  inColorSet('a', 'light');
+
+  test('the flame of "Pit went out" is drawn in accentText', async () => {
+    await show();
+    expect(colors.accentText).not.toBe(colors.accent);
+    const sheet = await openOptions();
+    expect(strokeOf(within(sheet.getByRole('button', { name: /^Pit went out/ })), 'pit-out-icon')).toBe(
+      colors.accentText,
+    );
   });
 });

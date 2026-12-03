@@ -5,6 +5,8 @@ import type { PlanInput } from '../../../engine/types';
 import { saturday } from '@/lib/fixtures/saturday';
 import type { Units } from '@/lib/format';
 import { rules } from '@/lib/rules';
+import { colors } from '@/theme/tokens';
+import { inColorSet, strokeOf } from '../colorSet.testutil';
 import { TempMenu } from './TempMenu';
 
 const F: Units = { temp: 'F', weight: 'lb' };
@@ -196,5 +198,18 @@ describe('smoker temp menu (mockup 06)', () => {
     await show({ ...saturday, items: [] });
     expect(screen.queryByText(/fire /)).toBeNull();
     expect(screen.getByText('Pit Boss Sportsman 850 sets in 5F steps.')).toBeOnTheScreen();
+  });
+});
+
+// T-087, light mode: the check and the open field's chevron are the accent as an icon on a neutral surface,
+// so accentText (A light's #e9a21b fill color is 2.1:1 on white; its accentText is #8a5a00).
+describe('in A light', () => {
+  inColorSet('a', 'light');
+
+  test("the selected row's check and the open field's chevron are drawn in accentText", async () => {
+    await show();
+    expect(colors.accentText).not.toBe(colors.accent);
+    expect(strokeOf(within(row('225F')), 'temp-check')).toBe(colors.accentText);
+    expect(strokeOf(screen, 'temp-chevron')).toBe(colors.accentText);
   });
 });

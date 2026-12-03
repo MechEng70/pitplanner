@@ -3,6 +3,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { SHEET_OUT_MS } from '@/components/kit/sheet';
+import { colors } from '@/theme/tokens';
+import { inColorSet } from '../colorSet.testutil';
 import { planLine, UpgradeSheet, type UpgradeNote, type UpgradeReason } from './UpgradeSheet';
 
 beforeEach(() => jest.useFakeTimers());
@@ -229,4 +231,18 @@ test('closed: nothing is shown', async () => {
   await show({ open: false }).view;
   expect(screen.queryByText('Pit Planner Pro')).toBeNull();
   expect(screen.queryByRole('button')).toBeNull();
+});
+
+// T-087, light mode: the checks before the three lines are the accent as an icon on the sheet, so accentText
+// (A light's #e9a21b fill color is 2.1:1 on white; its accentText is #8a5a00).
+describe('in A light', () => {
+  inColorSet('a', 'light');
+
+  test('the three checks are drawn in accentText', async () => {
+    await show().view;
+    expect(colors.accentText).not.toBe(colors.accent);
+    const checks = screen.getAllByTestId('point-check', { includeHiddenElements: true });
+    expect(checks).toHaveLength(LINES.length);
+    for (const c of checks) expect(c.props.stroke).toBe(colors.accentText);
+  });
 });

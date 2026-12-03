@@ -212,7 +212,7 @@ export function CookOptions({
         )}
         {cook.pitDownAt == null ? (
           <Action
-            icon={<FlameOff color={colors.accent} />}
+            icon={<FlameOff testID="pit-out-icon" color={colors.accentText} />}
             title="Pit went out"
             subtitle={'Stops the clock until you tap "Back up to temp"'}
             run={() => onChange(pitDown(cook, clock()))}
