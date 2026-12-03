@@ -1,4 +1,5 @@
 import getConfig, { variantOf } from './app.config';
+import { PALETTES } from './src/theme/palettes';
 import { colors } from './src/theme/tokens';
 
 // versionCode itself is tested in plugins/version.test.ts (node:test, used by tools/release.sh too).
@@ -73,16 +74,38 @@ test('the dev build installs beside the release with its own ID and name', () =>
   expect(prod.scheme).toBe('pitplanner');
 });
 
-// T-087 (palette A dark, a preview): the launcher icon stays as it is (Jason decides later), so its background
-// is pinned to the color its art is drawn on. The app start follows the palette, so it does not flash the old
-// background before the first screen.
-test("the launcher icon keeps its own background; the app start follows the palette's bg", () => {
-  for (const variant of ['development', 'production']) {
-    const c = build(variant);
-    const splash = c.plugins?.find(p => Array.isArray(p) && p[0] === 'expo-splash-screen') as
-      [string, { backgroundColor?: string }] | undefined;
-    expect([variant, c.android?.adaptiveIcon?.backgroundColor]).toEqual([variant, '#131211']);
-    expect([variant, c.backgroundColor]).toEqual([variant, colors.bg]);
-    expect([variant, splash?.[1].backgroundColor]).toEqual([variant, colors.bg]);
-  }
+// T-087: the launcher icon stays as it is (Jason decides later), so its background is pinned to the color its
+// art is drawn on. alpha.5 (light mode): Android draws the splash from theme resources, so it follows light and
+// dark but not the palette: palette A's bg of each scheme. The theme's window background stays dark A; the
+// pit-alarms module replaces it at activity creation with the saved palette's and scheme's.
+describe.each(['development', 'production'])('light and dark at app start (%s)', variant => {
+  const c = build(variant);
+  const plugin = (name: string) =>
+    c.plugins?.find(p => Array.isArray(p) && p[0] === name) as [string, Record<string, unknown>] | undefined;
+
+  test('the launcher icon keeps its own background', () => {
+    expect(c.android?.adaptiveIcon?.backgroundColor).toBe('#131211');
+  });
+
+  test("the splash has a light and a dark background: palette A's bg of each scheme", () => {
+    const splash = plugin('expo-splash-screen')?.[1] as
+      { backgroundColor?: string; image?: string; dark?: { backgroundColor?: string; image?: string } } | undefined;
+    expect(splash?.backgroundColor).toBe(PALETTES.a.light.colors.bg);
+    expect(splash?.dark?.backgroundColor).toBe(PALETTES.a.colors.bg);
+    expect(splash?.backgroundColor).toBe('#f4f5f7');
+    expect(splash?.dark?.backgroundColor).toBe('#0e1012');
+    // One logo for both: no dark image.
+    expect(splash?.image).toBe('./assets/icon-foreground.png');
+    expect(splash?.dark?.image).toBeUndefined();
+  });
+
+  test('the night mode is left to the system at start (the saved Mode sets it): automatic', () => {
+    expect(c.userInterfaceStyle).toBe('automatic');
+    expect(c.android?.userInterfaceStyle).toBeUndefined();
+  });
+
+  test("the theme's window background is still dark A", () => {
+    expect(c.backgroundColor).toBe(colors.bg);
+    expect(c.backgroundColor).toBe('#0e1012');
+  });
 });

@@ -13,10 +13,18 @@ import { withGradleMemory } from './plugins/withGradleMemory.ts';
 import { withPitplanIntents } from './plugins/withPitplanIntents.ts';
 import { withPortraitNotRequired } from './plugins/withPortraitNotRequired.ts';
 import { withReleaseSigning } from './plugins/withReleaseSigning.ts';
+import { paletteSet } from './src/theme/palettes.ts';
 import { colors } from './src/theme/tokens.ts';
 
 const APP_ID = 'io.github.mecheng70.pitplanner';
 const BG = colors.bg;
+/**
+ * The splash screen's background, light and dark (alpha.5). Android draws the splash itself, from the theme's
+ * resources, before any app code runs: it can follow light and dark (`values` and `values-night`) but not the
+ * palette, so both are palette A's `bg`. Which of the two shows is the app's night mode, which pit-alarms sets
+ * from the saved Mode (AppScheme.kt); the window behind the first frame is the saved palette's, set there too.
+ */
+const SPLASH_BG = { light: paletteSet('a', 'light').colors.bg, dark: paletteSet('a', 'dark').colors.bg };
 /**
  * The launcher icon's background: the color its art in assets/ is drawn on (the 0.2.0 bg). Pinned, not
  * colors.bg: the icon is not part of the palette preview (T-087); Jason decides later whether it changes.
@@ -68,7 +76,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           version,
           scheme: 'pitplanner',
           orientation: 'portrait',
-          userInterfaceStyle: 'dark',
+          // 'automatic': expo-system-ui leaves the night mode to the system at start, where 'dark' forced
+          // it. pit-alarms then sets it from the saved Mode (System, Light, Dark).
+          userInterfaceStyle: 'automatic',
+          // The window's background in the theme (dark A). pit-alarms replaces it when the activity is
+          // created with the saved palette's and scheme's, so this one shows only if that read fails.
           backgroundColor: BG,
           icon: './assets/icon-only.png',
           platforms: ['android'],
@@ -87,9 +99,19 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           },
           plugins: [
             'expo-router',
+            // The theme's status bar icons (light). pit-alarms sets them and the navigation bar's for the
+            // scheme when the activity is created, before the first frame.
             ['expo-status-bar', { style: 'light' }],
             ['expo-font', { android: { fonts: [robotoFamily] } }],
-            ['expo-splash-screen', { backgroundColor: BG, image: './assets/icon-foreground.png', imageWidth: 200 }],
+            [
+              'expo-splash-screen',
+              {
+                backgroundColor: SPLASH_BG.light,
+                image: './assets/icon-foreground.png',
+                imageWidth: 200,
+                dark: { backgroundColor: SPLASH_BG.dark },
+              },
+            ],
           ],
           experiments: { typedRoutes: true },
           extra: { variant },
