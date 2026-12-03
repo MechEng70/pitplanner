@@ -44,4 +44,14 @@
   --pp-scrim-menu: rgba(5, 6, 8, 0.7);
   --pp-lane-smoke2: #b9822a;
   --pp-lane-hot: #f2603f;
+  --pp-accent-text: #f2b33d;
+  --pp-on-error: #1a1300;
+  --pp-on-gold-container: #f2b33d;
+  --pp-now-line: #eef0f2;
+  --pp-lane-smoke: #f2b33d;
+  --pp-lane-griddle: #8ec2f0;
+  --pp-lane-oven: #59626c;
+  --pp-lane-hold: #8d949c;
+  --pp-on-lane: #1a1300;
+  --pp-on-lane-oven: #eef0f2;
 }

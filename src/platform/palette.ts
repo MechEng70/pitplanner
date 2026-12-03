@@ -3,7 +3,7 @@
 // alarms (AlarmStore, key `palette`), because the alert's accent color must follow it while the app is not
 // running, and because it has to be read synchronously at startup, before the theme loads (src/theme/boot.ts).
 import { reloadAppAsync } from 'expo';
-import { parsePaletteId, type PaletteId } from '@/theme/palettes';
+import { parseModeId, parsePaletteId, type ModeId, type PaletteId, type Scheme } from '@/theme/palettes';
 
 type PitAlarms = (typeof import('../../modules/pit-alarms'))['pitAlarms'];
 
@@ -36,4 +36,27 @@ export function savePalette(id: PaletteId): void {
  */
 export async function restartApp(): Promise<void> {
   await reloadAppAsync('Color palette changed');
+}
+
+/**
+ * The saved Mode (System, Light or Dark), read synchronously. System when nothing is saved, the value is not a
+ * mode, or the read fails.
+ */
+export function savedMode(): ModeId {
+  // Scaffolding (alpha.5): the native read is added with the pit-alarms change (same signature).
+  return parseModeId(undefined);
+}
+
+/** Saves the Mode. Synchronous: it is on disk when this returns. */
+export function saveMode(_mode: ModeId): void {
+  // Scaffolding: see savedMode.
+}
+
+/**
+ * The phone's own light or dark setting, read synchronously: what System resolves to. Not the app's forced
+ * mode. Dark when the read fails.
+ */
+export function phoneScheme(): Scheme {
+  // Scaffolding: see savedMode.
+  return 'dark';
 }

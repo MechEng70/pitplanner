@@ -70,6 +70,10 @@ const A_DARK_COLORS = {
   warn: '#ff9552',
   error: '#ff8585',
   scrim: 'rgba(5, 6, 8, 0.6)',
+  accentText: '#f2b33d',
+  onError: '#1a1300',
+  onGoldContainer: '#f2b33d',
+  nowLine: '#eef0f2',
 };
 
 /** Palette A dark, `statusColors`. */
@@ -82,6 +86,12 @@ const A_DARK_STATUS = {
   scrimMenu: 'rgba(5, 6, 8, 0.7)',
   laneSmoke2: '#b9822a',
   laneHot: '#f2603f',
+  laneSmoke: '#f2b33d',
+  laneGriddle: '#8ec2f0',
+  laneOven: '#59626c',
+  laneHold: '#8d949c',
+  onLane: '#1a1300',
+  onLaneOven: '#eef0f2',
 };
 
 test('every color token is palette A dark, with the same names and nothing extra', () => {
@@ -140,7 +150,7 @@ test('the type scale matches the ui.css .t-* classes (size, weight, line height)
 test('status container colors are palette A dark, with the same names and nothing extra', () => {
   expect(Object.keys(statusColors).sort()).toEqual(Object.keys(A_DARK_STATUS).sort());
   expect(statusColors).toEqual(A_DARK_STATUS);
-  expect(Object.keys(A_DARK_COLORS).length + Object.keys(A_DARK_STATUS).length).toBe(35);
+  expect(Object.keys(A_DARK_COLORS).length + Object.keys(A_DARK_STATUS).length).toBe(45);
 });
 
 test('relaxed line height and the chip hint size match ui.css', () => {
@@ -167,8 +177,8 @@ test('every token has its own CSS variable, named for it', () => {
   expect(cssVar('surface2')).toBe('--pp-surface2');
   expect(cssVar('onAccentContainer')).toBe('--pp-on-accent-container');
   expect(cssVar('laneSmoke2')).toBe('--pp-lane-smoke2');
-  expect(TOKENS.length).toBe(35);
-  expect(new Set(TOKENS.map(cssVar)).size).toBe(35);
+  expect(TOKENS.length).toBe(45);
+  expect(new Set(TOKENS.map(cssVar)).size).toBe(45);
 });
 
 test.each(PALETTE_IDS)("paletteVars(%s) gives every variable that palette's value, and nothing else", id => {
@@ -200,7 +210,7 @@ test("global.css gives every variable palette A's value at :root, and no other v
     .map(d => d.trim())
     .filter(Boolean)
     .map(d => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()]);
-  expect(declared.length).toBe(35);
+  expect(declared.length).toBe(45);
   expect(Object.fromEntries(declared)).toEqual(paletteVars('a'));
 });
 
