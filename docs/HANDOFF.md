@@ -5,7 +5,7 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** Jason: look at the store's six screenshots (`tools/device/out/store-0.3.1-beta.4/contact-sheet-v2.png`; 01 and 05 reshot), then upload 0.3.1-beta.4 to the closed track by about 12-06 (Waiting on Jason, 0b). Claude, Friday 12-04: the site's 15 pictures in A dark on the site repo's `pro-site` branch (new names, a bumped `?v=`, no merge, no push); next week the guide's 26. Around 12-08: license testing, Data safety, content rating, then send the launch build for review (pitplanner_pro active; 25 promo codes made). Also his: the second-alert phone test (T-133), the proposed tasks, the open mockup questions.
+- **Next:** Jason: look at the store's six screenshots (`tools/device/out/store-0.3.1-beta.4/contact-sheet-v3.png`; 01 and 05 reshot), then upload 0.3.1-beta.4 to the closed track by about 12-06 (Waiting on Jason, 0b). Claude, Friday 12-04: the site's 15 pictures in A dark on the site repo's `pro-site` branch (new names, a bumped `?v=`, no merge, no push); next week the guide's 26. Around 12-08: license testing, Data safety, content rating, then send the launch build for review (pitplanner_pro active; 25 promo codes made). Also his: the second-alert phone test (T-133), the proposed tasks, the open mockup questions.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -139,6 +139,8 @@ Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here
 - **T-139, proposed for later (Jason, 2026-12-03):** a user can change a food's adjust step, as an override on
   the default from T-135. Waits until someone asks for it.
 
+- **T-142, for 0.3.2 (Jason, 2026-12-03):** Cook options' serve choice buttons grow when their small line wraps
+  ("tell the family" is cut at 115%, the same in beta.3); with the 130% layout work, checked at 115% and 130%.
 - **T-141, for 0.3.2 (Jason, 2026-12-03):** after the reopened Colors picker closes, scroll Gear's Colors row
   clear of the tab bar's fade. beta.4 is not rebuilt for it.
 
@@ -223,7 +225,7 @@ is listed once, further down, under "Done on 2026-12-03" (Jason, 2026-12-01: fin
 Jason's rules for today: docs and mockups commit on `main`, code on `ha-0.4.0` and, for the launch build, on `release-0.3.1-beta.4`; today's usage budget is 65% of the week (his call at about 2:02 PM, one day) and new agents run on Opus (Fable at 80%, his reading); nothing pushed, no tags, no GitHub releases, no Play Console; `tools/device/PHONE-BLOCKED` is lifted for the alpha.3 install only and goes back on right after (his yes, 2026-12-03: `adb install -r` over alpha.2, nothing else on the phone); `~/Documents/git/pitplanner-site` is read only; a Jest timeout is rerun once before it counts.
 
 - [ ] No cook is running in PP HA Test (Jason ended the cook of 2026-12-02; the phone had no alarm of the app before the alpha.3 install) and none in the Play app. The app is still connected to his Home Assistant unless he disconnected (Disconnect, steps 6 and 14, is not reported yet). The old `.debug` app is still on the phone; its removal is his own tap (Jason)
-- [ ] Jason: the store's six screenshots of 0.3.1-beta.4, 01 and 05 reshot as `-v2` on his word, are in `tools/device/out/store-0.3.1-beta.4/` (`contact-sheet-v2.png` first): his word before anything uses them. In 05-v2 the app cuts "tell the family" to "tell the" at 115% text size: use it, another shift, or leave it out (T-138) (Jason)
+- [ ] Jason: the store's six screenshots of 0.3.1-beta.4 are in `tools/device/out/store-0.3.1-beta.4/` (`contact-sheet-v3.png` first; 01 is `-v2`, 05 is `-v3`, shot at 100% text size on his word so "tell the family" shows whole): his word before anything uses them (T-138) (Jason)
 - [ ] Jason: upload `pitplanner-0.3.1-beta.4.aab` to the closed track by about 12-06 (Waiting on Jason, 0b) (Jason)
 - [ ] Friday 12-04: the site's 15 pictures in A dark, `pro-site` branch only; the free-install Mode check he asked for was seen on the emulator today (T-138) (Claude)
 - [ ] Next week: the guide's 26 pictures in A dark from the release build (Claude)

@@ -5556,7 +5556,13 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   there. All six checked again: RGB PNG, 1269 x 2256, 146 to 191 KB.
   **Seen in 05-v2, the app's doing:** at the emulator's 115% text size the second choice's small line reads
   "tell the"; "family" is cut off (the label wraps and the button does not grow). The same code as beta.3.
-  His call: use the picture as it is, another shift, or leave 05 out; and whether the cut text is a task.
+  It is T-142 now (0.3.2).
+- **05 reshot at 100% text size on his word (2026-12-03, 4:00 PM):** the emulator's text size set to 100%
+  for this one picture and put back to 115% after (read back: 1.15). The same state: +30 min, Keep serve
+  selected, no Undo row. At 100% "tell the family" shows whole, so 05 stays and the set is six:
+  `-01-plan-v2`, `-02-live-cook`, `-03-add-food-pro`, `-04-food-details`, `-05-cook-options-v3`,
+  `-06-colors`, and `contact-sheet-v3.png`. 05-v2 and the v2 contact sheet are in `replaced/`. All six
+  checked again: RGB PNG, 1269 x 2256, 146 to 190 KB. 05 is the only one at 100%; the other five are at 115%.
 - **A Mode change on the free install, seen while shooting (Friday's item, done early):** Dark on the free
   install restarted the app, came back into the picker and drew A dark; back to System the same.
 - **Left, in Jason's order (2026-12-03, about 3:30 PM):** the store's six screenshots (done, above), shown to him
@@ -5634,3 +5640,18 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   margin; the margin does not count the tab bar's fade). A test first: the scroll offset leaves the row's
   bottom above the fade.
 - **Size and who:** S, an Opus agent or the main session, with the other 0.3.2 work.
+
+### T-142 Cook options: the serve choice buttons grow when their small line wraps
+- **Jason (Thu 2026-12-03):** a 0.3.2 task. Belongs with the 130% layout work (the 130% footer layout listed
+  for 0.3.2). Not for beta.4.
+- **Status:** To do, 0.3.2. Not started.
+- **What was seen** (0.3.1-beta.4's release build on the emulator at 115% text size, 2026-12-03; the same
+  code as beta.3; `tools/device/out/store-0.3.1-beta.4/replaced/pitplanner-0.3.1-beta.4-store-05-cook-options-v2.png`):
+  in Cook options with a shift set, the two choice buttons are "Keep serve at 5:00 PM, use up hold time" and
+  "Move serve to 5:30 PM, tell the family". The second one's small line wraps and shows "tell the"; "family"
+  is cut off, because the button does not grow. At 100% it fits on one line.
+- **What it should do:** the buttons grow to fit their text, both the same height, nothing cut. Check at
+  115% and 130% (the font size rule: nothing is cut at any size).
+- **Where:** `src/screens/cook/CookOptions.tsx` and its test; a screen test first that fails at 115% and
+  130% today. Emulator pictures at both sizes.
+- **Size and who:** S, with the 130% layout work, an Opus agent, tests first.
