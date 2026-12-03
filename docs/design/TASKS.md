@@ -4308,8 +4308,10 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
     `SmokerPicker.test.tsx`, "no unverified catalog entry carries specs into the form". By his rule the
     rerun counts. That test renders the picker once for each of the 17 unverified smokers inside one test
     with Jest's default 5 s limit; by itself the file passes (25 of 25, 9.8 s). It also timed out in 2 of
-    5 gate runs on the release branch today, and neither branch's work touches it. Open, his word: give
-    that one test a longer limit, or split it per smoker (a test-only change on both branches).
+    5 gate runs on the release branch today, and neither branch's work touches it. **Closed the same day (his word: split it per
+    smoker, on `ha-0.4.0`; the release branch stays as it is unless its gate times out, and the bundle's
+    gate did not):** `91dc232`, 17 tests in place of one, the same checks; the gate on `ha-0.4.0` at
+    `91dc232`: 6 of 6, Jest 2850 (3:44 PM). The checklist's alpha.5 record follows it (`a3b90d8`, docs).
   - **What is left in T-087 (estimate, 2026-12-03):** the points above if he wants them changed; the Pro chip's role (T-132, built, see there); the launcher
     icon question; the pictures (T-130, and T-138 for the launch build). About 1 to 2 agent sessions, 3 to
     5% of a week, the launch build (T-138) not counted.
@@ -5533,7 +5535,21 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   30 of the release build in the six sets, `pro-row-six-sets-115.png` (T-132), `picker-reopened-b-light-115.png`,
   the upgrade and clean-install views. Seen: after the picker is closed Gear sits with the Colors row at the
   bottom edge, its second line under the tab bar's fade.
-- **Left, in Jason's order (2026-12-03, about 3:30 PM):** today the store's six screenshots, shown to him
+- **The store's six, shot and shown to him (2026-12-03, 3:41 PM; his change of about 3:32 PM: today, right
+  after the bundle):** `tools/device/out/store-0.3.1-beta.4/` (git-ignored; nothing uses them until he says):
+  `pitplanner-0.3.1-beta.4-store-01-plan.png`, `-02-live-cook.png`, `-03-add-food-pro.png`,
+  `-04-food-details.png`, `-05-cook-options.png`, `-06-colors.png` and `contact-sheet.png`. A dark, the
+  release build, status bar cropped. Play's rules, looked up that day (2 to 8 phone screenshots, PNG or
+  JPEG, 8 MB at most, each side 320 to 3,840 px, the long side at most 2.3 times the short one, no
+  transparency, not stretched; 9:16 at 1080 x 1920 or more recommended): each file is an RGB PNG of
+  1269 x 2256 (exactly 9:16), 146 to 198 KB, the 1080 x 2248 capture centered on A dark's background with
+  94 px at each side. 01, 02, 04 and 05 are from the install that has Pro (the emulator's clock set to
+  Saturday 6:23 AM for the cook and put back); 03 and 06 are from the free install on the Android 14
+  emulator, so they show the Pro tags. His to judge: 05 has an "Undo" row (the fire step had just been marked
+  done), 06 has Mode on Dark, 04 names the Pit Boss 820, and whether he wants the margins.
+- **A Mode change on the free install, seen while shooting (Friday's item, done early):** Dark on the free
+  install restarted the app, came back into the picker and drew A dark; back to System the same.
+- **Left, in Jason's order (2026-12-03, about 3:30 PM):** the store's six screenshots (done, above), shown to him
   first (the listing's own screens are not in the repo, so his list: Plan, Live cook with the timeline, Add
   food with the Pro tags, a food's details, Cook options, the Colors picker; A dark, release build, Play's
   size rules checked); Friday 12-04 the site's 15 pictures (`pro-site` branch, new names, a bumped `?v=`,
