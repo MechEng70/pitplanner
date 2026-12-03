@@ -4181,6 +4181,11 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   25% of a week's usage (range 20 to 32%); was 8 to 9 sessions and 20%. What was added: 6 sets in the role
   table and the contrast test, the picker with Pro tags, the notification accent following the chosen set
   from Kotlin's own store, the window and bar colors at run time. The palettes file, section 7.
+- **Mockups for his review (2026-12-03):** `docs/mockups/` 21 to 29: Plan, Live cook, Gear and the Cook options
+  sheet in A dark and A light, and the new Colors and Mode picker in A dark with B and C Pro-tagged (a sheet
+  from a new "Colors" row in Gear's App group; stacked tiles with a mini preview; Mode as System, Light,
+  Dark). Review page with questions P1 to P12: https://claude.ai/artifact/X6LxTn9TgKUvkGVLoccPRx. Sources:
+  `docs/mockups/source/palettes/` (plain HTML, every color a variable).
 - **Jason (Wed 2026-12-02): light mode is free, follows the phone's light or dark setting, and ships in 0.4.0
   with Home Assistant.** It moves from Later ("after 0.4.0, as its own small release") to 0.4.0. Custom colors
   are Pro and come later (T-127). The job is sized again in `docs/proposals/2026-12-02-light-theme-sizing.md`

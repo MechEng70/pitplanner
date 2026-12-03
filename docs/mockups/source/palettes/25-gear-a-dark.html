@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gear: A dark</title>
+<!-- From Pit.dc.html (mockup 16), scrolled to the end; the App group as the app has it today plus the new Colors row. Colors are the variables below: docs/proposals/2026-12-03-palettes.md, set "A dark". To redraw in another set, replace the :root block. -->
+<style>
+:root{
+  --bg: #0e1012;
+  --bgDeep: #08090b;
+  --nav: #14171a;
+  --surface: #181b1f;
+  --surface2: #21252a;
+  --surface3: #272c32;
+  --fieldOpen: #121519;
+  --outline: #3d444c;
+  --outline2: #59626c;
+  --divider: #2b3036;
+  --text: #eef0f2;
+  --text1: #d4d8dd;
+  --text2: #a9b0b8;
+  --text3: #8d949c;
+  --accent: #f2b33d;
+  --accentText: #f2b33d;
+  --accentHi: #f7c96b;
+  --onAccent: #1a1300;
+  --accentContainer: #4a3a17;
+  --onAccentContainer: #fbd98a;
+  --emberSoft: #3a2e14;
+  --result: #261f10;
+  --griddle: #8ec2f0;
+  --griddleContainer: #172a3a;
+  --ok: #6fcf97;
+  --okContainer: #14291e;
+  --warn: #ff9552;
+  --warnContainer: #33200f;
+  --goldContainer: #3a3216;
+  --error: #ff8585;
+  --errorContainer: #3a1719;
+  --onErrorContainer: #ffd9d9;
+  --onError: #1a1300;
+  --scrim: rgba(5, 6, 8, 0.6);
+  --scrimMenu: rgba(5, 6, 8, 0.7);
+  --laneSmoke: #f2b33d;
+  --laneSmoke2: #b9822a;
+  --laneHot: #f2603f;
+  --laneGriddle: #8ec2f0;
+  --laneOven: #59626c;
+  --onLaneOven: #eef0f2;
+  --laneHold: #8d949c;
+  --onLane: #1a1300;
+  --nowLine: #eef0f2;
+  --onGoldContainer: #f2b33d;
+  --bandFill: rgba(251, 217, 138, 0.1);
+  --barEdge: transparent;
+}
+body{margin:0;background:var(--bg)}
+button{font-family:inherit}
+a{color:var(--accentText)}
+</style>
+</head>
+<body>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<div style="height: 64px; display: flex; align-items: center; padding: 0 20px; flex: none">
+<h1 style="margin: 0; font-size: 22px; font-weight: 500">Gear</h1>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px; min-height: 0; overflow: hidden">
+<h2 style="margin: -176px 0 0; padding: 0 4px; font-size: 14px; font-weight: 500; color: var(--text2)">Cookers</h2>
+<div style="background: var(--surface); border-radius: 20px; display: flex; flex-direction: column"><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--emberSoft); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accentText)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.5 0-3.3-2.2-5.5-3.6-7.2-.4 1.6-1.3 2.7-2.4 3.2C13 8 12 5 9 2c0 4-4 6.7-4 11.5C5 19.3 8 22 12 22z"/></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Pit Boss Sportsman 850</span><span style="font-size: 12px; color: var(--text2)">Pellet smoker, 21 lb hopper</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div style="height: 1px; background: var(--divider); margin: 0 16px"></div><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--griddleContainer); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--griddle)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M6 16v3M18 16v3"/></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Griddle</span><span style="font-size: 12px; color: var(--text2)">Blackstone</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div style="height: 1px; background: var(--divider); margin: 0 16px"></div><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--surface2); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h10"/></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Oven</span><span style="font-size: 12px; color: var(--text2)">Holding at 170F</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div style="height: 1px; background: var(--divider); margin: 0 16px"></div><a style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; text-decoration: none; color: var(--accentText); font-size: 15px; font-weight: 500"><span style="width: 36px; display: flex; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Add a cooker</a></div>
+<h2 style="margin: 4px 0 0; padding: 0 4px; font-size: 14px; font-weight: 500; color: var(--text2)">Your numbers</h2>
+<div style="background: var(--surface); border-radius: 20px; display: flex; flex-direction: column"><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--surface2); display: flex; align-items: center; justify-content: center; flex: none"><span style="font-size: 12px; font-weight: 700; color: var(--ok)">hr</span></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Cook rates</span><span style="font-size: 12px; color: var(--text2)">Brisket 0.75 hr/lb from your cooks</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div style="height: 1px; background: var(--divider); margin: 0 16px"></div><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--surface2); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 15v4h14v-4"/></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Export my data</span><span style="font-size: 12px; color: var(--text2)">Cookers, rates and past cooks in one file</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div style="height: 1px; background: var(--divider); margin: 0 16px"></div><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--surface2); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 15v4h14v-4"/></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Restore from a file</span><span style="font-size: 12px; color: var(--text2)">Replaces the data on this phone</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>
+<h2 style="margin: 4px 0 0; padding: 0 4px; font-size: 14px; font-weight: 500; color: var(--text2)">App</h2>
+<div style="background: var(--surface); border-radius: 20px; display: flex; flex-direction: column"><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--okContainer); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Alerts</span><span style="font-size: 12px; color: var(--text2)">All set: exact alarms on, battery saver off</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div style="height: 1px; background: var(--divider); margin: 0 16px"></div><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--surface2); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Units</span><span style="font-size: 12px; color: var(--text2)">Fahrenheit, pounds</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div style="height: 1px; background: var(--divider); margin: 0 16px"></div><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--emberSoft); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accentText)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-1.2.9-2 2-2h2a3 3 0 0 0 3-3c0-5-4-11-9-11z"/><path d="M7.5 12h.01M9.5 7.5h.01M14.5 7h.01"/></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Colors</span><span style="font-size: 12px; color: var(--text2)">Charcoal and Amber, System</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div style="height: 1px; background: var(--divider); margin: 0 16px"></div><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--surface2); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/><path d="M9 21v-6h6v6"/></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Home Assistant</span><span style="font-size: 12px; color: var(--text2)">Connected, 4 sensors</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div style="height: 1px; background: var(--divider); margin: 0 16px"></div><a style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: var(--text)">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: var(--goldContainer); display: flex; align-items: center; justify-content: center; flex: none"><span style="font-size: 13px; font-weight: 500; color: var(--onGoldContainer)">pro</span></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Pit Planner Pro</span><span style="font-size: 12px; color: var(--text2)">On. Thank you.</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>
+<span style="margin-top: 12px; text-align: center; font-size: 12px; color: var(--text3)">Pit Planner 0.4.0</span>
+</div>
+
+<nav aria-label="Main" style="height: 80px; flex: none; background: var(--nav); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+<a style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: var(--text2); font-size: 12px">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span>Plan</a>
+<a style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: var(--text2); font-size: 12px">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>Cook</a>
+<a aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: var(--text); font-size: 12px; font-weight: 500">
+<span style="width: 64px; height: 32px; border-radius: 16px; background: var(--accentContainer); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accentHi)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>Gear</a>
+</nav>
+</div>
+</body>
+</html>

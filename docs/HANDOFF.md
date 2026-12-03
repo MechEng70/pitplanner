@@ -83,7 +83,9 @@ Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here
   reverse); (2) in B the griddle is violet; (3) in C one green is both accent and "all good", told apart by
   form; (4) five of your light values got a passing shade; (5) A light's amber bars are under 3:1 on the
   track, a 1 dp edge is proposed. Still open: question 3 (icon and splash), 6 and 8 of the sizing file. Size
-  now: 10 to 11 agent sessions, about 25% of a week.
+  now: 10 to 11 agent sessions, about 25% of a week. **Mockups to review, 12 questions (P1 to P12):**
+  https://claude.ai/artifact/X6LxTn9TgKUvkGVLoccPRx (Plan, Live cook, Gear and a sheet in A dark and A light,
+  and the Colors and Mode picker; `docs/mockups/` 21 to 29).
 - **Pictures in the six sets (T-130, planned; Jason, 2026-12-03).** The website gets a palette switcher with
   0.4.0 and all its screenshots in 6 sets, from the rig; the store listing keeps A dark; the guide keeps A
   dark, yours to confirm. Inventory and plan: `docs/proposals/2026-12-03-picture-inventory.md`.
@@ -149,8 +151,7 @@ is listed once, further down, under "Done on 2026-12-03" (Jason, 2026-12-01: fin
 Jason's rules for today: docs and mockups commit on `main`, code on `ha-0.4.0`; nothing pushed, no tags, no GitHub releases, no Play Console; `tools/device/PHONE-BLOCKED` is lifted for the alpha.3 install only and goes back on right after (his yes, 2026-12-03: `adb install -r` over alpha.2, nothing else on the phone); `~/Documents/git/pitplanner-site` is read only; a Jest timeout is rerun once before it counts.
 
 - [ ] **A cook is running in PP HA Test on Jason's phone** (started 2026-12-02; its fire alert: Sat 06:20). No cook in the Play app at the same time. The app is still connected to his Home Assistant (Disconnect, steps 6 and 14, is not done yet). The old `.debug` app's removal is his own tap (Jason)
-- [ ] PP HA Test 0.4.0-alpha.3 on `ha-0.4.0`: A dark as a preview (token values only), the notification accent, the oven bar's label, the 5 s tile redraw, the three T-048 texts, the host-name check allowing the cook-test app ID; then the gate, the emulator pictures, the build and the install over alpha.2 with the Sat 06:20 alarm checked before and after (an Opus agent, then Claude)
-- [ ] Mockups in `docs/mockups/`: Plan, Cook, Gear and a sheet in A dark and A light, the Gear Colors and Mode picker in A dark with B and C Pro-tagged, and one review page (Claude)
+- [ ] PP HA Test 0.4.0-alpha.3 on `ha-0.4.0`: the code is built (`2fce439` A dark, the contrast test and the alert accent; `9615756` the oven label; `43f7d0f` the 5 s redraw; `6804732` the three texts; `efe0f9e` the host-name check); next the gate, the emulator pictures, the build and the install over alpha.2 with the Sat 06:20 alarm checked before and after (Claude)
 - [ ] The picture inventory and plan, `docs/proposals/2026-12-03-picture-inventory.md` (T-130): a read-only Sonnet agent counts both repos, the main session writes it (Claude)
 - [ ] Still to do on the phone, from the checklist (`docs/proposals/2026-12-01-cook-day-checklist.md` on `ha-0.4.0`): steps 6 and 14 (Disconnect and its texts), step 13 (the `last_reported` line), steps 10 and 12 (stale tiles; step 12 starts with the probe in its charger dock or case) (Jason)
 - [ ] For Jason to decide, both proposed, not started (TASKS on `ha-0.4.0`): T-128, change a food's probe during a cook; T-129, a quiet note on the pit tile when the smoker's set temp differs from the plan's (Jason)
@@ -166,8 +167,6 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
-| alpha.3 code | Opus | T-087 A dark preview, T-048 texts, T-050 redraw, host check, on `ha-0.4.0` | 2026-12-03 7:58 AM | | running | `src/theme/tokens.ts`, `tokens.test.ts`, `contrast.ts` (new), `contrast.test.ts` (new), `app.config.ts`, `app.config.test.ts`, `Notifications.kt` and one JUnit file, `Lanes.tsx`, `Lanes.test.tsx`, `ProbeTiles.tsx`, `ProbeTiles.test.tsx`, `connectText.ts`, `connectText.test.ts`, `HaConnected.tsx`, `HaConnected.test.tsx`, `tools/haHosts.mjs`, `tools/haHosts.test.mjs` |
-| picture count | Sonnet | T-130 inventory, read only, both repos | 2026-12-03 8:01 AM | | running | none (writes its result outside the repos) |
 
 
 ## Added Thursday 2026-12-03
@@ -175,6 +174,8 @@ Running agents only, one row each. A row is removed once the agent is done and i
 **Done on 2026-12-03:**
 
 - Jason's decisions on the color palettes (2026-12-03), recorded in T-087, the sizing file's "Answers", ROADMAP and Later above: three palettes (A "Charcoal and Amber" free and the default, B "Night and Blue Flame" and C "Smoke and Sage" Pro), Colors x Mode, 6 sets, the ember dropped. `docs/proposals/2026-12-03-palettes.md` maps all 35 tokens to the six sets, proposes the roles he left open (timeline bars, warning, error, scrims) and checks 66 text pairs a set at 4.5:1: 0 under in all six after five of his light values got a passing shade (A light ok; B light accent text and ok; C light accent text and ok, which are one value); today's palette has 4 under (tertiary text on three surfaces, the oven bar's label at 2.41:1). Clashes solved: B's griddle is violet; C's one green is told apart by form; found: A's amber accent against the amber warning (orange in A). Size now: 10 to 11 agent sessions (range 9 to 14), about 25% of a week (Claude)
+- Mockups for T-087 (2026-12-03): `docs/mockups/` 21 to 29 and their sources in `docs/mockups/source/palettes/`, made from the canvas artboards with every color replaced by its role (not recolored pictures): Plan, Live cook, Gear and the Cook options sheet in A dark and A light; new, the Colors and Mode picker in A dark with Pro tags on B and C. Review page, questions P1 to P12: https://claude.ai/artifact/X6LxTn9TgKUvkGVLoccPRx. Found while drawing: the Pro row's "pro" is drawn in the warning color, so it is orange in A; a role of its own is proposed (palettes file) (Claude)
+- alpha.3's code on `ha-0.4.0`, an Opus agent, 7:58 to 8:07 AM, tests first, no file outside its list: `2fce439`, `9615756`, `43f7d0f`, `6804732`, `efe0f9e` (Claude, an Opus agent)
 - Jason's decisions on pictures (2026-12-03), recorded in T-087, the sizing's answer 4, ROADMAP and the new T-130 (Planned): the website shows all 6 sets with 0.4.0, the store listing and the guide keep A dark (the guide: his to confirm), shipped pictures come from the rig, never recolored (Claude)
 
 
