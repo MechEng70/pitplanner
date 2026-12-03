@@ -245,6 +245,11 @@ only, with a pasted token.
   0.4.0 and shows its screenshots in all 6 sets, shot by the rig, never recolored; the store listing and the
   guide keep A dark. Why: B and C are Pro and should be seen before buying. Blocked on: T-087. Planned;
   inventory and plan: `docs/proposals/2026-12-03-picture-inventory.md`.
+- **T-131** Home Assistant: after a redirect on the socket, Gear says what is wrong, not "Connected" (seen
+  2026-12-03 on the emulator). Why: "Connected" with no live data misleads. Proposed; his word and wording
+  first.
+- **T-132** The Pro chip gets its own color role (alpha.3 draws "pro" in the warning orange). Why: orange
+  means a warning in palette A. Proposed; small, with T-087's role table.
 - **Risk:** the pitplanner user is not an admin. If Home Assistant refuses it any call the app needs, the
   design changes before code is written. Step 0 finds this out.
 - **Risk:** the token is a long-lived secret on the phone. It must stay in secure storage and out of backups

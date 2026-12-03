@@ -4187,11 +4187,14 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   25% of a week's usage (range 20 to 32%); was 8 to 9 sessions and 20%. What was added: 6 sets in the role
   table and the contrast test, the picker with Pro tags, the notification accent following the chosen set
   from Kotlin's own store, the window and bar colors at run time. The palettes file, section 7.
+- **Approved (Jason, 2026-12-03, after the alpha.3 install):** A light's cooler neutrals, and A's warning
+  stays orange. On his yes the warm draws of mockups 22, 24, 26 and 28 and their sources were deleted and the
+  cool ones (drawn as 22b to 28b) took the plain numbers. The Pro chip's own color role is T-132 (proposed).
 - **A light goes cooler (Jason, 2026-12-03):** its background becomes about #f4f5f7 in place of #f6f5f2 (too
   close to Anthropic's Ivory, #FAF9F5), and its other warm greys follow; the amber stays. Ten values changed
   (the palettes file, section 1a). Contrast of A light after it: 66 text pairs, 0 under 4.5:1, lowest `ok` on
-  `okContainer` and `griddle` on `griddleContainer` at 4.62. Redrawn as `docs/mockups/` 22b, 24b, 26b and 28b;
-  22, 24, 26 and 28 (the warm draw) stay until he approves.
+  `okContainer` and `griddle` on `griddleContainer` at 4.62. Redrawn as `docs/mockups/` 22, 24, 26 and 28
+  (first as 22b to 28b beside the warm draw, until he approved).
 - **The step alarm, mockups 30 and 31 (2026-12-03):** the app has no alarm screen of its own. An overnight
   step alert (10 PM to 7 AM) wakes the screen and opens the app where it was left; the mockups show the Cook
   tab at the step's time in A dark and A light, drawn from the built screen (emulator, alpha.3's code). Open
@@ -5178,3 +5181,36 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   preview of B dark and C dark before 0.4.0: the reviewer recommends real rig shots from a throwaway branch
   with `tokens.ts` set to B dark and C dark, not a recolor script (the file's section 5).
 - **Numbering:** T-128 and T-129 are taken on `ha-0.4.0`.
+
+### T-131 Home Assistant: after a redirect on the socket, Gear says what is wrong, not "Connected"
+- **Jason (Thu 2026-12-03):** recorded as a 0.4.0 task, proposed. No code fix without his word.
+- **Status:** Proposed, 0.4.0 (on `ha-0.4.0` when built). Not started.
+- **What was seen** (emulator, 2026-12-03, PP HA Test 0.4.0-alpha.3 against a stand-in server; the connect code
+  is unchanged since alpha.2): the stand-in answered `/api/` with the token normally (200) and the socket's
+  handshake with a 302. The connect sheet said "Something answered at that address, but not Home Assistant.
+  Check the address.", as it should. But the token check had passed, so the address and the token were saved,
+  and Gear's row read "Connected" with no sensors. Live data can not flow in that state: the socket never
+  opens.
+- **What it should do:** the row and the connected sheet say what is wrong (the address answers, the live
+  connection does not), in his wording, instead of a plain "Connected". To decide with him: whether the
+  address and token are saved at all when the socket fails at connect; the text; whether the same state
+  covers a socket that fails later (today's "Home Assistant offline" banner).
+- **Files (when built):** `src/lib/ha/session.ts` or `connection.ts`, `src/lib/ha/connectText.ts`,
+  `src/screens/gear/HaSheets.tsx`, `HaConnected.tsx`, `GearScreen.tsx`'s row line, their tests. A mockup or
+  his wording first (new text on a screen).
+- **Numbering:** T-128 and T-129 are taken on `ha-0.4.0`.
+- **Size and who:** S to M, an Opus agent, tests first.
+
+### T-132 The Pro chip gets its own color role
+- **Jason (Thu 2026-12-03):** recorded as a 0.4.0 task, proposed. No code fix without his word.
+- **Status:** Proposed, 0.4.0. Not started. Part of T-087's role table when that is built; listed apart so it
+  is not lost.
+- **What was seen** (alpha.3, 2026-12-03): Gear's Pit Planner Pro row draws "pro" on its gold circle in the
+  warning color (`src/components/kit/surfaces.tsx`: the gold tone's color is `colors.warn`). In palette A the
+  warning is orange, so "pro" reads orange on gold (5.9:1, it passes; it is the wrong meaning).
+- **What it should do:** a role of its own for what sits on the gold container, `onGoldContainer` in
+  `docs/proposals/2026-12-03-palettes.md` (amber in A, #f2b33d dark and #8a5a00 light; the warning amber in B
+  and C). Mockups 25 and 26 draw it that way.
+- **Files (when built):** `src/theme/tokens.ts` (one new token), `tailwind.config.js`,
+  `src/components/kit/surfaces.tsx`, `tokens.test.ts`, `contrast.test.ts` (the pair on `goldContainer`).
+- **Size and who:** S.

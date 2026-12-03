@@ -25,8 +25,11 @@ new Colors and Mode picker and the step alarm, for Jason's review. Same size as 
 | `25-gear-a-dark.png`, `26-gear-a-light.png` | Gear, scrolled to the App group, with the new Colors row | `Pit.dc.html` (picture 16); the App group is redrawn as the app has it today |
 | `27-cook-options-a-dark.png`, `28-cook-options-a-light.png` | The Cook options sheet | `Controls.dc.html` (picture 13) |
 | `29-gear-colors-a-dark.png` | New: the Colors and Mode picker, B and C with a Pro tag | new |
-| `22b-plan-a-light.png`, `24b-live-cook-a-light.png`, `26b-gear-a-light.png`, `28b-cook-options-a-light.png` | The same four A light screens with the cooler neutrals (Jason, 2026-12-03: background #f4f5f7, not #f6f5f2). 22, 24, 26 and 28 are the first, warm draw, kept until he approves | as 22, 24, 26, 28 |
-| `30-alarm-a-dark.png`, `31-alarm-a-light.png` | The step alarm: the app as an overnight alert opens it, at the step's time (6:20 AM, "Fire the smoker to 225F, 1 min overdue", Behind). 31 uses the cooler neutrals | `Cook.dc.html`, redrawn from the built screen (the emulator picture `tools/device/out/alpha3-2026-12-03/alarm-fullscreen-a-dark-115.png`) |
+| `30-alarm-a-dark.png`, `31-alarm-a-light.png` | The step alarm: the app as an overnight alert opens it, at the step's time (6:20 AM, "Fire the smoker to 225F, 1 min overdue", Behind) | `Cook.dc.html`, redrawn from the built screen (the emulator picture `tools/device/out/alpha3-2026-12-03/alarm-fullscreen-a-dark-115.png`) |
+
+The A light pictures (22, 24, 26, 28, 31) use the cooler neutrals Jason approved on 2026-12-03 (background
+#f4f5f7). The first, warmer draw of 22, 24, 26 and 28 was deleted on his yes that day; the files drawn as 22b
+to 28b took the plain numbers.
 
 `source/palettes/` holds one plain HTML file per picture (no canvas runtime needed). Every color is a CSS
 variable in the file's `:root` block, named as the tokens and roles of the palettes file; the markup is the
