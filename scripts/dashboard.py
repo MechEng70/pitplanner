@@ -37,6 +37,7 @@ TIMER_UNIT = "pitplanner-dashboard"
 STALE_SECONDS = 30 * 60
 IDLE_STOP_SECONDS = 12 * 3600
 WAIT_SHOWN = 5
+STATUS_SHOWN = 6  # bullets of HANDOFF's title shown at the top; the rest fold under "n more"
 LATER_HEADING = "Later (0.4.0 and up)"  # HANDOFF subsection, shown folded under Waiting on Jason
 
 
@@ -249,6 +250,52 @@ def handoff_title(text: str) -> str:
 def handoff_next(text: str) -> str:
     m = re.search(r"^- \*\*Next:\*\* (.+)$", text, re.M)
     return m.group(1).strip() if m else ""
+
+
+def split_items(s: str, sentences: bool = False) -> list[str]:
+    """Splits running text into bullets for the top of the page (Jason, 2026-12-03). The rule: split at a ";"
+    that is at the top level, never inside (), [], `code` or "quotes"; the ";" and the space after it go.
+    With sentences=True also split after a top-level ".", "?" or "!" followed by a space and a capital letter;
+    the stop stays on its bullet. Nothing else changes: no word is dropped, reordered or reworded."""
+    items: list[str] = []
+    cur: list[str] = []
+    depth, code, quote = 0, False, False
+    i = 0
+    while i < len(s):
+        c = s[i]
+        top = depth == 0 and not code and not quote
+        if c == "`":
+            code = not code
+        elif not code:
+            if c in "([":
+                depth += 1
+            elif c in ")]":
+                depth = max(0, depth - 1)
+            elif c == '"':
+                quote = not quote
+            elif c in "“”":
+                quote = c == "“"
+        if top and c == ";":
+            items.append("".join(cur))
+            cur = []
+        elif top and sentences and c in ".?!" and re.match(r"\s+[A-Z]", s[i + 1:]):
+            cur.append(c)
+            items.append("".join(cur))
+            cur = []
+        else:
+            cur.append(c)
+        i += 1
+    items.append("".join(cur))
+    return [t.strip() for t in items if t.strip()]
+
+
+def title_parts(title: str) -> tuple[str, list[str]]:
+    """HANDOFF's title, "2026-12-02, 10:05 AM: a; b; c", as (its date and time, its clauses). A title that does
+    not start with a date has no heading: all of it is clauses."""
+    m = re.match(r"^(\d{4}-\d{2}-\d{2}(?:[^:]*?\d{1,2}:\d{2}(?:\s*[AP]M)?)?):\s+(.+)$", title, re.S)
+    if m:
+        return m.group(1).strip(), split_items(m.group(2))
+    return "", split_items(title)
 
 
 def handoff_tests(body: str) -> list[dict]:
@@ -552,7 +599,7 @@ button { font:inherit; font-size:13px; font-weight:600; color:var(--on-action); 
 button.quiet { background:transparent; color:var(--ink); border:1px solid var(--line); }
 .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 16px; }
 .top { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 16px; }
-.status { font-size:14px; color:var(--ink2); margin:6px 0 0; }
+.status { font-size:14px; color:var(--ink2); margin:10px 0 0; }
 .now { font-size:16px; font-weight:600; margin-top:6px; }
 .now .lbl { font:500 11px/1.5 var(--mono); letter-spacing:1.5px; text-transform:uppercase; color:var(--action); margin-right:8px; }
 details.phase > summary { cursor:pointer; list-style-position:outside; }
@@ -683,6 +730,18 @@ def waiting_html(waiting: list[str], later: list[str]) -> str:
     return "".join(h)
 
 
+def top_list(items: list[str], shown: int | None = None) -> str:
+    """The bullets at the top of the page; past `shown` they fold under "n more", like Waiting on Jason. The first
+    letter is made a capital for display only."""
+    def li(t: str) -> str:
+        return f"<li>{inline_md(t[:1].upper() + t[1:])}</li>"
+    def ul(its: list[str]) -> str:
+        return '<ul class="items">' + "".join(li(t) for t in its) + "</ul>"
+    if shown is None or len(items) <= shown:
+        return ul(items)
+    return ul(items[:shown]) + f'<details><summary class="sub">{len(items) - shown} more</summary>{ul(items[shown:])}</details>'
+
+
 def render() -> str:
     now = time.time()
     tasks_md = read("docs/design/TASKS.md")
@@ -746,9 +805,13 @@ def render() -> str:
     h.append(f'<div><h1>Pit Planner status</h1><div class="sub">{ver} &middot; updated '
              f'<span class=num>{esc(datetime.now().strftime("%a %Y-%m-%d %-I:%M %p"))}</span> (<span id="age"></span>)</div></div></div>')
     h.append('<div><button onclick="location.reload()">Reload</button> <button class="quiet" id="auto" onclick="toggleAuto()">Auto reload: off</button></div></header>')
-    h.append(f'<div class="now"><span class="lbl">Now</span>{inline_md(nxt) if nxt else "Nothing named in HANDOFF"}</div>')
+    # Now and the status as short bullets (Jason, 2026-12-03): the split rule is in split_items().
+    now_items = split_items(nxt, sentences=True) if nxt else ["Nothing named in HANDOFF"]
+    h.append(f'<div class="now"><div class="lbl">Now</div>{top_list(now_items)}</div>')
     if title_line:
-        h.append(f'<div class="status">{inline_md(title_line)}</div>')
+        when, clauses = title_parts(title_line)
+        head = f'<div class="sub">Handoff of {esc(when)}</div>' if when else ""
+        h.append(f'<div class="status">{head}{top_list(clauses, STATUS_SHOWN)}</div>')
     h.append(bar(counts, len(counted), "progress"))
     parts = [f'{counts[k]} {PHRASE[k]}' for k in ("built", "doing", "wait", "blocked") if counts[k]]
     where = f' in {esc(active["name"])}' if active else ""

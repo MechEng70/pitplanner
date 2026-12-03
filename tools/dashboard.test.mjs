@@ -233,3 +233,79 @@ test('without nested, sub-lines are joined to their item as before (Today and ot
   assert.equal(out.length, 2);
   assert.match(out[0], /five things:\*\* - \*\*License testing:\*\* your own account only\. - \*\*Store listing/);
 });
+
+// The top of the page as short bullets (Jason, 2026-12-03): HANDOFF's title line and its Next line are split
+// into their items; only the layout changes, no word is lost, reordered or reworded.
+const TITLE =
+  '# Handoff (2026-12-02, 10:05 AM: beta.3 is uploaded (saved; not sent); the gate passes after `a; b`; ' +
+  '"quoted; text" stays whole; `main` is pushed)\n';
+const NEXT_LINE =
+  'Jason: license testing, Data safety; send beta.3 (uploaded; not sent). Around 12-08: production, `x. Y` stays.';
+/** Letters, digits and punctuation in order, without the separators (";" and white space). */
+const bare = s => s.replace(/[;\s]/g, '');
+
+test('the title line becomes a heading with its date and time, then its clauses split at top-level ";"', () => {
+  const [head, items] = JSON.parse(py('print(json.dumps(d.title_parts(d.handoff_title(text))))', TITLE));
+  assert.equal(head, '2026-12-02, 10:05 AM');
+  assert.deepEqual(items, [
+    'beta.3 is uploaded (saved; not sent)',
+    'the gate passes after `a; b`',
+    '"quoted; text" stays whole',
+    '`main` is pushed',
+  ]);
+});
+
+test('the Next line also splits at a sentence end, never inside parentheses or backticks', () => {
+  const items = JSON.parse(py('print(json.dumps(d.split_items(text, sentences=True)))', NEXT_LINE));
+  assert.deepEqual(items, [
+    'Jason: license testing, Data safety',
+    'send beta.3 (uploaded; not sent).',
+    'Around 12-08: production, `x. Y` stays.',
+  ]);
+});
+
+test('a short line stays one bullet', () => {
+  assert.deepEqual(JSON.parse(py('print(json.dumps(d.split_items(text, sentences=True)))', 'something.')), [
+    'something.',
+  ]);
+  const [head, items] = JSON.parse(py('print(json.dumps(d.title_parts(d.handoff_title(text))))', '# Handoff (test)\n'));
+  assert.equal(head, '');
+  assert.deepEqual(items, ['test']);
+});
+
+test('no word is lost: the bullets joined back equal the source apart from the separators', () => {
+  const t = JSON.parse(py('print(json.dumps([d.handoff_title(text), d.title_parts(d.handoff_title(text))]))', TITLE));
+  assert.equal(bare(t[1][0] + ':' + t[1][1].join('')), bare(t[0]));
+  const n = JSON.parse(py('print(json.dumps(d.split_items(text, sentences=True)))', NEXT_LINE));
+  assert.equal(bare(n.join('')), bare(NEXT_LINE));
+  const real = JSON.parse(
+    py(
+      'h = open("docs/HANDOFF.md").read()\nt = d.handoff_title(h)\nn = d.handoff_next(h)\n' +
+        'print(json.dumps([t, d.title_parts(t), n, d.split_items(n, sentences=True)]))',
+      '',
+    ),
+  );
+  assert.equal(bare((real[1][0] ? real[1][0] + ':' : '') + real[1][1].join('')), bare(real[0]));
+  assert.equal(bare(real[3].join('')), bare(real[2]));
+});
+
+test('the status block shows 6 bullets and folds the rest with a count; the Now block shows all', () => {
+  const many = Array.from({ length: 9 }, (_, i) => `clause ${i + 1}`);
+  const html = py(`print(d.top_list(${JSON.stringify(many)}, 6))`);
+  const fold = html.indexOf('<details');
+  assert.ok(fold > 0, 'a folded block');
+  assert.doesNotMatch(html, /<details[^>]*\sopen/, 'folded, not open');
+  assert.equal((html.slice(0, fold).match(/<li>/g) || []).length, 6);
+  assert.match(html, /<summary class="sub">3 more<\/summary>/);
+  assert.equal((html.slice(fold).match(/<li>/g) || []).length, 3);
+  assert.match(html, /<li>Clause 1<\/li>/, 'a capital first letter, in display only');
+  const all = py(`print(d.top_list(${JSON.stringify(many)}))`);
+  assert.doesNotMatch(all, /<details/);
+  assert.equal((all.match(/<li>/g) || []).length, 9);
+});
+
+test('the page shows the Now and status blocks as lists', () => {
+  const html = py('print(d.render())', '');
+  assert.match(html, /<div class="now"><div class="lbl">Now<\/div><ul class="items">/);
+  assert.match(html, /<div class="status">(<div class="sub">Handoff of [^<]+<\/div>)?<ul class="items">/);
+});
