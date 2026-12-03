@@ -91,6 +91,8 @@ declare class PitAlarmsNative extends NativeModule<Events> {
   requestNotifications(): Promise<PitAlarmStatus>;
   openSettings(which: PitSettingsScreen): Promise<void>;
   getAlarmVolume(): Promise<PitAlarmVolume>;
+  getPalette(): string;
+  setPalette(id: string): void;
 }
 
 const native = requireNativeModule<PitAlarmsNative>('PitAlarms');
@@ -129,4 +131,8 @@ export const pitAlarms = {
   openSettings: (which: PitSettingsScreen) => native.openSettings(which),
   /** The alarm volume now (STREAM_ALARM), for the low-volume check at Start cook. */
   alarmVolume: () => native.getAlarmVolume(),
+  /** The saved color palette (T-087), as stored: "a", "b" or "c". Synchronous: read before the theme loads. */
+  palette: (): string => native.getPalette(),
+  /** Save the color palette; an unknown id saves "a". Synchronous: on disk when it returns, before the reload. */
+  setPalette: (id: string): void => native.setPalette(id),
 };
