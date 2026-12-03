@@ -5547,6 +5547,16 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   Saturday 6:23 AM for the cook and put back); 03 and 06 are from the free install on the Android 14
   emulator, so they show the Pro tags. His to judge: 05 has an "Undo" row (the fire step had just been marked
   done), 06 has Mode on Dark, 04 names the Pit Boss 820, and whether he wants the margins.
+- **Two reshot on his word (2026-12-03, about 3:50 PM; he keeps 02, 03, 04 and 06):** the same build and
+  rules. `pitplanner-0.3.1-beta.4-store-01-plan-v2.png`: one food on the menu (brisket), so the Fire smoker,
+  Pellets and Conflicts tiles show whole with their values above Start cook. `-05-cook-options-v2.png`:
+  before any step is done (no Undo row), +30 min set, so "Keep serve at 5:00 PM, use up hold time", "Move
+  serve to 5:30 PM, tell the family" and the hold line ("Brisket hold drops from 1 hr to 30 min. Still OK.")
+  show. `contact-sheet-v2.png` has the six in order. The first 01, 05 and contact sheet are in `replaced/`
+  there. All six checked again: RGB PNG, 1269 x 2256, 146 to 191 KB.
+  **Seen in 05-v2, the app's doing:** at the emulator's 115% text size the second choice's small line reads
+  "tell the"; "family" is cut off (the label wraps and the button does not grow). The same code as beta.3.
+  His call: use the picture as it is, another shift, or leave 05 out; and whether the cut text is a task.
 - **A Mode change on the free install, seen while shooting (Friday's item, done early):** Dark on the free
   install restarted the app, came back into the picker and drew A dark; back to System the same.
 - **Left, in Jason's order (2026-12-03, about 3:30 PM):** the store's six screenshots (done, above), shown to him
@@ -5611,3 +5621,16 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Files (when built):** the Home Assistant sheets and Gear's row on `ha-0.4.0`, `src/lib/ha/**` for the
   paused state (a stored setting), Start cook's probe step, Live cook's tiles and banner, their tests, SPEC.
 - **Size and who:** M. Mockups by the main session; the build by an Opus agent, tests first.
+
+### T-141 After the reopened Colors picker closes, the Colors row is clear of the tab bar
+- **Jason (Thu 2026-12-03):** recorded for 0.3.2. beta.4 is not rebuilt for it.
+- **Status:** To do, 0.3.2. Not started.
+- **What was seen** (0.3.1-beta.4's release build on the emulator, 2026-12-03;
+  `tools/device/out/beta4-2026-12-03/gear-after-picker-closed-b-light-115.png`): after a palette or Mode
+  change the app comes back into the Colors picker (T-087). When that picker is closed, Gear sits with the
+  Colors row at the bottom edge, its second line under the tab bar's fade.
+- **What it should do:** scroll the row clear of the fade, so the whole row shows above the tab bar.
+- **Where:** `src/screens/gear/GearScreen.tsx` (`InView`, which uses the kit's `useReveal` with a 16 dp
+  margin; the margin does not count the tab bar's fade). A test first: the scroll offset leaves the row's
+  bottom above the fade.
+- **Size and who:** S, an Opus agent or the main session, with the other 0.3.2 work.

@@ -115,7 +115,7 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   + light mode + the Colors and Mode picker (T-138, with T-087's work ported from `ha-0.4.0`). No Home
   Assistant, no 0.3.2 stack, no alarm-wake fix.** Two gates, or beta.3 goes to review unchanged: alpha.5 passes
   his phone check; beta.4 reaches the closed testers by about 12-06, for a few days of use before review
-  around 12-08. After launch: 0.3.2 (T-084, T-085, T-088, T-123, T-126, T-134, T-135), then 0.4.0 (Home
+  around 12-08. After launch: 0.3.2 (T-084, T-085, T-088, T-123, T-126, T-134, T-135, T-141), then 0.4.0 (Home
   Assistant and its tasks).
 - **0.3.1-beta.3 is the launch build (Jason, 2026-11-30). Built and merged the same day (T-109 to T-119), gate
   green on main. The release build (301303) was made and checked on the emulators the same evening; not
@@ -262,6 +262,8 @@ only, with a pasted token.
   T-128.
 - **T-137** A probe tile shows how close the food is to its target temp (Later, proposed; Jason's idea,
   2026-12-03). Needs target temps per step in the data first. A look, not an alarm.
+- **T-141** After the reopened Colors picker closes, the Colors row is clear of the tab bar (0.3.2; Jason,
+  2026-12-03). It sits under the tab bar's fade today. beta.4 is not rebuilt for it.
 - **T-140** Home Assistant: "Set up", "Live" and a switch to pause it (0.4.0, proposed; Jason, 2026-12-03).
   "Connected" reads as an open connection, but the app connects only while Live cook or the sheet is on
   screen. A "Use Home Assistant" switch pauses it and keeps the setup; Gear's row says "Paused". Mockup first.
