@@ -194,3 +194,41 @@ describe('regression (T-108): a label that does not fit its segment is not drawn
     expect(room.width).toBeGreaterThanOrEqual(1000);
   });
 });
+
+// T-087: the oven bar is a quiet grey (outline2), so its label is drawn in the primary text color, which
+// reads on it (5.4:1); the dark on-accent label did not (3:1). The other phases keep theirs.
+describe('each phase label is drawn in a color that reads on its bar', () => {
+  const allTones: Lane[] = [
+    {
+      id: 't',
+      title: 'Every phase',
+      subtitle: 'Smoker',
+      segments: [
+        { start: FROM, end: FROM + 1.5 * HR, tone: 'smoke', label: 'smoke' },
+        { start: FROM + 1.5 * HR, end: FROM + 3 * HR, tone: 'smoke2', label: 'wrapped' },
+        { start: FROM + 3 * HR, end: FROM + 4.5 * HR, tone: 'hot', label: '400F' },
+        { start: FROM + 4.5 * HR, end: FROM + 6 * HR, tone: 'griddle', label: 'sear' },
+        { start: FROM + 6 * HR, end: FROM + 8 * HR, tone: 'oven', label: 'oven' },
+        { start: FROM + 8 * HR, end: FROM + 10 * HR, tone: 'hold', label: 'rest' },
+      ],
+    },
+  ];
+  const layout = (width: number) => ({ nativeEvent: { layout: { x: 0, y: 0, width, height: 32 } } });
+  const classes = (text: string) =>
+    String(screen.getByText(text, { includeHiddenElements: true }).props.className).split(/\s+/);
+
+  test('oven: primary text; smoke, smoke2, hot and griddle: on-accent; hold: secondary', async () => {
+    await show({ lanes: allTones });
+    // The oven bar is wide enough for its label, so the label is drawn.
+    await fireEvent(screen.getByTestId('seg-t-4'), 'layout', layout(120));
+    await fireEvent(screen.getByText('oven', { includeHiddenElements: true }), 'layout', layout(40));
+    expect(StyleSheet.flatten(screen.getByText('oven').props.style).opacity).toBe(1);
+    expect(classes('oven')).toContain('text-ink');
+    expect(classes('oven')).not.toContain('text-ember-on');
+    for (const label of ['smoke', 'wrapped', '400F', 'sear']) {
+      expect([label, classes(label).includes('text-ember-on')]).toEqual([label, true]);
+    }
+    expect(classes('rest')).toContain('text-ink-2');
+    expect(classes('rest')).not.toContain('text-ember-on');
+  });
+});

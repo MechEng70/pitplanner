@@ -41,6 +41,18 @@ const SEG: Record<LaneSegment['tone'], string> = {
   oven: 'bg-outline-2',
   hold: 'rounded-[6px] border-[1.5px] border-dashed border-ink-3',
 };
+/**
+ * The label color on each bar. The oven bar is a quiet grey, so its label is the primary text color (the dark
+ * on-accent label read at 3:1 on it; T-087); a hold is a dashed outline on the track.
+ */
+const LABEL_TONE: Record<LaneSegment['tone'], 'onAccent' | 'primary' | 'secondary'> = {
+  smoke: 'onAccent',
+  smoke2: 'onAccent',
+  hot: 'onAccent',
+  griddle: 'onAccent',
+  oven: 'primary',
+  hold: 'secondary',
+};
 
 export function Lanes({
   lanes,
@@ -191,7 +203,7 @@ function Segment({
         >
           <Text
             variant="caption"
-            tone={s.tone === 'hold' ? 'secondary' : 'onAccent'}
+            tone={LABEL_TONE[s.tone]}
             numberOfLines={1}
             className="px-1.5"
             style={fits ? styles.shown : styles.hidden}
