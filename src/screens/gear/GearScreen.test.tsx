@@ -7,6 +7,8 @@ import { NO_PRO, type ProState } from '@/lib/pro';
 import { fakeAlarms, fakeBilling, fakeResume } from '@/platform/fakes';
 import { cookGear } from '@/test/cook';
 import { NOW, storeWrapper, testRepos } from '@/test/store';
+import type { PaletteId } from '@/theme/palettes';
+import { RESTART_DELAY_MS, type PaletteService } from './ColorsSheet';
 import { GearScreen } from './GearScreen';
 
 beforeEach(() => jest.useFakeTimers());
@@ -27,6 +29,8 @@ async function show({
   version = '0.3.0',
   pro,
   price = '$4.99',
+  saved = 'a',
+  restart = () => new Promise<void>(() => {}),
 }: {
   gear?: Cookers;
   handlers?: boolean;
@@ -37,6 +41,10 @@ async function show({
   pro?: Partial<ProState>;
   /** The price Play gives; null when Play has none. */
   price?: string | null;
+  /** The saved color palette (T-087). */
+  saved?: PaletteId;
+  /** What restartApp does; left out, it never ends (the app would be gone). */
+  restart?: () => Promise<void>;
 } = {}) {
   const { repos } = testRepos();
   repos.cookers.save(gear, NOW);
@@ -52,6 +60,19 @@ async function show({
   const onCooker = jest.fn();
   const onHistory = jest.fn();
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  const paletteCalls: string[] = [];
+  let current = saved;
+  const palette: PaletteService = {
+    savedPalette: () => current,
+    savePalette: id => {
+      paletteCalls.push(`save ${id}`);
+      current = id;
+    },
+    restartApp: () => {
+      paletteCalls.push('restart');
+      return restart();
+    },
+  };
   await render(
     <GearScreen
       version={version}
@@ -60,12 +81,13 @@ async function show({
       onResume={resume.onResume}
       onDebug={onDebug}
       {...(handlers ? { onCooker, onHistory } : {})}
+      palette={palette}
     />,
     { wrapper: storeWrapper(repos, () => NOW, alarms, billing) },
   );
   // Play's price lands.
   await act(async () => {});
-  return { repos, alarms, resume, onDebug, onCooker, onHistory, open, billing };
+  return { repos, alarms, resume, onDebug, onCooker, onHistory, open, billing, paletteCalls };
 }
 
 /** Exact text, with the no-break spaces a Num puts inside a value. */
@@ -137,7 +159,7 @@ describe('Pit Planner Pro row', () => {
   const FREE = text('All foods and every smoker, $4.99');
   /** The App card's rows, top to bottom, by title. */
   const appTitles = () =>
-    screen.getAllByText(/^(Alerts|Units|Home Assistant|Pit Planner Pro)$/).map(e => e.props.children as string);
+    screen.getAllByText(/^(Alerts|Units|Colors|Home Assistant|Pit Planner Pro)$/).map(e => e.props.children as string);
   /** The row a plain (not pressable) row's line sits in: line, title block, row. */
   const plainRow = (line: string) => screen.getByText(line).parent!.parent!;
 
@@ -147,7 +169,7 @@ describe('Pit Planner Pro row', () => {
     expect(within(proRow).getByText('Pit Planner Pro')).toBeOnTheScreen();
     expect(within(proRow).getByText(FREE)).toBeOnTheScreen();
     expect(within(proRow).getByTestId('row-chevron', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(appTitles()).toEqual(['Alerts', 'Units', 'Home Assistant', 'Pit Planner Pro']);
+    expect(appTitles()).toEqual(['Alerts', 'Units', 'Colors', 'Home Assistant', 'Pit Planner Pro']);
   });
 
   test('the price is never cut or split: one unbreakable value, on a line that may wrap before it', async () => {
@@ -293,6 +315,101 @@ describe('Units sheet', () => {
   });
 });
 
+// T-087 (Jason, 2026-12-03; mockups 25 and 29 without the Mode row): the Colors row and its picker. The
+// picker itself is tested in ColorsSheet.test.tsx; these are the row and what Gear wires to it.
+describe('Colors', () => {
+  const appTitles = () =>
+    screen.getAllByText(/^(Alerts|Units|Colors|Home Assistant|Pit Planner Pro)$/).map(e => e.props.children as string);
+  // The sheet and the radio group in it are both labelled Colors.
+  const sheet = () => within(screen.getAllByLabelText('Colors').find(e => e.props.role === 'dialog')!);
+  const openSheet = async () => {
+    await fireEvent.press(row(/^Colors/));
+    await act(async () => {});
+  };
+
+  test.each<[PaletteId, string]>([
+    ['a', 'Charcoal and Amber'],
+    ['c', 'Smoke and Sage'],
+  ])('saved %s: the row is under Units, above Home Assistant, and says "%s"', async (saved, name) => {
+    await show({ saved, pro: { purchased: true } });
+    expect(appTitles()).toEqual(['Alerts', 'Units', 'Colors', 'Home Assistant', 'Pit Planner Pro']);
+    const colors = row(/^Colors/);
+    expect(within(colors).getByText(name)).toBeOnTheScreen();
+    expect(within(colors).queryByText(/System/)).toBeNull();
+    expect(within(colors).queryByTestId('pro-tag')).toBeNull();
+  });
+
+  test('a tap opens the picker: three tiles, A, B, C, the check on the saved one', async () => {
+    await show({ saved: 'c', pro: { purchased: true } });
+    await openSheet();
+    expect(sheet().getByRole('heading', { name: 'Colors' })).toBeOnTheScreen();
+    expect(
+      sheet()
+        .getAllByRole('radio')
+        .map(r => r.props.accessibilityLabel),
+    ).toEqual(['Charcoal and Amber', 'Night and Blue Flame', 'Smoke and Sage, current']);
+    expect(sheet().getByRole('radio', { name: /^Smoke and Sage/ })).toBeChecked();
+    for (const word of [/Mode/, /System/, /Light/, /\bDark\b/]) expect(screen.queryByText(word)).toBeNull();
+  });
+
+  test('free, a tap on B opens the upgrade sheet as the Pro row does; nothing is saved', async () => {
+    const { paletteCalls } = await show();
+    await openSheet();
+    expect(sheet().getByRole('radio', { name: 'Night and Blue Flame, Pro' })).toBeOnTheScreen();
+    await fireEvent.press(sheet().getByRole('radio', { name: /^Night and Blue Flame/ }));
+    await act(async () => {});
+    expect(screen.getByRole('heading', { name: 'Pit Planner Pro' })).toBeOnTheScreen();
+    expect(screen.queryByText(/is a Pro (food|smoker)\./)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Get Pro, $4.99' })).toBeOnTheScreen();
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS * 2));
+    expect(paletteCalls).toEqual([]);
+    expect(screen.queryByText('Restarting to apply colors')).toBeNull();
+
+    // Closed, the picker is still there to tap again.
+    await fireEvent.press(within(screen.getByLabelText('Pit Planner Pro')).getByRole('button', { name: 'Close' }));
+    await settle();
+    expect(screen.queryByRole('heading', { name: 'Pit Planner Pro' })).toBeNull();
+    expect(sheet().getAllByRole('radio')).toHaveLength(3);
+    expect(within(row(/^Colors/)).getByText('Charcoal and Amber')).toBeOnTheScreen();
+  });
+
+  test('Pro, a tap on B: the line, save, then the restart after the delay; the row has the new name', async () => {
+    const { paletteCalls } = await show({ pro: { purchased: true } });
+    await openSheet();
+    await fireEvent.press(sheet().getByRole('radio', { name: /^Night and Blue Flame/ }));
+    expect(sheet().getByText('Restarting to apply colors')).toBeOnTheScreen();
+    expect(paletteCalls).toEqual(['save b']);
+    await fireEvent.press(sheet().getByRole('radio', { name: /^Smoke and Sage/ }));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS));
+    expect(paletteCalls).toEqual(['save b', 'restart']);
+    expect(within(row(/^Colors/)).getByText('Night and Blue Flame')).toBeOnTheScreen();
+    expect(screen.queryByRole('heading', { name: 'Pit Planner Pro' })).toBeNull();
+  });
+
+  test('a tap on the current palette does nothing', async () => {
+    const { paletteCalls } = await show({ saved: 'b', pro: { purchased: true } });
+    await openSheet();
+    await fireEvent.press(sheet().getByRole('radio', { name: /^Night and Blue Flame/ }));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS * 2));
+    expect(paletteCalls).toEqual([]);
+    expect(sheet().getAllByRole('radio')).toHaveLength(3);
+  });
+
+  test('the restart fails: the line goes, the tiles work again, the row shows the saved name', async () => {
+    const { paletteCalls } = await show({
+      pro: { purchased: true },
+      restart: () => Promise.reject(new Error('no restart')),
+    });
+    await openSheet();
+    await fireEvent.press(sheet().getByRole('radio', { name: /^Smoke and Sage/ }));
+    await act(async () => jest.advanceTimersByTime(RESTART_DELAY_MS));
+    expect(paletteCalls).toEqual(['save c', 'restart']);
+    expect(screen.queryByText('Restarting to apply colors')).toBeNull();
+    expect(within(row(/^Colors/)).getByText('Smoke and Sage')).toBeOnTheScreen();
+    for (const r of sheet().getAllByRole('radio')) expect(r).toBeEnabled();
+  });
+});
+
 describe('Alerts', () => {
   // Jason, 2026-11-20 (T-102): full-screen alerts off is not a fault. Alerts still ring without it.
   test('full-screen alerts off alone reads Ready, not Needs a fix; the sheet has its row and Allow', async () => {
@@ -374,12 +491,9 @@ describe('no update row', () => {
     expect(screen.queryByText(/Update available/)).toBeNull();
     expect(screen.queryByText(/Download it in your browser/)).toBeNull();
     expect(screen.queryByRole('link')).toBeNull();
-    expect(screen.getAllByText(/^(Alerts|Units|Home Assistant|Pit Planner Pro)$/).map(e => e.props.children)).toEqual([
-      'Alerts',
-      'Units',
-      'Home Assistant',
-      'Pit Planner Pro',
-    ]);
+    expect(
+      screen.getAllByText(/^(Alerts|Units|Colors|Home Assistant|Pit Planner Pro)$/).map(e => e.props.children),
+    ).toEqual(['Alerts', 'Units', 'Colors', 'Home Assistant', 'Pit Planner Pro']);
     expect(row(/^Pit Planner 0\.3\.0$/)).toBeOnTheScreen();
   });
 });

@@ -9,7 +9,11 @@
 // (ImportNotice), as Plan shows "Couldn't share" and "This file is not a Pit Planner plan.".
 // Pit Planner Pro (T-118, mockups 06 and 07): the last row of the App card, where "Buy me a bag of pellets"
 // was. Free, it opens the upgrade sheet (ProUpgrade); with Pro on it says so and is not tappable.
+// Colors (T-087; Jason, 2026-12-03; mockups 25 and 29 without the Mode row): in App after Units, the saved
+// palette's name as its line. It opens the picker (ColorsSheet.tsx). A Pro palette tapped without Pro opens
+// the upgrade sheet as the Pro row does, over the picker, so the user can tap again once Pro is on.
 import { useRef, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import type { Cookers } from '../../../engine/types';
 import { lbToKg } from '../../../engine/units';
 import {
@@ -24,6 +28,7 @@ import {
   IconAvatar,
   ListRow,
   Num,
+  PaletteIcon,
   Plus,
   Screen,
   Segmented,
@@ -57,6 +62,9 @@ import { AlertChecks, BatteryNote, TestAlertButton, useAlarmStatus } from '@/scr
 import { ImportNotice } from '@/screens/shared/ImportNotice';
 import { ProUpgrade } from '@/screens/shared/ProUpgrade';
 import type { UpgradeReason } from '@/screens/shared/UpgradeSheet';
+import { PALETTES, type PaletteId } from '@/theme/palettes';
+import { colors } from '@/theme/tokens';
+import { APP_PALETTE, ColorsSheet, type PaletteService } from './ColorsSheet';
 
 /** Taps on the version that open the hidden test screen. */
 export const DEBUG_TAPS = 5;
@@ -73,6 +81,7 @@ type Open =
   | 'add'
   | 'alerts'
   | 'units'
+  | 'colors'
   | 'pro'
   | { kind: 'confirm'; check: Checked }
   | { kind: 'notice'; title: string; body: string }
@@ -88,6 +97,7 @@ export function GearScreen({
   onHistory,
   shareDataFile,
   pickDataFile,
+  palette = APP_PALETTE,
   now = Date.now,
 }: {
   /** The app's version, as the build has it. */
@@ -106,6 +116,8 @@ export function GearScreen({
   shareDataFile?: ShareFile;
   /** T-036: the system file picker. Without it Restore from a file does nothing. */
   pickDataFile?: PickTextFile;
+  /** T-087: the saved color palette and the restart that applies it. Left out, the app's own. */
+  palette?: PaletteService;
   /** The export's time and the reader's "now"; tests pass a fixed one. */
   now?: () => number;
 }) {
@@ -114,6 +126,10 @@ export function GearScreen({
   const [open, setOpen] = useState<Open>(null);
   const [status, refresh] = useAlarmStatus(permissions, onResume);
   const [taps, setTaps] = useState(0);
+  // The saved palette: the Colors row's line and the picker's check. A choice whose restart failed shows here.
+  const [paletteId, setPaletteId] = useState<PaletteId>(() => palette.savedPalette());
+  // The upgrade sheet over the Colors picker (the picker stays open under it).
+  const [colorsUpgrade, setColorsUpgrade] = useState(false);
   const close = () => setOpen(null);
   const missing = KINDS.filter(k => !gear[k]);
 
@@ -296,6 +312,13 @@ export function GearScreen({
             onPress={() => setOpen('units')}
           />
           <ListRow
+            leading={<AccentAvatar />}
+            title="Colors"
+            wrap
+            subtitle={PALETTES[paletteId].name}
+            onPress={() => setOpen('colors')}
+          />
+          <ListRow
             leading={
               <IconAvatar>
                 <HomeIcon />
@@ -332,10 +355,24 @@ export function GearScreen({
         </Sheet>
       ) : null}
       {open === 'units' ? <UnitsSheet units={units} onChange={setUnits} onClose={close} /> : null}
+      {open === 'colors' ? (
+        <ColorsSheet
+          current={paletteId}
+          isPro={pro.isPro}
+          palette={palette}
+          onSaved={setPaletteId}
+          onLocked={() => setColorsUpgrade(true)}
+          onClose={close}
+        />
+      ) : null}
       {typeof open === 'object' && open?.kind === 'confirm' ? (
         <ReplaceSheet check={open.check} onReplace={() => replace(open.check)} onClose={close} />
       ) : null}
-      <ProUpgrade reason={open === 'pro' ? GEAR_REASON : null} onClose={close} />
+      {colorsUpgrade ? (
+        <ProUpgrade reason={GEAR_REASON} onClose={() => setColorsUpgrade(false)} />
+      ) : (
+        <ProUpgrade reason={open === 'pro' ? GEAR_REASON : null} onClose={close} />
+      )}
       {typeof open === 'object' && open?.kind === 'notice' ? (
         <ImportNotice title={open.title} body={open.body} onClose={close} />
       ) : null}
@@ -348,6 +385,18 @@ function Heading({ label }: { label: string }) {
     <Text variant="section" tone="secondary" role="heading">
       {label}
     </Text>
+  );
+}
+
+/**
+ * The Colors row's avatar (mockup 25): the palette icon in the accent color on the soft accent disc, sized as
+ * IconAvatar (40 dp), which has no accent tone.
+ */
+function AccentAvatar() {
+  return (
+    <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ember-soft">
+      <PaletteIcon color={colors.accent} />
+    </View>
   );
 }
 

@@ -204,6 +204,13 @@ export const Download = (p: IconProps) => (
     <Path d="M12 4v11M8 11l4 4 4-4M5 15v4h14v-4" />
   </Icon>
 );
+/** Gear's Colors (mockups 25 and 29, T-087): a painter's palette with three dabs. */
+export const PaletteIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <Path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-1.2.9-2 2-2h2a3 3 0 0 0 3-3c0-5-4-11-9-11z" />
+    <Path d="M7.5 12h.01M9.5 7.5h.01M14.5 7h.01" />
+  </Icon>
+);
 export const Thermo = (p: IconProps) => (
   <Icon {...p}>
     <Path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z" />
