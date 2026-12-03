@@ -98,6 +98,15 @@ class PitAlarmsModule : Module() {
 
         /** Save the palette (an unknown id saves "a"). Synchronous: on disk when it returns, before the reload. */
         Function("setPalette") { id: String -> AlarmStore(context).palette = id }
+
+        /** The saved Mode, "system", "light" or "dark" (alpha.5). Synchronous: the theme reads it before it loads. */
+        Function<String>("getMode") { AlarmStore(context).mode }
+
+        /** Save the Mode (an unknown value saves "system"). Synchronous: on disk when it returns, before the reload. */
+        Function("setMode") { mode: String -> AlarmStore(context).mode = mode }
+
+        /** The phone's own setting, "light" or "dark": what System resolves to (AppScheme.phone). Synchronous. */
+        Function<String>("getPhoneScheme") { AppScheme.phone(context) }
     }
 
     private fun status(): Map<String, Boolean> {

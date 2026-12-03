@@ -71,6 +71,7 @@ class AlarmStore(context: Context) {
         private const val NAME = "pit_alarms"
         private const val ACTIONS = "actions"
         private const val PALETTE = "palette"
+        private const val MODE = "mode"
 
         /** One lock for the action queue across every AlarmStore in the process (each receiver makes its own). */
         private val QUEUE = Any()
@@ -118,6 +119,18 @@ class AlarmStore(context: Context) {
         set(v) { prefs.edit().putString(PALETTE, paletteId(v)).commit() }
 
     private fun paletteId(raw: String?): String = raw?.takeIf { it == "a" || it == "b" || it == "c" } ?: "a"
+
+    /**
+     * The Mode picked in Gear (alpha.5): "system", "light" or "dark". Nothing saved, or anything else, is
+     * "system", and an unknown value is written as "system". Kept beside the palette for the same reasons: the
+     * app reads it synchronously at start, and the native side (the app's night mode, the window, the bars,
+     * the alert's accent: AppScheme) follows it with the app dead. commit(): on disk before the reload.
+     */
+    var mode: String
+        get() = modeId(prefs.getString(MODE, null))
+        set(v) { prefs.edit().putString(MODE, modeId(v)).commit() }
+
+    private fun modeId(raw: String?): String = raw?.takeIf { it == "system" || it == "light" || it == "dark" } ?: "system"
 
     /*
      * Done / +15 taps from notifications, waiting for the app (T-079). Receivers add on the main thread; the

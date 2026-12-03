@@ -1,9 +1,15 @@
 import { reloadAppAsync } from 'expo';
 import { pitAlarms } from '../../modules/pit-alarms';
-import { restartApp, savedPalette, savePalette } from './palette';
+import { phoneScheme, restartApp, savedMode, savedPalette, saveMode, savePalette } from './palette';
 
 jest.mock('../../modules/pit-alarms', () => ({
-  pitAlarms: { palette: jest.fn(() => 'a'), setPalette: jest.fn() },
+  pitAlarms: {
+    palette: jest.fn(() => 'a'),
+    setPalette: jest.fn(),
+    mode: jest.fn(() => 'system'),
+    setMode: jest.fn(),
+    phoneScheme: jest.fn(() => 'dark'),
+  },
 }));
 jest.mock('expo', () => ({ reloadAppAsync: jest.fn(async () => {}) }));
 
@@ -39,6 +45,50 @@ test("restartApp reloads the app's JavaScript once", async () => {
   expect(reloadAppAsync).toHaveBeenCalledTimes(1);
 });
 
+test('savedMode reads the saved Mode', () => {
+  for (const mode of ['light', 'dark', 'system'] as const) {
+    jest.mocked(pitAlarms.mode).mockReturnValueOnce(mode);
+    expect(savedMode()).toBe(mode);
+  }
+});
+
+test.each(['', 'auto', 'Light', undefined, null])('savedMode reads %p from the module as System', raw => {
+  jest.mocked(pitAlarms.mode).mockReturnValueOnce(raw as unknown as string);
+  expect(savedMode()).toBe('system');
+});
+
+test('savedMode reads System when the module throws', () => {
+  jest.mocked(pitAlarms.mode).mockImplementationOnce(() => {
+    throw new Error('React context lost');
+  });
+  expect(savedMode()).toBe('system');
+});
+
+test('saveMode saves through the module', () => {
+  saveMode('light');
+  expect(pitAlarms.setMode).toHaveBeenCalledTimes(1);
+  expect(pitAlarms.setMode).toHaveBeenCalledWith('light');
+});
+
+test("phoneScheme reads the phone's own setting", () => {
+  jest.mocked(pitAlarms.phoneScheme).mockReturnValueOnce('light');
+  expect(phoneScheme()).toBe('light');
+  jest.mocked(pitAlarms.phoneScheme).mockReturnValueOnce('dark');
+  expect(phoneScheme()).toBe('dark');
+});
+
+test.each(['', 'system', 'Light', undefined, null])('phoneScheme reads %p from the module as dark', raw => {
+  jest.mocked(pitAlarms.phoneScheme).mockReturnValueOnce(raw as unknown as string);
+  expect(phoneScheme()).toBe('dark');
+});
+
+test('phoneScheme reads dark when the module throws', () => {
+  jest.mocked(pitAlarms.phoneScheme).mockImplementationOnce(() => {
+    throw new Error('React context lost');
+  });
+  expect(phoneScheme()).toBe('dark');
+});
+
 test('without the native module (Jest, no mock) loading works and the palette is A', () => {
   // The theme reads savedPalette() as it loads, in every app test: neither the import nor the read may throw.
   jest.isolateModules(() => {
@@ -48,5 +98,8 @@ test('without the native module (Jest, no mock) loading works and the palette is
     expect(() => require('../../modules/pit-alarms')).toThrow(/PitAlarms/);
     const fresh = require('./palette') as typeof import('./palette');
     expect(fresh.savedPalette()).toBe('a');
+    // The same for the Mode and the phone's scheme: System, and dark (the app's look before light mode).
+    expect(fresh.savedMode()).toBe('system');
+    expect(fresh.phoneScheme()).toBe('dark');
   });
 });

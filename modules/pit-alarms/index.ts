@@ -93,6 +93,9 @@ declare class PitAlarmsNative extends NativeModule<Events> {
   getAlarmVolume(): Promise<PitAlarmVolume>;
   getPalette(): string;
   setPalette(id: string): void;
+  getMode(): string;
+  setMode(mode: string): void;
+  getPhoneScheme(): string;
 }
 
 const native = requireNativeModule<PitAlarmsNative>('PitAlarms');
@@ -135,4 +138,15 @@ export const pitAlarms = {
   palette: (): string => native.getPalette(),
   /** Save the color palette; an unknown id saves "a". Synchronous: on disk when it returns, before the reload. */
   setPalette: (id: string): void => native.setPalette(id),
+  /** The saved Mode (alpha.5), as stored: "system", "light" or "dark". Synchronous: read before the theme loads. */
+  mode: (): string => native.getMode(),
+  /** Save the Mode; an unknown value saves "system". Synchronous: on disk when it returns, before the reload. */
+  setMode: (mode: string): void => native.setMode(mode),
+  /**
+   * The phone's own setting, "light" or "dark": what System resolves to, not the scheme the app forces on
+   * itself. Synchronous. Exact while the Mode is System. While Light or Dark is forced on Android 12 and up it
+   * is exact for a phone fixed to Light or Dark; with a scheduled dark theme or Battery Saver it cannot be
+   * known and reads as the app's own scheme (AppScheme.kt says why).
+   */
+  phoneScheme: (): string => native.getPhoneScheme(),
 };

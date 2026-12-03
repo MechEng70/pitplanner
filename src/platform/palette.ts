@@ -3,7 +3,7 @@
 // alarms (AlarmStore, key `palette`), because the alert's accent color must follow it while the app is not
 // running, and because it has to be read synchronously at startup, before the theme loads (src/theme/boot.ts).
 import { reloadAppAsync } from 'expo';
-import { parseModeId, parsePaletteId, type ModeId, type PaletteId, type Scheme } from '@/theme/palettes';
+import { parseModeId, parsePaletteId, parseScheme, type ModeId, type PaletteId, type Scheme } from '@/theme/palettes';
 
 type PitAlarms = (typeof import('../../modules/pit-alarms'))['pitAlarms'];
 
@@ -40,16 +40,19 @@ export async function restartApp(): Promise<void> {
 
 /**
  * The saved Mode (System, Light or Dark), read synchronously. System when nothing is saved, the value is not a
- * mode, or the read fails.
+ * mode, or the read fails. Kept by pit-alarms beside the palette (AlarmStore, key `mode`).
  */
 export function savedMode(): ModeId {
-  // Scaffolding (alpha.5): the native read is added with the pit-alarms change (same signature).
-  return parseModeId(undefined);
+  try {
+    return parseModeId(pitAlarms().mode());
+  } catch {
+    return parseModeId(undefined);
+  }
 }
 
 /** Saves the Mode. Synchronous: it is on disk when this returns. */
-export function saveMode(_mode: ModeId): void {
-  // Scaffolding: see savedMode.
+export function saveMode(mode: ModeId): void {
+  pitAlarms().setMode(mode);
 }
 
 /**
@@ -57,6 +60,9 @@ export function saveMode(_mode: ModeId): void {
  * mode. Dark when the read fails.
  */
 export function phoneScheme(): Scheme {
-  // Scaffolding: see savedMode.
-  return 'dark';
+  try {
+    return parseScheme(pitAlarms().phoneScheme());
+  } catch {
+    return 'dark';
+  }
 }
