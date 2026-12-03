@@ -111,6 +111,12 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   written only after the save) goes into 0.3.0 in Sunday's fix window with the share guard (Jason,
   2026-11-18; `docs/after-readout-checklist.md`, "A start that fails shows nothing"). Blocked on: nothing
   after that fix; the words are his.
+- **Launch plan change (Jason, 2026-12-03): the launch build becomes 0.3.1-beta.4 = beta.3 + palettes A, B, C
+  + light mode + the Colors and Mode picker (T-138, with T-087's work ported from `ha-0.4.0`). No Home
+  Assistant, no 0.3.2 stack, no alarm-wake fix.** Two gates, or beta.3 goes to review unchanged: alpha.5 passes
+  his phone check; beta.4 reaches the closed testers by about 12-06, for a few days of use before review
+  around 12-08. After launch: 0.3.2 (T-084, T-085, T-088, T-123, T-126, T-134, T-135), then 0.4.0 (Home
+  Assistant and its tasks).
 - **0.3.1-beta.3 is the launch build (Jason, 2026-11-30). Built and merged the same day (T-109 to T-119), gate
   green on main. The release build (301303) was made and checked on the emulators the same evening; not
   uploaded. Left: his look at the pictures, his upload, T-120, T-121, T-122.** the final 0.3.1 goes to production on Google

@@ -4187,6 +4187,12 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   25% of a week's usage (range 20 to 32%); was 8 to 9 sessions and 20%. What was added: 6 sets in the role
   table and the contrast test, the picker with Pro tags, the notification accent following the chosen set
   from Kotlin's own store, the window and bar colors at run time. The palettes file, section 7.
+- **Launch plan change (Jason, 2026-12-03, afternoon): the palettes, light mode and the picker ship in the
+  launch build, 0.3.1-beta.4 (T-138), not in 0.4.0.** They are ported from `ha-0.4.0` to a release branch off
+  `v0.3.1-beta.3`, without Home Assistant. If T-138's gates fail, beta.3 goes to review unchanged and this
+  task's work stays with 0.4.0.
+- **Restart-to-apply is permanent (Jason, 2026-12-03, after alpha.4: "Colors look really good... you don't
+  even notice it restarting... keep it like that").** Switching without a restart is dropped from the plan.
 - **alpha.4, built and gated on `ha-0.4.0` (2026-12-03; Jason's decisions that day):** palettes A, B and C in
   dark, with a Colors picker in Gear, applied by restarting the app. Dark only: no light mode, no Mode row,
   no on-the-fly switching yet. B and C are Pro; a free user who taps one gets the upgrade sheet (Gear's own
@@ -5374,3 +5380,39 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Also to settle:** a range as a target (200 to 205F); what shows when the probe is in a different food than
   the step's; Celsius; how it sits with the battery (T-136) and the stale line on the same tile.
 - **Mockups first.** Size and who: not sized.
+
+### T-138 0.3.1-beta.4: the launch build gets the palettes and light mode
+- **Jason (Thu 2026-12-03):** the launch build becomes 0.3.1-beta.4 = beta.3 + palettes A, B, C + light mode
+  + the Colors and Mode picker. No Home Assistant, no 0.3.2 stack, no alarm-wake fix (T-134).
+- **Gates, or beta.3 goes to review unchanged:** (1) alpha.5 passes his phone check; (2) beta.4 reaches the
+  closed testers by about 2026-12-06, for a few days of use before review around 2026-12-08.
+- **After launch, in this order:** 0.3.2 (T-084, T-085, T-088, T-123, T-126, T-134, T-135), then 0.4.0 (Home
+  Assistant and its tasks).
+- **Status:** Planned. Waits for alpha.5 on his phone and his word that it is good. Nothing is pushed, tagged
+  or uploaded by Claude: he uploads the bundle himself.
+- **The build, once he says so:**
+  1. A release branch from the tag `v0.3.1-beta.3` (`73f82eb`), `release-0.3.1-beta.4`. The theme work is
+     ported from `ha-0.4.0`: the palettes, light mode, the picker and its Mode row, the saved choice read at
+     startup through `index.js`, restart-to-apply, the native palette and mode storage and the alert accent,
+     the window and splash background, the contrast test, the oven label and the lane roles. Left out: every
+     Home Assistant file, text, task and test, and the cook-test variant's changes. The port list and the
+     left-out list go in the report. If a theme commit depends on Home Assistant code: stop and tell him.
+  2. Version 0.3.1-beta.4, version code 301304. Pro, billing, grandfathering as in beta.3; B and C are Pro
+     (a free user who taps one gets Gear's upgrade sheet).
+  3. The gate. On the emulator with the release build: Pro at a cold start (13 reboots with a stored
+     purchase), a running cook's alarms through reboots and through palette and Mode changes, contrast on all
+     6 sets, the free path (B and C show Pro and open the upgrade sheet), grandfathering on an upgrade over
+     beta.3 with data.
+  4. Pictures from the release build, A dark, status bar cropped: the store listing screenshots (the same
+     screens as today's listing, new names; he sees this set before anything else uses it), the user guide's
+     pictures, the site's 15 screenshots (on the site repo's `pro-site` branch only, new file names, a bumped
+     `?v=`; not merged, not pushed).
+  5. `npm run release --bundle`: the AAB and the APK for 301304, paths and SHA-256.
+  6. His Play steps for beta.4 in HANDOFF: upload to Closed testing - Alpha (it replaces beta.3 there, still
+     not sent), the release notes text, the 12-08 list, send beta.4 for review, promote beta.4 (never beta.2
+     or beta.3) to production; a line for the tester email about the new colors and light mode.
+- **Files:** the port touches `src/theme/**`, `tailwind.config.js`, `global.css`, `index.js`, `package.json`,
+  `app/_layout.tsx`, `app.config.ts`, `modules/pit-alarms/**`, `src/platform/palette.ts`, the kit, the screens'
+  color reads, Gear and the picker, their tests; `docs/guide/*.png`, README, RELEASING, the release notes.
+- **Size and who:** L. The port by the main session with agents where files do not overlap; the device checks
+  and pictures by the main session.
