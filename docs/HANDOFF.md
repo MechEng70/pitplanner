@@ -30,6 +30,15 @@ the Next line.
   and hands you the bundle to upload. Yours to reverse: the native light-mode hooks needed one module file
   and one Gradle line that first came with the Home Assistant work; only the theme part is in beta.4. Where items 2 to 6 below say beta.3, read "the
   launch build": beta.4 if it is uploaded, never beta.2.
+- **0b. Upload 0.3.1-beta.4 to the closed track (yours, by about 12-06).** The bundle:
+  `.claude/worktrees/beta4/release/pitplanner-0.3.1-beta.4.aab` (301304), SHA-256 `3748b362877c5603c35e26a4a14a1f919872ea4490ba4d8949e2cb34f56f1f57`.
+  In Play Console: Closed testing - Alpha, Create new release, upload the bundle (it takes beta.3's place;
+  beta.3 was never sent), paste the Play text from `docs/release-notes/0.3.1-beta.4.md` (436 characters),
+  Save. Not sent for review until item 2. For the tester email (item 3), one line to add: "New in this
+  build: a new look, three color palettes (two are Pro) and a light mode, under Gear, Colors. With Mode on
+  System the app follows your phone, so it opens light if your phone is set to light." Before or after the
+  upload: look at the store screenshots when Claude shows them; say which screens the listing uses today
+  (the repo has no record of them).
 - **1. Around 2026-12-08, in Play Console, five things:**
   - **License testing:** your own account only.
   - **Data safety:** Purchase history and Diagnostics, each collected, not shared, required, for App

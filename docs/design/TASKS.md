@@ -5513,6 +5513,32 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   - **Looked for the other way round:** nothing at the tag that the sweeps never saw (no hex colors in
     `src/` or `app/` outside the palette data, no opacity suffixes, no accent used as text; no screen exists
     only at the tag).
+- **Gate 1 passed (Jason, 2026-12-03, about 2:20 PM):** his phone check of alpha.5.
+- **The release build and its checks (2026-12-03, main session):** `release/pitplanner-0.3.1-beta.4.apk` in
+  the worktree `.claude/worktrees/beta4`, built from `d5e36f8` (the port, the lockfile fix, the return into
+  the picker), 0.3.1-beta.4 (301304), the release certificate, the gate inside the build 6 of 6; SHA-256
+  `d7b3f9dae19d31061d5836c01cee458a4c1a847bb49af6c726b731ebae09c0c9`. The bundle: `release/pitplanner-0.3.1-beta.4.aab` there, built 3:34 PM from the same commit, the gate inside 6 of
+  6 (no timeout), SHA-256 `3748b362877c5603c35e26a4a14a1f919872ea4490ba4d8949e2cb34f56f1f57`, with its mapping file and manifest report;
+  the same 12 permissions as beta.3's bundle. The signing settings were linked into the worktree for the two
+  builds and the link removed after.
+  On the emulators with the APK: over 0.3.1-beta.3 with its data Pro stays on ("On. You had Pit Planner
+  before Pro. Thank you."); a cook's 9 alarms identical through 6 palette and Mode changes, the same
+  process, the app back in the Colors sheet each time and not at a later cold start; 13 restarts with that
+  cook running and A dark forced on a phone set to light: alarms back 3 to 7 s after boot before the app
+  was opened, Pro on at the first screen, 13 of 13 (`release-reboots-13.txt`); a clean install on the
+  Android 14 emulator is free, opens light on a phone set to light, shows Pro on B and C, and B opens the
+  Pit Planner Pro sheet. Contrast on the six sets is the gate's test. Not checked on an emulator: a Mode
+  change on the free install (taps missed; not gated in code, covered by the picker's tests) and alarms
+  through the update itself (the cook there had none left). Pictures, `tools/device/out/beta4-2026-12-03/`:
+  30 of the release build in the six sets, `pro-row-six-sets-115.png` (T-132), `picker-reopened-b-light-115.png`,
+  the upgrade and clean-install views. Seen: after the picker is closed Gear sits with the Colors row at the
+  bottom edge, its second line under the tab bar's fade.
+- **Left, in Jason's order (2026-12-03, about 3:30 PM):** today the store's six screenshots, shown to him
+  first (the listing's own screens are not in the repo, so his list: Plan, Live cook with the timeline, Add
+  food with the Pro tags, a food's details, Cook options, the Colors picker; A dark, release build, Play's
+  size rules checked); Friday 12-04 the site's 15 pictures (`pro-site` branch, new names, a bumped `?v=`,
+  no merge, no push), then the emulator check of a Mode change on a free install; next week the guide's 26.
+  His: the upload, and the tag with his yes. The release notes and the Play text: `docs/release-notes/0.3.1-beta.4.md`.
 - **The build, once he says so:**
   1. A release branch from the tag `v0.3.1-beta.3` (`73f82eb`), `release-0.3.1-beta.4`. The theme work is
      ported from `ha-0.4.0`: the palettes, light mode, the picker and its Mode row, the saved choice read at
