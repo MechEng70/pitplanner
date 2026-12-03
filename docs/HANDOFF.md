@@ -188,6 +188,7 @@ is listed once, further down, under "Done on 2026-12-03" (Jason, 2026-12-01: fin
 Jason's rules for today: docs and mockups commit on `main`, code on `ha-0.4.0`; nothing pushed, no tags, no GitHub releases, no Play Console; `tools/device/PHONE-BLOCKED` is lifted for the alpha.3 install only and goes back on right after (his yes, 2026-12-03: `adb install -r` over alpha.2, nothing else on the phone); `~/Documents/git/pitplanner-site` is read only; a Jest timeout is rerun once before it counts.
 
 - [ ] No cook is running in PP HA Test (Jason ended the cook of 2026-12-02; the phone had no alarm of the app before the alpha.3 install) and none in the Play app. The app is still connected to his Home Assistant unless he disconnected (Disconnect, steps 6 and 14, is not reported yet). The old `.debug` app is still on the phone; its removal is his own tap (Jason)
+- [ ] PP HA Test 0.4.0-alpha.4 on `ha-0.4.0` (Jason, 2026-12-03): palettes A, B and C in dark with a Colors picker in Gear, applied by restarting the app; B and C are Pro; no light mode, no Mode row yet. Scaffolding `4fe9355`; three agents in parallel on files that do not overlap (the Agents table); then merge one at a time with the gate, the emulator pictures in each palette, alarms through the restart, the build and the install over alpha.3 on his yes (Claude, three agents)
 - [ ] The review page's 15 questions, P1 to P15 (Jason)
 - [ ] Still to do on the phone, from the checklist (`docs/proposals/2026-12-01-cook-day-checklist.md` on `ha-0.4.0`): steps 6 and 14 (Disconnect and its texts), step 13 (the `last_reported` line), steps 10 and 12 (stale tiles; step 12 starts with the probe in its charger dock or case) (Jason)
 - [ ] For Jason to decide, both proposed, not started (TASKS on `ha-0.4.0`): T-128, change a food's probe during a cook; T-129, a quiet note on the pit tile when the smoker's set temp differs from the plan's (Jason)
@@ -203,6 +204,9 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
+| alpha.4 theme core | Fable | T-087: the saved palette read at startup, tokens and NativeWind classes follow it, contrast for A, B, C; worktree `a4-theme` off `ha-0.4.0` | 2026-12-03 11:20 AM | | running | `src/theme/tokens.ts`, `tokens.test.ts`, `contrast.test.ts`, `boot.ts`, `boot.test.ts`, `paletteVars.ts`, `paletteVars.test.ts`, `navTheme.ts`, `tailwind.config.js`, `global.css`, `app/_layout.tsx`, `index.js` (new), `package.json` (main only), `src/components/kit/menu.test.tsx`; `sheet.tsx`, `menu.tsx` and `tools/radius-classes.test.mjs` only if needed |
+| alpha.4 native | Opus | T-087: the palette kept by pit-alarms, the alert accent follows it, the restart; on `ha-0.4.0` itself | 2026-12-03 11:20 AM | | running | `modules/pit-alarms/**`, `src/platform/palette.ts`, `palette.test.ts`; `types.ts`, `fakes.ts`, `fakes.test.ts`, `jest.setup.ts` only if needed |
+| alpha.4 picker | Opus | T-087: Gear's Colors row and the picker sheet (mockup 29, no Mode row); worktree `a4-picker` off `ha-0.4.0` | 2026-12-03 11:20 AM | | running | `src/screens/gear/GearScreen.tsx`, `GearScreen.test.tsx`, `ColorsSheet.tsx` (new), `ColorsSheet.test.tsx` (new), `src/components/kit/icons.tsx`, `kit/index.ts` |
 
 
 ## Added Thursday 2026-12-03
