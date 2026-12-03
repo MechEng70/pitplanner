@@ -4187,6 +4187,43 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   25% of a week's usage (range 20 to 32%); was 8 to 9 sessions and 20%. What was added: 6 sets in the role
   table and the contrast test, the picker with Pro tags, the notification accent following the chosen set
   from Kotlin's own store, the window and bar colors at run time. The palettes file, section 7.
+- **alpha.4, built and gated on `ha-0.4.0` (2026-12-03; Jason's decisions that day):** palettes A, B and C in
+  dark, with a Colors picker in Gear, applied by restarting the app. Dark only: no light mode, no Mode row,
+  no on-the-fly switching yet. B and C are Pro; a free user who taps one gets the upgrade sheet (Gear's own
+  reason, no new words).
+  - **How it works:** the choice is kept by the pit-alarms module beside the alarms (`pit_alarms`, key
+    `palette`, device-protected), read synchronously by a new entry file (`index.js` imports
+    `src/theme/boot.ts`, then `expo-router/entry`), which applies it before any other module loads.
+    `src/theme/palettes.ts` holds the three sets; `tokens.ts` exports the chosen one. The NativeWind classes
+    no longer carry hex values: each is a variable (`--pp-...`) set once at the root from the chosen palette
+    (`paletteVars.ts`, `vars()` in `app/_layout.tsx`, palette A as the `:root` fallback in `global.css`).
+    Sheets and menus (React Native Modals) get them through React context, no wrapper needed. A color class
+    with an opacity suffix (`bg-x/50`) would silently give no color now; a test forbids one.
+  - **The restart** is a JavaScript reload (`reloadAppAsync` from `expo`; no expo-updates). The process lives
+    on: alarms and a ringing alert are not touched. The picker shows "Restarting to apply colors" for 700 ms
+    first. The same palette picked again does nothing.
+  - **The alert's accent** follows the saved palette (A #f2b33d, B #45c8f0, C #7ddba3); an alert already in the
+    shade keeps its color.
+  - **Tests:** the default, each palette and an unknown saved value (A) in `tokens.test.ts`, `boot.test.ts` and
+    the Kotlin store's JUnit; the contrast table runs for A, B and C (76 pairs each at 4.5:1; lowest text3 on
+    surface3: 4.59, 4.57, 4.59); `paletteVars.test.ts` compiles the real Tailwind config and renders classes
+    under the wrapper and inside a Modal for all three; the picker and Gear's row (24 tests).
+  - **Commits:** scaffolding `4fe9355`; the native side `036bc0c`, `f9426af`; the picker `9dd1fb9`; the theme
+    core `ed36973`; the prebuild check `836693b` (the gated tip the APK is built from). Three agents in
+    parallel on files that did not overlap (Fable: theme core; Opus: native; Opus: picker).
+  - **On the emulator (2026-12-03):** pictures of Plan, Live cook with stand-in temps, Gear and the picker in
+    each palette, `tools/device/out/alpha4-2026-12-03/`; a menu and a sheet in B. A running cook's 13 alarms
+    were identical before, during and after each of four palette changes (same process id). The alert accent
+    read back per palette. Start-up, because the entry file changes its order: 13 cold starts of the dev build
+    with a stored Pro purchase (no Pro tag on the first screen, alarms unchanged, Live cook there) and 13
+    restarts of the emulator with a cook running in the alpha.4 APK (alarms back 6 to 9 s after boot, before
+    the app was opened; the cold start opened Live cook in the saved palette with Pro on), 13 of 13 each.
+  - **The APK and the phone:** `release/pitplanner-dev-0.4.0-alpha.4.apk` (the `ha` worktree), SHA-256
+    `3097a0374fa79740abb4ff15149ee5506a0603b72c2efa6ec0991a2c16b8c1d6`, the same file and emulator checks as
+    alpha.3. On Jason's phone since 2026-12-03, 12:24 PM, installed over alpha.3 on his yes (no alarm of the app
+    was registered before; the Play app's record identical before and after).
+  - **Left for later in T-087:** light mode and the Mode row, switching without a restart, the window and
+    splash background per palette (a B or C user sees A's background until the first frame), the role splits.
 - **Approved (Jason, 2026-12-03, after the alpha.3 install):** A light's cooler neutrals, and A's warning
   stays orange. On his yes the warm draws of mockups 22, 24, 26 and 28 and their sources were deleted and the
   cool ones (drawn as 22b to 28b) took the plain numbers. The Pro chip's own color role is T-132 (proposed).
