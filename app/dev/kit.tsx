@@ -223,7 +223,7 @@ function Gallery() {
             <IconAvatar tone="ok">
               <Bell />
             </IconAvatar>
-            <IconAvatar tone="gold">
+            <IconAvatar tone="pro">
               <Cup />
             </IconAvatar>
           </Row>

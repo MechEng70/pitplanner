@@ -16,6 +16,6 @@ test('cn treats the light-mode role classes as colors', () => {
   expect(cn('text-title', 'text-ember-text')).toBe('text-title text-ember-text');
   expect(cn('text-ink', 'text-ember-text')).toBe('text-ember-text');
   expect(cn('text-body', 'text-error-on')).toBe('text-body text-error-on');
-  expect(cn('text-label', 'text-gold-on-container')).toBe('text-label text-gold-on-container');
+  expect(cn('text-label', 'text-pro-on-container')).toBe('text-label text-pro-on-container');
   expect(cn('border-2', 'border-outline', 'border-ember-text')).toBe('border-2 border-ember-text');
 });

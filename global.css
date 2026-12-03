@@ -38,7 +38,7 @@
   --pp-scrim: rgba(5, 6, 8, 0.6);
   --pp-ok-container: #14291e;
   --pp-warn-container: #33200f;
-  --pp-gold-container: #3a3216;
+  --pp-pro-container: #4a3a17;
   --pp-error-container: #3a1719;
   --pp-on-error-container: #ffd9d9;
   --pp-scrim-menu: rgba(5, 6, 8, 0.7);
@@ -46,7 +46,7 @@
   --pp-lane-hot: #f2603f;
   --pp-accent-text: #f2b33d;
   --pp-on-error: #1a1300;
-  --pp-on-gold-container: #f2b33d;
+  --pp-on-pro-container: #fbd98a;
   --pp-now-line: #eef0f2;
   --pp-lane-smoke: #f2b33d;
   --pp-lane-griddle: #8ec2f0;

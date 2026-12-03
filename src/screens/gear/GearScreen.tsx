@@ -335,8 +335,8 @@ export function GearScreen({
           />
           <ListRow
             leading={
-              <IconAvatar tone="gold">
-                <AvatarText text="pro" tone="gold" />
+              <IconAvatar tone="pro">
+                <AvatarText text="pro" tone="pro" />
               </IconAvatar>
             }
             title="Pit Planner Pro"
@@ -411,8 +411,9 @@ function AccentAvatar() {
 
 const AVATAR_TEXT = {
   ok: { variant: 'tile', tone: 'ok' },
-  // "pro" (mockups 06 and 07): gold on the gold disc, at 14 so it stays inside the 40 pt circle at 130%.
-  gold: { variant: 'body', tone: 'warn' },
+  // "pro": the Pro chip's own text color on its disc (T-132; it was the warning color), at 14 so it stays
+  // inside the 40 pt circle at 130%.
+  pro: { variant: 'body', tone: 'onProContainer' },
 } as const;
 
 /**

@@ -76,10 +76,14 @@ test('dark does not change: in every dark set each new role is the color it repl
     for (const [from, to] of MOVES) expect([id, to, hex(PALETTES[id], to)]).toEqual([id, to, hex(PALETTES[id], from)]);
 });
 
-// T-132: Gear's "pro" avatar. Its content was the warning color; in A it is now the amber (on purpose), in B and
-// C it stays the warning color.
-test("the gold avatar's content: A's amber, B's and C's warning color", () => {
-  expect(PALETTES.a.colors.onGoldContainer).toBe(PALETTES.a.colors.accent);
-  expect(PALETTES.b.colors.onGoldContainer).toBe(PALETTES.b.colors.warn);
-  expect(PALETTES.c.colors.onGoldContainer).toBe(PALETTES.c.colors.warn);
+// T-132 (Jason, 2026-12-03): Gear's "pro" avatar has a role of its own, a calm one. In every set it is the accent
+// tint with the text color that sits on it, never the warning color (orange-red on amber in A light read like
+// an error).
+test("the Pro chip's role: the accent tint and its text color in all six sets, never the warning color", () => {
+  for (const id of PALETTE_IDS)
+    for (const set of [PALETTES[id], PALETTES[id].light]) {
+      expect([id, set.statusColors.proContainer]).toEqual([id, set.colors.accentContainer]);
+      expect([id, set.colors.onProContainer]).toEqual([id, set.colors.onAccentContainer]);
+      expect([id, set.colors.onProContainer]).not.toEqual([id, set.colors.warn]);
+    }
 });

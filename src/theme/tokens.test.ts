@@ -78,7 +78,7 @@ const A_DARK_COLORS = {
   scrim: 'rgba(5, 6, 8, 0.6)',
   accentText: '#f2b33d',
   onError: '#1a1300',
-  onGoldContainer: '#f2b33d',
+  onProContainer: '#fbd98a',
   nowLine: '#eef0f2',
 };
 
@@ -86,7 +86,7 @@ const A_DARK_COLORS = {
 const A_DARK_STATUS = {
   okContainer: '#14291e',
   warnContainer: '#33200f',
-  goldContainer: '#3a3216',
+  proContainer: '#4a3a17',
   errorContainer: '#3a1719',
   onErrorContainer: '#ffd9d9',
   scrimMenu: 'rgba(5, 6, 8, 0.7)',

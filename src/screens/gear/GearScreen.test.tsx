@@ -244,13 +244,15 @@ describe('Pit Planner Pro row', () => {
     expect(screen.queryByRole('link', { name: /Pit Planner Pro/ })).toBeNull();
   });
 
-  test('the avatar is the gold "pro" disc, drawn at 14; "hr" stays green at 17', async () => {
+  // T-132: "pro" is drawn in the Pro chip's own role, not in the warning color.
+  test('the avatar is the "pro" disc in its own role, drawn at 14; "hr" stays green at 17', async () => {
     await show();
     const pro = screen.getByText('pro', { includeHiddenElements: true });
     const hr = screen.getByText('hr', { includeHiddenElements: true });
     const flat = (e: typeof pro) => Object.assign({}, ...[e.props.style].flat(Infinity).filter(Boolean));
     expect(flat(pro)).toMatchObject({ fontSize: 14, fontWeight: '700' });
-    expect(String(pro.props.className)).toContain('text-warn');
+    expect(String(pro.props.className)).toContain('text-pro-on-container');
+    expect(String(pro.props.className)).not.toContain('text-warn');
     expect(flat(hr)).toMatchObject({ fontSize: 17, fontWeight: '700' });
     expect(String(hr.props.className)).toContain('text-ok');
   });

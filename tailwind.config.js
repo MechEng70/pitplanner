@@ -52,7 +52,7 @@ export default {
       griddle: { DEFAULT: v('griddle'), container: v('griddleContainer') },
       ok: { DEFAULT: v('ok'), container: v('okContainer') },
       warn: { DEFAULT: v('warn'), container: v('warnContainer') },
-      gold: { container: v('goldContainer'), 'on-container': v('onGoldContainer') },
+      pro: { container: v('proContainer'), 'on-container': v('onProContainer') },
       error: {
         DEFAULT: v('error'),
         on: v('onError'),

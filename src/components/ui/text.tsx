@@ -31,6 +31,7 @@ export type TextTone =
   | 'accentHi'
   | 'onAccent'
   | 'onAccentContainer'
+  | 'onProContainer'
   | 'ok'
   | 'warn'
   | 'error'
@@ -47,6 +48,7 @@ const TONE: Record<TextTone, string> = {
   accentHi: 'text-ember-hi',
   onAccent: 'text-ember-on',
   onAccentContainer: 'text-ember-on-container',
+  onProContainer: 'text-pro-on-container',
   ok: 'text-ok',
   warn: 'text-warn',
   error: 'text-error',
@@ -65,6 +67,7 @@ export const toneColor: Record<TextTone, string> = {
   accentHi: colors.accentHi,
   onAccent: colors.onAccent,
   onAccentContainer: colors.onAccentContainer,
+  onProContainer: colors.onProContainer,
   ok: colors.ok,
   warn: colors.warn,
   error: colors.error,

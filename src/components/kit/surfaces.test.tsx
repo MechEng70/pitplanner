@@ -261,14 +261,16 @@ test('IconAvatar bare has no circle and gives its icon the accent text color (T-
   expect(screen.getByTestId('bell', { includeHiddenElements: true }).props.stroke).toBe(colors.accentText);
 });
 
-// T-087 light, T-132: what sits on the gold circle (Gear's "pro") is its own role. In A that is the amber, no
-// longer the warning orange; in B and C it is still the warning color.
-test('IconAvatar gold draws its icon in the on-gold color, on the gold container', async () => {
+// T-132: Gear's "pro" avatar is its own role, the accent tint with the text color that sits on it; never the
+// warning color.
+test('IconAvatar pro draws its icon in the Pro chip text color, on the Pro chip container', async () => {
   await render(
-    <IconAvatar tone="gold">
+    <IconAvatar tone="pro">
       <Bell testID="bell" />
     </IconAvatar>,
   );
-  expect(screen.getByTestId('bell', { includeHiddenElements: true }).props.stroke).toBe(colors.onGoldContainer);
-  expect(colors.onGoldContainer).not.toBe(colors.warn);
+  const bell = screen.getByTestId('bell', { includeHiddenElements: true });
+  expect(bell.props.stroke).toBe(colors.onProContainer);
+  expect(colors.onProContainer).toBe(colors.onAccentContainer);
+  expect(colors.onProContainer).not.toBe(colors.warn);
 });

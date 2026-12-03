@@ -48,11 +48,11 @@ test("a smoker's flame is drawn in the accent text color; the griddle and oven k
   expect(stroke('oven')).toBe(LIGHT.text1);
 });
 
-test('IconAvatar: gold draws what sits on the gold circle; bare draws the plus in the accent text color', async () => {
+test('IconAvatar: pro draws what sits on the Pro chip; bare draws the plus in the accent text color', async () => {
   await render(
     <>
-      <IconAvatar tone="gold">
-        <Bell testID="gold" />
+      <IconAvatar tone="pro">
+        <Bell testID="pro" />
       </IconAvatar>
       <IconAvatar tone="bare">
         <Plus testID="bare" />
@@ -60,7 +60,7 @@ test('IconAvatar: gold draws what sits on the gold circle; bare draws the plus i
     </>,
   );
   const stroke = (id: string) => screen.getByTestId(id, { includeHiddenElements: true }).props.stroke;
-  expect(stroke('gold')).toBe(LIGHT.onGoldContainer);
+  expect(stroke('pro')).toBe(LIGHT.onProContainer);
   expect(stroke('bare')).toBe(LIGHT.accentText);
 });
 

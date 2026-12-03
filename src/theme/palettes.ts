@@ -4,9 +4,10 @@
 // violet, A's warning is orange. Every set has the same keys. `colors` and `statusColors` of a palette are its
 // DARK set (as in alpha.4); `light` holds the light set; paletteSet(id, scheme) gives either.
 // Roles added for light (in dark each equals an older token, so dark looks as before): accentText (accent as
-// text, icon, selected and focus border), onError (the label on an error fill), onGoldContainer (what sits on
-// the gold circle), nowLine, and the timeline's own roles laneSmoke, laneGriddle, laneOven, laneHold with the
+// text, icon, selected and focus border), onError (the label on an error fill), nowLine, and the timeline's own roles laneSmoke, laneGriddle, laneOven, laneHold with the
 // labels onLane and onLaneOven.
+// The Pro chip has a pair of its own (T-132): proContainer and onProContainer, Gear's "pro" avatar. In every
+// set they are the accent tint and the text color that sits on it (a calm chip, never the warning color).
 // Pure data, no imports: Tailwind's config, the theme, the Colors picker and the Android side all read this file.
 
 export type PaletteId = 'a' | 'b' | 'c';
@@ -70,13 +71,13 @@ export interface PaletteColors {
   scrim: string;
   accentText: string;
   onError: string;
-  onGoldContainer: string;
+  onProContainer: string;
   nowLine: string;
 }
 export interface PaletteStatusColors {
   okContainer: string;
   warnContainer: string;
-  goldContainer: string;
+  proContainer: string;
   errorContainer: string;
   onErrorContainer: string;
   scrimMenu: string;
@@ -136,13 +137,13 @@ export const PALETTES: Record<PaletteId, Palette> = {
       scrim: 'rgba(5, 6, 8, 0.6)',
       accentText: '#f2b33d',
       onError: '#1a1300',
-      onGoldContainer: '#f2b33d',
+      onProContainer: '#fbd98a',
       nowLine: '#eef0f2',
     },
     statusColors: {
       okContainer: '#14291e',
       warnContainer: '#33200f',
-      goldContainer: '#3a3216',
+      proContainer: '#4a3a17',
       errorContainer: '#3a1719',
       onErrorContainer: '#ffd9d9',
       scrimMenu: 'rgba(5, 6, 8, 0.7)',
@@ -186,13 +187,13 @@ export const PALETTES: Record<PaletteId, Palette> = {
         scrim: 'rgba(14, 16, 18, 0.5)',
         accentText: '#8a5a00',
         onError: '#ffffff',
-        onGoldContainer: '#8a5a00',
+        onProContainer: '#5c3d00',
         nowLine: '#16181b',
       },
       statusColors: {
         okContainer: '#dff2e6',
         warnContainer: '#fde6d3',
-        goldContainer: '#f7e7b5',
+        proContainer: '#f6dfa6',
         errorContainer: '#fbe0dd',
         onErrorContainer: '#7a1a14',
         scrimMenu: 'rgba(14, 16, 18, 0.6)',
@@ -240,13 +241,13 @@ export const PALETTES: Record<PaletteId, Palette> = {
       scrim: 'rgba(3, 6, 10, 0.6)',
       accentText: '#45c8f0',
       onError: '#031822',
-      onGoldContainer: '#ffcf70',
+      onProContainer: '#a8e6fa',
       nowLine: '#e8eef6',
     },
     statusColors: {
       okContainer: '#122b1a',
       warnContainer: '#2e2412',
-      goldContainer: '#3a3018',
+      proContainer: '#164152',
       errorContainer: '#3a1a18',
       onErrorContainer: '#ffd9d2',
       scrimMenu: 'rgba(3, 6, 10, 0.7)',
@@ -290,13 +291,13 @@ export const PALETTES: Record<PaletteId, Palette> = {
         scrim: 'rgba(10, 14, 20, 0.5)',
         accentText: '#026da6',
         onError: '#ffffff',
-        onGoldContainer: '#8a5a00',
+        onProContainer: '#01446a',
         nowLine: '#0e1722',
       },
       statusColors: {
         okContainer: '#ddf2e2',
         warnContainer: '#fbebc7',
-        goldContainer: '#f7e7b5',
+        proContainer: '#c3e3f6',
         errorContainer: '#fbe0dd',
         onErrorContainer: '#7a1a14',
         scrimMenu: 'rgba(10, 14, 20, 0.6)',
@@ -344,13 +345,13 @@ export const PALETTES: Record<PaletteId, Palette> = {
       scrim: 'rgba(6, 9, 7, 0.6)',
       accentText: '#7ddba3',
       onError: '#06200f',
-      onGoldContainer: '#ffcf70',
+      onProContainer: '#bdf0d2',
       nowLine: '#ecf1ee',
     },
     statusColors: {
       okContainer: '#1d2a23',
       warnContainer: '#2e2412',
-      goldContainer: '#3a3018',
+      proContainer: '#214532',
       errorContainer: '#3a1a18',
       onErrorContainer: '#ffd9d2',
       scrimMenu: 'rgba(6, 9, 7, 0.7)',
@@ -394,13 +395,13 @@ export const PALETTES: Record<PaletteId, Palette> = {
         scrim: 'rgba(15, 19, 17, 0.5)',
         accentText: '#1f7452',
         onError: '#ffffff',
-        onGoldContainer: '#8a5a00',
+        onProContainer: '#0f4a32',
         nowLine: '#121815',
       },
       statusColors: {
         okContainer: '#e5e9e4',
         warnContainer: '#fbebc7',
-        goldContainer: '#f7e7b5',
+        proContainer: '#bfe3d0',
         errorContainer: '#fbe0dd',
         onErrorContainer: '#7a1a14',
         scrimMenu: 'rgba(15, 19, 17, 0.6)',

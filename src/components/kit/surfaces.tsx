@@ -76,8 +76,8 @@ const ICON_AVATAR = {
   plain: { bg: 'bg-surface-3', color: colors.text1 },
   ok: { bg: 'bg-ok-container', color: colors.ok },
   warn: { bg: 'bg-warn-container', color: colors.warn },
-  // What sits on the gold circle has a role of its own (T-087 light; T-132: in A the amber, not the warning).
-  gold: { bg: 'bg-gold-container', color: colors.onGoldContainer },
+  // Gear's "pro" avatar: the Pro chip's own pair (T-132), the accent tint and its text color in every set.
+  pro: { bg: 'bg-pro-container', color: colors.onProContainer },
   // No circle, the icon in the accent text color: the plus of an "Add" row, lined up with the avatars above it.
   bare: { bg: '', color: colors.accentText },
 } as const;
