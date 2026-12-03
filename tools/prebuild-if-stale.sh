@@ -10,7 +10,7 @@ set -eo pipefail
 cd "${PREBUILD_ROOT:-$(dirname "$0")/..}"
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 STAMP=android/.prebuild-stamp
-sources=(app.config.ts src/theme/tokens.ts package.json package-lock.json)
+sources=(app.config.ts src/theme/tokens.ts src/theme/palettes.ts package.json package-lock.json)
 for d in plugins modules assets; do [ -d "$d" ] && sources+=("$d"); done
 
 if [ ! -f "$STAMP" ]; then

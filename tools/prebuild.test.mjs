@@ -17,7 +17,14 @@ function project() {
     if (when != null) utimesSync(join(root, path), when, when);
   };
   const old = new Date(Date.now() - 3600_000);
-  for (const f of ['app.config.ts', 'src/theme/tokens.ts', 'package.json', 'package-lock.json']) put(f, old);
+  for (const f of [
+    'app.config.ts',
+    'src/theme/tokens.ts',
+    'src/theme/palettes.ts',
+    'package.json',
+    'package-lock.json',
+  ])
+    put(f, old);
   put('modules/pit-alarms/android/src/main/A.kt', old);
   put('android/.prebuild-stamp', new Date(Date.now() - 60_000));
   const run = () =>
@@ -47,7 +54,13 @@ test('regression: Gradle output under modules/*/android/build does not count as 
 });
 
 test('a changed module source, config or token file triggers a prebuild', () => {
-  for (const changed of ['modules/pit-alarms/android/src/main/A.kt', 'app.config.ts', 'src/theme/tokens.ts']) {
+  // palettes.ts holds palette A's values since T-087: app.config.ts reads the window and splash background from it.
+  for (const changed of [
+    'modules/pit-alarms/android/src/main/A.kt',
+    'app.config.ts',
+    'src/theme/tokens.ts',
+    'src/theme/palettes.ts',
+  ]) {
     const p = project();
     try {
       p.put(changed);
