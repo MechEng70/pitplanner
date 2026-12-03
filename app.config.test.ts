@@ -1,4 +1,5 @@
 import getConfig, { variantOf } from './app.config';
+import { colors } from './src/theme/tokens';
 
 // versionCode itself is tested in plugins/version.test.ts (node:test, used by tools/release.sh too).
 const build = (variant?: string, version?: string) => {
@@ -70,4 +71,18 @@ test('the dev build installs beside the release with its own ID and name', () =>
   expect(prod.android?.package).toBe('io.github.mecheng70.pitplanner');
   expect(prod.name).toBe('Pit Planner');
   expect(prod.scheme).toBe('pitplanner');
+});
+
+// T-087 (palette A dark, a preview): the launcher icon stays as it is (Jason decides later), so its background
+// is pinned to the color its art is drawn on. The app start follows the palette, so it does not flash the old
+// background before the first screen.
+test("the launcher icon keeps its own background; the app start follows the palette's bg", () => {
+  for (const variant of ['development', 'production']) {
+    const c = build(variant);
+    const splash = c.plugins?.find(p => Array.isArray(p) && p[0] === 'expo-splash-screen') as
+      [string, { backgroundColor?: string }] | undefined;
+    expect([variant, c.android?.adaptiveIcon?.backgroundColor]).toEqual([variant, '#131211']);
+    expect([variant, c.backgroundColor]).toEqual([variant, colors.bg]);
+    expect([variant, splash?.[1].backgroundColor]).toEqual([variant, colors.bg]);
+  }
 });

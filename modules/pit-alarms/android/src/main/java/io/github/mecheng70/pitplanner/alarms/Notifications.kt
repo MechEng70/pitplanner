@@ -22,6 +22,8 @@ object Notifications {
     const val CHANNEL = "steps_v2"
     private val OLD_CHANNELS = listOf("steps_v1")
     const val EXTRA_ALARM = "pitAlarmId"
+    /** The alert's accent (ARGB). Must equal colors.accent in src/theme/tokens.ts (palette A dark, T-087). */
+    internal const val ACCENT_ARGB = 0xFFF2B33D.toInt()
 
     /** The app's launcher activity. The module cannot name MainActivity: the app is generated around it. */
     fun launchIntent(ctx: Context): Intent =
@@ -81,7 +83,7 @@ object Notifications {
 
         val b = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_pit)
-            .setColor(0xFFFF8F4A.toInt())
+            .setColor(ACCENT_ARGB)
             .setContentTitle(shownTitle)
             .setContentText(shownBody)
             .setStyle(NotificationCompat.BigTextStyle().bigText(shownBody))

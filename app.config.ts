@@ -17,6 +17,11 @@ import { colors } from './src/theme/tokens.ts';
 
 const APP_ID = 'io.github.mecheng70.pitplanner';
 const BG = colors.bg;
+/**
+ * The launcher icon's background: the color its art in assets/ is drawn on (the 0.2.0 bg). Pinned, not
+ * colors.bg: the icon is not part of the palette preview (T-087); Jason decides later whether it changes.
+ */
+const ICON_BG = '#131211';
 
 /** Roboto as one Android font family: `fontFamily: 'Roboto'` + `fontWeight` picks the file (T-004). */
 const ROBOTO = '/node_modules/@expo-google-fonts/roboto';
@@ -73,7 +78,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             adaptiveIcon: {
               foregroundImage: './assets/icon-foreground.png',
               backgroundImage: './assets/icon-background.png',
-              backgroundColor: BG,
+              backgroundColor: ICON_BG,
             },
             predictiveBackGestureEnabled: false,
             // Backup stays on, limited to the user's data by explicit rules (plugins/backupRules.ts, T-035).

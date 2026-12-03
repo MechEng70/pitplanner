@@ -1,54 +1,56 @@
-// Design tokens: the one place colors, type and radii are defined (TECH-DESIGN section 8). Values come from the
-// mockup artboards (docs/mockups/source/*.dc.html) via the 0.2.0 kit, legacy/src/ui/ui.css; tokens.test.ts
-// checks they still match it. tailwind.config.js builds the NativeWind theme from this file, and the
-// React Navigation theme (src/theme/navTheme.ts) reads it too. Dark only. No imports: Tailwind loads this
-// file at build time.
+// Design tokens: the one place colors, type and radii are defined (TECH-DESIGN section 8). The colors are
+// palette A dark (Charcoal and Amber) from docs/proposals/2026-12-03-palettes.md (on main; T-087), no longer the
+// 0.2.0 kit's colors; tokens.test.ts holds a frozen copy of them and contrast.test.ts checks every text and
+// background pair. Type, line heights and radii still come from the mockup artboards via the 0.2.0 kit,
+// legacy/src/ui/ui.css, and tokens.test.ts checks they still match it. tailwind.config.js builds the NativeWind
+// theme from this file, and the React Navigation theme (src/theme/navTheme.ts) reads it too. Dark only. No
+// imports: Tailwind loads this file at build time.
 
-/** Colors, named as in ui.css (`--text-1` is `text1`). */
+/** Colors, named as in the 0.2.0 kit's ui.css (`--text-1` is `text1`). */
 export const colors = {
-  bg: '#131211',
-  bgDeep: '#0a0909',
-  surface: '#1f1d1b',
-  surface2: '#2a2725',
-  surface3: '#2e2b28',
-  fieldOpen: '#171514',
-  nav: '#1b1917',
-  outline: '#4a4541',
-  outline2: '#5a544f',
-  divider: '#3a3633',
-  text: '#f1ebe5',
-  text1: '#d8cfc7',
-  text2: '#b5aba2',
-  text3: '#8a8079',
-  accent: '#ff8f4a',
-  accentHi: '#ffb07f',
-  onAccent: '#23130a',
-  accentContainer: '#4a2e1c',
-  onAccentContainer: '#ffd3b5',
-  emberSoft: '#3a2619',
-  result: '#2b1d14',
+  bg: '#0e1012',
+  bgDeep: '#08090b',
+  surface: '#181b1f',
+  surface2: '#21252a',
+  surface3: '#272c32',
+  fieldOpen: '#121519',
+  nav: '#14171a',
+  outline: '#3d444c',
+  outline2: '#59626c',
+  divider: '#2b3036',
+  text: '#eef0f2',
+  text1: '#d4d8dd',
+  text2: '#a9b0b8',
+  text3: '#8d949c',
+  accent: '#f2b33d',
+  accentHi: '#f7c96b',
+  onAccent: '#1a1300',
+  accentContainer: '#4a3a17',
+  onAccentContainer: '#fbd98a',
+  emberSoft: '#3a2e14',
+  result: '#261f10',
   griddle: '#8ec2f0',
-  griddleContainer: '#1c2b38',
-  ok: '#9bd18b',
-  warn: '#ffd27a',
-  error: '#ff9a86',
-  scrim: 'rgba(10, 9, 9, 0.6)',
+  griddleContainer: '#172a3a',
+  ok: '#6fcf97',
+  warn: '#ff9552',
+  error: '#ff8585',
+  scrim: 'rgba(5, 6, 8, 0.6)',
 } as const;
 
 export type ColorName = keyof typeof colors;
 
 /**
- * Container colors ui.css writes as literals on the components that use them (status chips, avatars,
- * banners), not as `:root` variables. Kept apart from `colors` so `colors` stays equal to ui.css `:root`.
+ * Container colors the 0.2.0 kit's ui.css wrote as literals on the components that use them (status chips,
+ * avatars, banners), not as `:root` variables. Kept apart from `colors`, as there.
  */
 export const statusColors = {
-  okContainer: '#1f2a1c', // .avatar-ok, .status-ok
-  warnContainer: '#2e221a', // .avatar-warn, .status-warn, .banner-warn
-  goldContainer: '#3a3018', // .avatar-gold
-  errorContainer: '#3a1c18', // .status-error, .banner-error
-  onErrorContainer: '#ffd9d2', // .banner-error text
-  scrimMenu: 'rgba(10, 9, 9, 0.7)', // .scrim-menu: darker than the sheet scrim, the field shows over it
-  laneSmoke2: '#c9733f', // .seg-smoke2: a food's second smoker phase on the lane chart (wrapped)
+  okContainer: '#14291e', // .avatar-ok, .status-ok
+  warnContainer: '#33200f', // .avatar-warn, .status-warn, .banner-warn
+  goldContainer: '#3a3216', // .avatar-gold
+  errorContainer: '#3a1719', // .status-error, .banner-error
+  onErrorContainer: '#ffd9d9', // .banner-error text
+  scrimMenu: 'rgba(5, 6, 8, 0.7)', // .scrim-menu: darker than the sheet scrim, the field shows over it
+  laneSmoke2: '#b9822a', // .seg-smoke2: a food's second smoker phase on the lane chart (wrapped)
   laneHot: '#f2603f', // .seg-hot: a smoker phase well above the set temp (wings at 400F)
 } as const;
 
