@@ -1,11 +1,11 @@
-# Handoff (2026-12-03, 9:05 AM: PP HA Test 0.4.0-alpha.3 is on Jason's phone since 9:02 AM, installed over alpha.2 with its data kept, built from `efe0f9e` on `ha-0.4.0` (gated; tip `967dc53`, docs only after it); alpha.3 draws the app in palette A dark, "Charcoal and Amber", as a preview, with the three T-048 texts, the 5 s tile redraw and the oven label, and Jason's word on it that morning: "looks good"; no cook is running in PP HA Test (Jason ended the cook of 2026-12-02) and none in the Play app; three color palettes are decided for 0.4.0 (A free and the default, B and C Pro, Colors x Mode, 6 sets, the ember dropped) and all 35 tokens are mapped with contrast checked (T-087); A light has cooler neutrals; mockups 21 to 31 and a review page with 15 questions wait for Jason; the picture inventory and the plan for six sets are written (T-130, planned); the dashboard's top is drawn as bullets; left on the phone from the checklist: Disconnect and its texts, the `last_reported` line, the stale tiles; 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review, and the rest of Play waits until about 2026-12-08, in order under Waiting on Jason; the 0.3.2 stack is built and gated on local branches; nothing is merged to `main`; `main` has local commits not pushed; `tools/device/PHONE-BLOCKED` is on; T-039 held)
+# Handoff (2026-12-03, 10:35 AM: PP HA Test 0.4.0-alpha.3 is on Jason's phone since 9:02 AM, installed over alpha.2 with its data kept, built from `efe0f9e` on `ha-0.4.0` (gated; tip `967dc53`, docs only after it); alpha.3 draws the app in palette A dark, "Charcoal and Amber", as a preview, with the three T-048 texts, the 5 s tile redraw and the oven label, and Jason's word on it that morning: "looks good"; no cook is running in PP HA Test (Jason ended the cook of 2026-12-02) and none in the Play app; three color palettes are decided for 0.4.0 (A free and the default, B and C Pro, Colors x Mode, 6 sets, the ember dropped) and all 35 tokens are mapped with contrast checked (T-087); A light's cooler neutrals and A's orange warning are approved; mockups 21 to 31 and a review page wait for Jason's other answers; a second step alert does not wake the screen on Android 16.0 while an earlier one sits unanswered, it still rings, beta.3 has it too, and a 6-minute phone test waits for Jason (T-133); T-131 and T-132 are proposed; the picture inventory and the plan for six sets are written (T-130, planned); the dashboard's top is drawn as bullets; left on the phone from the checklist: Disconnect and its texts, the `last_reported` line, the stale tiles; 0.3.1-beta.3 (301303) is uploaded and saved on the closed track, not sent for review, and the rest of Play waits until about 2026-12-08, in order under Waiting on Jason; the 0.3.2 stack is built and gated on local branches; nothing is merged to `main`; `main` has local commits not pushed; `tools/device/PHONE-BLOCKED` is on; T-039 held)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** Jason: answer the mockup questions P1 to P15 (the review page); the palettes file's clash fixes; the picture questions (T-130); the rest of the cook-day checklist with a fresh cook; T-128 and T-129. Around 12-08: license testing, Data safety, content rating, then send beta.3 for review (uploaded and saved, not sent; pitplanner_pro active; 25 promo codes made).
+- **Next:** Jason: the 6-minute phone test of the second alert (T-133) and whether it holds beta.3; the mockup questions still open (the review page); the picture questions (T-130); the rest of the cook-day checklist with a fresh cook; T-128, T-129, T-131 and T-132. Around 12-08: license testing, Data safety, content rating, then send beta.3 for review (uploaded and saved, not sent; pitplanner_pro active; 25 promo codes made).
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -22,6 +22,10 @@ rest. Remove an item when it is settled.
 Anything for 0.4.0 or later goes in "Later" below. Anything with nothing for Jason to do goes under Today or
 the Next line.
 
+- **0. Before beta.3 goes for review: the second-alert finding (T-133).** On Android 16.0 a step alert does
+  not light the screen while an earlier alert sits unanswered; it still rings. beta.3 has it too. The 6-minute
+  phone test is under "Testing needed from you". Then your call: send beta.3 as it is (the reviewer's view),
+  or change something first. `docs/proposals/2026-12-03-second-alert-no-wake.md`.
 - **1. Around 2026-12-08, in Play Console, five things:**
   - **License testing:** your own account only.
   - **Data safety:** Purchase history and Diagnostics, each collected, not shared, required, for App
@@ -85,10 +89,12 @@ Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here
   track, a 1 dp edge is proposed. Still open: question 3 (icon and splash), 6 and 8 of the sizing file. Size
   now: 10 to 11 agent sessions, about 25% of a week. **Mockups to review, 15 questions (P1 to P15):**
   https://claude.ai/artifact/X6LxTn9TgKUvkGVLoccPRx (Plan, Live cook, Gear and a sheet in A dark and A light,
-  the Colors and Mode picker, the step alarm; `docs/mockups/` 21 to 31). A light is drawn twice: 22b, 24b, 26b
-  and 28b with your cooler neutrals, 22, 24, 26 and 28 the first, warm draw, kept until you approve (P13). The
-  step alarm (30, 31) is the Cook tab as an overnight alert opens it: the app has no alarm screen of its own
-  (P14, P15).
+  the Colors and Mode picker, the step alarm; `docs/mockups/` 21 to 31). Answered 2026-12-03: A light's cooler
+  neutrals (P13; the warm draws are deleted) and A's orange warning. The step alarm (30, 31) is the Cook tab
+  as an overnight alert opens it: the app has no alarm screen of its own (P14, P15).
+- **Two proposed 0.4.0 tasks (2026-12-03), yours to say yes to:** T-131, Gear says what is wrong when the
+  address answers but the live connection does not (today it reads "Connected"); T-132, the Pro chip's own
+  color (today "pro" is the warning orange).
 - **Pictures in the six sets (T-130, planned; Jason, 2026-12-03).** The website gets a palette switcher with
   0.4.0 and all its screenshots in 6 sets, from the rig; the store listing keeps A dark. Inventory and plan:
   `docs/proposals/2026-12-03-picture-inventory.md` (90 site files, 97 captures a release, about 5 agent
@@ -109,6 +115,22 @@ Every hands-on test Jason owes, kept current; remove a test when he reports it. 
 text), `- **Not yours:**`, each with sub-bullets.
 
 T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done").
+
+#### The second alert and the screen (T-133)
+
+- **Minutes:** about 6, by hand, any time of day. No adb; `tools/device/PHONE-BLOCKED` stays on.
+- **When:** before beta.3 goes for review.
+- **Do:**
+  - In the Play app or PP HA Test: Gear, Alerts, allow "Full-screen alerts" if the row shows. Gear, tap the
+    version line five times: Alarm tests ("Full screen on"). Swipe away any Pit Planner alert.
+  - Tap "Send a test alert in 10 sec", lock the phone at once. Leave the alert alone. Wait 90 seconds.
+  - Unlock, tap "Send a test alert in 10 sec" again, lock at once, and watch the screen at 10 seconds.
+  - Then swipe both alerts away and do the first step once more (the control).
+- **Judge:**
+  - The second alert: does the screen light up, or does it ring with the screen dark (what the Android 16.0
+    emulator does)? The first alert and the control should light it.
+  - Tell Claude the result and the phone's Android build number (Settings, About phone).
+- **Not yours:** the emulator runs (9, on Android 15 and 16, the release build included), the code read.
 
 #### Home Assistant on a real cook, with PP HA Test 0.4.0-alpha.3 (T-050, T-048, T-049)
 
@@ -168,7 +190,7 @@ Jason's rules for today: docs and mockups commit on `main`, code on `ha-0.4.0`; 
 - [ ] Connect shows no progress while it waits for Home Assistant (known; nothing in the pictures for it): ask Jason before adding anything (Claude)
 - [ ] Jason's word on merging the proposals branch and the 0.3.2 branches, after beta.3 is approved (Jason)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
-- Usage: 7:52 AM week 32%, 5-hour 1%; 9:04 AM week 37%, 5-hour 31%, against day 3's 60% budget: wide open all session (23 points under at the end), agents allowed.
+- Usage: 7:52 AM week 32%, 5-hour 1%; 9:04 AM week 37%, 5-hour 31%; 10:12 AM week 40%, 5-hour 51%; 10:34 AM week 42%, 5-hour 56%, against day 3's 60% budget: wide open all session, agents allowed.
 
 ### Agents
 
@@ -191,6 +213,8 @@ Running agents only, one row each. A row is removed once the agent is done and i
   - The APK: `release/pitplanner-dev-0.4.0-alpha.3.apk` in the `ha` worktree, SHA-256 `c981627b96e01bbc6cf0c16ae797048c85a8093f8c13c3b06e7568c54976ae6f`; io.github.mecheng70.pitplanner.dev, 0.4.0-alpha.3 (400003), the debug certificate (`fac61745...`, not the release key), variant cooktest, not debuggable, nothing of the Play app's in the manifest.
   - On the emulator, alpha.3 over alpha.2 beside the Play-ID app (0.3.1-beta.3): the Play app's record the same before and after (7 lines); a cook started in alpha.2 kept its 4 alarms through `adb install -r` without the app being opened (a first try was spoiled by the main session's own force-stop before the install, which clears alarms by itself; repeated cleanly); `pitplanner://`, `exp+pitplanner://` and .pitplan go to the Play-ID app and the dev build only, `pitplanner-dev://` and `exp+pitplanner-ha-test://` to the cook-test app only; Pro "On. Thank you.", version 0.4.0-alpha.3; a 302 on `/api/` and a 302 on the socket's handshake both get "Something answered at that address, but not Home Assistant. Check the address.", no token on the handshake; Rescan and Save; Disconnect and a restart leave "Not connected". Seen, as built since alpha.2: after the socket's 302 the Gear row read "Connected" (the token check on `/api/` had passed and was saved). Left on the emulator: the rehearsal cook discarded, both apps not connected.
   - On the phone, 9:00 to 9:03 AM, by adb, the block lifted for it only (off 9:00:58 to 9:01:36 and 9:02:41 to 9:02:52). Read only before: one phone, the Play app, the old `.debug` app and PP HA Test; the Play app's record 0.3.1-beta.2 (301302), installed 2026-11-11, updated 2026-11-30; PP HA Test at 0.4.0-alpha.2 with no alarm registered. The record said a cook was running with a fire alert on Sat 06:20, so Claude stopped, put the block back and asked; Jason: he had ended that cook. Then `adb install -r`: Success at 9:02:48. After: the Play app's record identical (7 lines), PP HA Test at 0.4.0-alpha.3 (400003), no alarm of either app registered (none expected). Nothing uninstalled, no data cleared, no setting changed, no reboot, the app not opened, nothing read from the Play app's data (Claude, on Jason's yes)
+- The second overnight alert that did not wake the screen: investigated, nothing fixed (T-133, `docs/proposals/2026-12-03-second-alert-no-wake.md`). Real, Android 16.0's doing: it bundles the second alert with the unanswered first and marks it silent, and the lock screen's code drops its full-screen launch (`FSI suppressed: suppressive setSilent notification`); the alert still rings. 9 emulator runs, 9:45 to 10:32 AM: on Android 16.0 the second alert stayed dark when the first was left past its minute (3 runs, the release 0.3.1-beta.3 among them) and lit the screen after Done, after a swipe, and while the first still rang (5 runs); on Android 15 with the launch build's code it lit (1 run). Two more runs were spoiled by the test script (old test alerts left in the shade) and kept apart. An Opus agent read the code at `73f82eb`, a Fable agent read Android's source; both read only. Emulators after it: the standard one as before (its temporary PIN removed, lock off, clock and the full-screen permission put back); the Android 15 one now has the dev build of `main` (it had an older dev build); the lock emulator has two test alerts of the release app left in its shade (Claude, two agents)
+- Jason's answers of 2026-12-03, recorded: A light's cooler neutrals approved, the four warm mockups and their sources deleted on his yes and the cool ones renamed to the plain numbers (README, review page); A's warning stays orange; T-131 and T-132 added as proposed 0.4.0 tasks (`c56def7`) (Claude)
 - Jason, 2026-12-03, about 9:10 AM, on the phone: "phone app 0.4.0-alpha.3 looks good." His look at A dark in the app is done; the mockup questions (P1 to P15) are still his (Jason, recorded by Claude)
 - The gate on `main` after the dashboard change (`cd3e237`): all six steps, 1234 Jest. The first run had 13 Jest timeouts while the phone install and the APK check ran beside it; rerun once with nothing else running, as the rule says: pass (Claude)
 - The dashboard's top as bullets (Jason, 2026-12-03): HANDOFF's title line is split at its top-level ";" under a dated heading, six shown and the rest folded, and the Next line also at sentence ends; an Opus agent in its own worktree (`scripts/dashboard.py`, `tools/dashboard.test.mjs` only), cherry-picked to `main` as `cd3e237` (its worktree was based on an older commit: one test-file conflict, both sides kept; 19 tests) (Claude, an Opus agent)

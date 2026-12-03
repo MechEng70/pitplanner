@@ -248,6 +248,9 @@ only, with a pasted token.
 - **T-131** Home Assistant: after a redirect on the socket, Gear says what is wrong, not "Connected" (seen
   2026-12-03 on the emulator). Why: "Connected" with no live data misleads. Proposed; his word and wording
   first.
+- **T-133** A step alert does not wake the screen while an earlier alert sits unanswered, on Android 16.0
+  (found and investigated 2026-12-03; it still rings). Why: an overnight alert should light the screen.
+  Proposed, version not set; the phone test and his decision first.
 - **T-132** The Pro chip gets its own color role (alpha.3 draws "pro" in the warning orange). Why: orange
   means a warning in palette A. Proposed; small, with T-087's role table.
 - **Risk:** the pitplanner user is not an admin. If Home Assistant refuses it any call the app needs, the

@@ -5214,3 +5214,23 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Files (when built):** `src/theme/tokens.ts` (one new token), `tailwind.config.js`,
   `src/components/kit/surfaces.tsx`, `tokens.test.ts`, `contrast.test.ts` (the pair on `goldContainer`).
 - **Size and who:** S.
+
+### T-133 A step alert does not wake the screen while an earlier alert sits unanswered (Android 16.0)
+- **Jason (Thu 2026-12-03):** investigate before 0.3.1-beta.3 goes for review; fix nothing without his word.
+- **Status:** Proposed (investigated 2026-12-03; no fix decided). Next: the phone test, by hand, about 6
+  minutes (HANDOFF, "Testing needed from you"), then his decision. Version not set.
+- **Finding:** real, and Android 16.0's doing, not the app's. A second alert that arrives while the first is
+  unanswered in the shade and past its ringing minute is bundled by Android 16.0 into an automatic group and
+  marked silent; the lock screen's code then drops its full-screen launch (`FSI suppressed: suppressive
+  setSilent notification`). It still rings for its minute. It wakes the screen as usual after Done or a swipe
+  on the first alert, and while the first is still ringing. Android 15: not affected (control run). Android 16
+  from its September 2025 update: fixed by a reading of the source, not tested. Only with full-screen alerts
+  allowed.
+- **0.3.1-beta.3: affected the same way** (shown on the release build 301303 on the Android 16.0 emulator); the
+  module's code is unchanged since beta.2. The reviewer's view: it does not need to hold beta.3.
+- **Runs, lines and the code read:** `docs/proposals/2026-12-03-second-alert-no-wake.md` (9 runs in a table,
+  the options if he wants a change, the phone test) and the two notes in the folder of the same name.
+- **Not tested:** the 10-minute repeats of an unanswered alert (by the source reading a repeat of an alert
+  still in the shade never launches full-screen, on any Android version); Android 16 from QPR1 on.
+- **Files (if a change is decided):** `modules/pit-alarms/android/.../Notifications.kt` (a group key per
+  alert) with JUnit, or more if the alarm gets a screen of its own (review page P14).
