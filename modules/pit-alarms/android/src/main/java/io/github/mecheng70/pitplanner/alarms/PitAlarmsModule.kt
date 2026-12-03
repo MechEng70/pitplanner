@@ -92,6 +92,12 @@ class PitAlarmsModule : Module() {
 
         /** The alarm volume (STREAM_ALARM) as { volume, max }, for the low-volume check at Start cook (T-105). */
         AsyncFunction<Map<String, Int>>("getAlarmVolume") { AlarmVolume.read(context).toMap() }
+
+        /** The saved color palette, "a", "b" or "c" (T-087). Synchronous: the theme reads it before it loads. */
+        Function<String>("getPalette") { AlarmStore(context).palette }
+
+        /** Save the palette (an unknown id saves "a"). Synchronous: on disk when it returns, before the reload. */
+        Function("setPalette") { id: String -> AlarmStore(context).palette = id }
     }
 
     private fun status(): Map<String, Boolean> {

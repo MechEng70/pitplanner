@@ -22,8 +22,18 @@ object Notifications {
     const val CHANNEL = "steps_v2"
     private val OLD_CHANNELS = listOf("steps_v1")
     const val EXTRA_ALARM = "pitAlarmId"
-    /** The alert's accent (ARGB). Must equal colors.accent in src/theme/tokens.ts (palette A dark, T-087). */
-    internal const val ACCENT_ARGB = 0xFFF2B33D.toInt()
+    /**
+     * The alert's accent (ARGB) by saved palette (T-087). Each must equal that set's `accent` in
+     * src/theme/palettes.ts (NotificationColorTest reads that file and checks).
+     */
+    internal val ACCENT_ARGB: Map<String, Int> = mapOf(
+        "a" to 0xFFF2B33D.toInt(),
+        "b" to 0xFF45C8F0.toInt(),
+        "c" to 0xFF7DDBA3.toInt(),
+    )
+
+    /** The saved palette's accent. An alert already in the shade keeps the color it was posted with. */
+    private fun accent(ctx: Context): Int = ACCENT_ARGB[AlarmStore(ctx).palette] ?: ACCENT_ARGB.getValue("a")
 
     /** The app's launcher activity. The module cannot name MainActivity: the app is generated around it. */
     fun launchIntent(ctx: Context): Intent =
@@ -83,7 +93,7 @@ object Notifications {
 
         val b = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_pit)
-            .setColor(ACCENT_ARGB)
+            .setColor(accent(ctx))
             .setContentTitle(shownTitle)
             .setContentText(shownBody)
             .setStyle(NotificationCompat.BigTextStyle().bigText(shownBody))

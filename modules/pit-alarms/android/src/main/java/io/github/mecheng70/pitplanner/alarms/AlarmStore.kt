@@ -70,6 +70,7 @@ class AlarmStore(context: Context) {
     companion object {
         private const val NAME = "pit_alarms"
         private const val ACTIONS = "actions"
+        private const val PALETTE = "palette"
 
         /** One lock for the action queue across every AlarmStore in the process (each receiver makes its own). */
         private val QUEUE = Any()
@@ -106,6 +107,17 @@ class AlarmStore(context: Context) {
     var quietUntil: Long
         get() = prefs.getLong("quietUntil", 0L)
         set(v) { prefs.edit().putLong("quietUntil", v).commit() }
+
+    /**
+     * The color palette picked in Gear (T-087): "a", "b" or "c". Nothing saved, or anything else, is "a", and
+     * an unknown value is written as "a". Kept here so the app reads it synchronously at start and the alert's
+     * accent follows it with the app dead. commit(): on disk before the app reloads to apply it.
+     */
+    var palette: String
+        get() = paletteId(prefs.getString(PALETTE, null))
+        set(v) { prefs.edit().putString(PALETTE, paletteId(v)).commit() }
+
+    private fun paletteId(raw: String?): String = raw?.takeIf { it == "a" || it == "b" || it == "c" } ?: "a"
 
     /*
      * Done / +15 taps from notifications, waiting for the app (T-079). Receivers add on the main thread; the
