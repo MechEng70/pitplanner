@@ -30,6 +30,8 @@ class PitAlarmsModule : Module() {
         OnCreate {
             instance = WeakReference(this@PitAlarmsModule)
             appContext.reactContext?.let(Notifications::ensureChannel)
+            // Every JavaScript start, a reload too: the window and the bars for what the theme is about to read.
+            AppScheme.jsStarted()
         }
         OnDestroy { instance = null }
 
@@ -96,14 +98,26 @@ class PitAlarmsModule : Module() {
         /** The saved color palette, "a", "b" or "c" (T-087). Synchronous: the theme reads it before it loads. */
         Function<String>("getPalette") { AlarmStore(context).palette }
 
-        /** Save the palette (an unknown id saves "a"). Synchronous: on disk when it returns, before the reload. */
-        Function("setPalette") { id: String -> AlarmStore(context).palette = id }
+        /**
+         * Save the palette (an unknown id saves "a"). Synchronous: on disk when it returns, before the reload.
+         * The window's background follows at once (AppScheme.saved).
+         */
+        Function("setPalette") { id: String ->
+            AlarmStore(context).palette = id
+            AppScheme.saved(context)
+        }
 
         /** The saved Mode, "system", "light" or "dark" (alpha.5). Synchronous: the theme reads it before it loads. */
         Function<String>("getMode") { AlarmStore(context).mode }
 
-        /** Save the Mode (an unknown value saves "system"). Synchronous: on disk when it returns, before the reload. */
-        Function("setMode") { mode: String -> AlarmStore(context).mode = mode }
+        /**
+         * Save the Mode (an unknown value saves "system"). Synchronous: on disk when it returns, before the
+         * reload. The app's night mode, the window's background and the bar icons follow at once (AppScheme.saved).
+         */
+        Function("setMode") { mode: String ->
+            AlarmStore(context).mode = mode
+            AppScheme.saved(context)
+        }
 
         /** The phone's own setting, "light" or "dark": what System resolves to (AppScheme.phone). Synchronous. */
         Function<String>("getPhoneScheme") { AppScheme.phone(context) }

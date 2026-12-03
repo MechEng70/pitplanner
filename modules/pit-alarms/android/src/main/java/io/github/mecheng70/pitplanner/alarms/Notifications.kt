@@ -23,17 +23,21 @@ object Notifications {
     private val OLD_CHANNELS = listOf("steps_v1")
     const val EXTRA_ALARM = "pitAlarmId"
     /**
-     * The alert's accent (ARGB) by saved palette (T-087). Each must equal that set's `accent` in
-     * src/theme/palettes.ts (NotificationColorTest reads that file and checks).
+     * The alert's accent (ARGB) by saved palette and scheme (T-087, alpha.5). Each must equal that set's
+     * `accent` in src/theme/palettes.ts (NotificationColorTest reads that file and checks).
      */
-    internal val ACCENT_ARGB: Map<String, Int> = mapOf(
-        "a" to 0xFFF2B33D.toInt(),
-        "b" to 0xFF45C8F0.toInt(),
-        "c" to 0xFF7DDBA3.toInt(),
+    internal val ACCENT_ARGB: Map<String, Map<String, Int>> = mapOf(
+        "a" to mapOf(AppScheme.DARK to 0xFFF2B33D.toInt(), AppScheme.LIGHT to 0xFFE9A21B.toInt()),
+        "b" to mapOf(AppScheme.DARK to 0xFF45C8F0.toInt(), AppScheme.LIGHT to 0xFF0272B0.toInt()),
+        "c" to mapOf(AppScheme.DARK to 0xFF7DDBA3.toInt(), AppScheme.LIGHT to 0xFF1F7A55.toInt()),
     )
 
-    /** The saved palette's accent. An alert already in the shade keeps the color it was posted with. */
-    private fun accent(ctx: Context): Int = ACCENT_ARGB[AlarmStore(ctx).palette] ?: ACCENT_ARGB.getValue("a")
+    /**
+     * The accent of the saved palette in the scheme the app draws now (the saved Mode; System as the phone is
+     * set when the alert is posted). An alert already in the shade keeps the color it was posted with.
+     */
+    private fun accent(ctx: Context): Int =
+        ACCENT_ARGB[AlarmStore(ctx).palette]?.get(AppScheme.resolved(ctx)) ?: ACCENT_ARGB.getValue("a").getValue(AppScheme.DARK)
 
     /** The app's launcher activity. The module cannot name MainActivity: the app is generated around it. */
     fun launchIntent(ctx: Context): Intent =

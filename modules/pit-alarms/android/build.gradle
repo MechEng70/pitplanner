@@ -23,6 +23,11 @@ android {
 }
 
 dependencies {
+  // Here on this branch for the theme only: AppScheme.kt sets the night mode on Android 11 and lower with
+  // AppCompatDelegate, and appcompat comes with React Native. The version is React Native's, as for Expo's own
+  // modules (expo, expo-file-system).
+  implementation 'com.facebook.react:react-android'
+
   testImplementation 'junit:junit:4.13.2'
   // Same Robolectric as expo-modules-core's own tests.
   testImplementation 'org.robolectric:robolectric:4.16.1'

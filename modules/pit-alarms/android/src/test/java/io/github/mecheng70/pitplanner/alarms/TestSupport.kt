@@ -7,6 +7,8 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.os.Looper
+import androidx.appcompat.app.AppCompatDelegate
+import java.io.File
 import java.time.Duration
 import org.junit.After
 import org.junit.Before
@@ -15,6 +17,27 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.shadows.ShadowAlarmManager
+
+/**
+ * One color role of each of the six sets as src/theme/palettes.ts writes it, by palette ("a", "b", "c") and
+ * scheme ("dark", "light"), as ARGB. There `PALETTES[id].colors` is the dark set and `PALETTES[id].light.colors`
+ * the light one, so a palette's block is cut at its `light: {`. The tests run from modules/pit-alarms/android.
+ */
+fun paletteColorsInTheApp(role: String): Map<String, Map<String, Int>> {
+  val ts = File("../../../src/theme/palettes.ts").readText()
+  val ids = listOf("a", "b", "c")
+  val starts = ids.associateWith { ts.indexOf("\n  $it: {") }
+  val value = Regex("""\n\s+$role: '#([0-9a-fA-F]{6})'""")
+  fun argb(part: String): Int = (0xFF000000 or value.find(part)!!.groupValues[1].toLong(16)).toInt()
+  return ids.associateWith { id ->
+    val start = starts.getValue(id)
+    check(start >= 0) { "palette $id not found in palettes.ts" }
+    val block = ts.substring(start, starts.values.filter { it > start }.minOrNull() ?: ts.length)
+    val light = block.indexOf("\n    light: {")
+    check(light > 0) { "palette $id has no light set in palettes.ts" }
+    mapOf("dark" to argb(block.substring(0, light)), "light" to argb(block.substring(light)))
+  }
+}
 
 /** Shared by the alarm tests: the app context, what AlarmManager holds, what the shade shows, the clock. */
 abstract class AlarmTestBase {
@@ -40,6 +63,9 @@ abstract class AlarmTestBase {
     RingLog.open = ::RingLog
     ringService?.destroy()
     ringService = null
+    // What the light and dark code keeps for the process (AppScheme), AppCompat's night mode with it.
+    AppScheme.reset()
+    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
   }
 
   // ---- the ring service (T-105) ----
