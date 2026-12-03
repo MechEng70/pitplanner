@@ -240,6 +240,11 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
+| alpha.5 theme | Fable | T-087: Mode read at startup, six sets applied, the System-change rule, contrast on six sets; worktree `a5-theme` | 2026-12-03 12:34 PM | | running | `src/theme/*` (not `palettes.ts`), `app/_layout.tsx`, `global.css`, `tailwind.config.js`, kit `sheet.tsx` and `menu.tsx` (the open signal only) |
+| alpha.5 native | Fable | T-087: Mode stored by pit-alarms, the app's night mode, window and splash background, bar icons, alert accent per set; on `ha-0.4.0` | 2026-12-03 12:34 PM | | running | `modules/pit-alarms/**`, `src/platform/palette.ts` and its test, `app.config.ts` and its test, `plugins/**` if needed |
+| alpha.5 kit | Opus | T-087: the kit onto the roles light needs; worktree `a5-kit` | 2026-12-03 12:34 PM | | running | `src/components/kit/**` (not `sheet.tsx`, `menu.tsx`), `src/components/ui/**`, `app/dev/kit.tsx` |
+| alpha.5 screens | Opus | T-087: the screens onto the roles light needs; worktree `a5-screens` | 2026-12-03 12:34 PM | | running | `src/screens/**` (not Gear's `GearScreen*`, `ColorsSheet*`), `src/lib/**`, `app/**` (not `_layout.tsx`, `dev/kit.tsx`) |
+| alpha.5 picker | Opus | T-087: the Mode row in the Colors picker, Gear's row line; worktree `a5-picker` | 2026-12-03 12:34 PM | | running | `src/screens/gear/GearScreen.tsx`, `ColorsSheet.tsx` and their tests |
 
 
 
