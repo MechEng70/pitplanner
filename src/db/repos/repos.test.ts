@@ -115,6 +115,42 @@ describe('settings (kv)', () => {
     expect(r.settings.draft()).toBeNull();
   });
 
+  // T-087 (Jason, 2026-12-03): after the Colors picker restarts the app, Gear opens it again, once.
+  test('reopen Colors: off when nothing is saved; on is taken once, then off', () => {
+    expect(r.settings.takeReopenColors(NOW)).toBe(false);
+    r.settings.setReopenColors(true, NOW);
+    expect(r.settings.takeReopenColors(NOW + 1)).toBe(true);
+    expect(r.settings.takeReopenColors(NOW + 2)).toBe(false);
+    expect(db.all("SELECT key FROM kv WHERE key = 'reopenColors'")).toEqual([]);
+  });
+
+  test('reopen Colors: set off again (a failed restart), it is not taken', () => {
+    r.settings.setReopenColors(true, NOW);
+    r.settings.setReopenColors(false, NOW + 1);
+    expect(r.settings.takeReopenColors(NOW + 2)).toBe(false);
+  });
+
+  test.each([
+    ['not JSON', '{'],
+    ['not true', '"yes"'],
+  ])('reopen Colors: an unreadable value (%s) is off, and it is cleared', (_name, value) => {
+    r.kv.set('reopenColors', 'x', NOW);
+    corrupt("UPDATE kv SET value = ? WHERE key = 'reopenColors'", [value]);
+    expect(r.settings.takeReopenColors(NOW + 1)).toBe(false);
+    expect(db.all("SELECT key FROM kv WHERE key = 'reopenColors'")).toEqual([]);
+  });
+
+  test('reopen Colors sits beside the UI state: an old stored UI state still loads, with or without it', () => {
+    // As saved before this change: no field for it.
+    r.kv.set('ui', { tab: 'gear', food: null }, NOW);
+    expect(r.settings.ui()).toEqual({ tab: 'gear', food: null });
+    r.settings.setReopenColors(true, NOW);
+    expect(r.settings.ui()).toEqual({ tab: 'gear', food: null });
+    r.settings.setUi({ tab: 'gear', food: null }, NOW + 1);
+    expect(r.settings.takeReopenColors(NOW + 2)).toBe(true);
+    expect(r.settings.ui()).toEqual({ tab: 'gear', food: null });
+  });
+
   test('kv remove', () => {
     r.settings.setUnits({ temp: 'C', weight: 'kg' }, NOW);
     r.kv.remove('units', NOW);

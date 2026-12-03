@@ -13,6 +13,13 @@ export interface Flags {
   rateHintShown?: boolean;
 }
 
+/**
+ * Beside `ui`: the Colors picker restarted the app to apply a choice, so Gear opens the picker again at the next
+ * start (T-087; Jason, 2026-12-03). Only `true` counts; anything else reads as off.
+ */
+const REOPEN_COLORS = 'reopenColors';
+const parseOn = (raw: unknown): true | null => (raw === true ? true : null);
+
 export const DEFAULT_UNITS: Units = { temp: 'F', weight: 'lb' };
 
 export function parseUnits(raw: unknown): Units | null {
@@ -44,6 +51,15 @@ export function settingsRepo(kv: KvRepo) {
     /** Where the user was (T-058): the tab and an open food edit. Missing or unreadable reads as the default. */
     ui: (): UiState => kv.get('ui', parseUiState) ?? DEFAULT_UI,
     setUi: (u: UiState, now: number) => kv.set('ui', u, now, parseUiState),
+    /** On just before the Colors picker's restart; off again when that restart fails. */
+    setReopenColors: (on: boolean, now: number) =>
+      on ? kv.set(REOPEN_COLORS, true, now, parseOn) : kv.remove(REOPEN_COLORS, now, parseOn),
+    /** Whether to open the picker, cleared as it is read: one start uses it, no later one. */
+    takeReopenColors(now: number): boolean {
+      const { value, corrupt } = kv.read(REOPEN_COLORS, parseOn);
+      if (value || corrupt) kv.remove(REOPEN_COLORS, now, parseOn);
+      return value === true;
+    },
   };
 }
 export type SettingsRepo = ReturnType<typeof settingsRepo>;

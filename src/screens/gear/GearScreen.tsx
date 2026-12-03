@@ -38,6 +38,7 @@ import {
   Text,
   Thermo,
   Upload,
+  useReveal,
   useSheet,
 } from '@/components/kit';
 import { buildDataFile, dataFileName, MAX_CHARS, readDataFile, type DataCheck } from '@/lib/dataFile';
@@ -136,6 +137,14 @@ export function GearScreen({
   const [scheme] = useState(() => resolveScheme(palette.savedMode(), palette.phoneScheme()));
   // The upgrade sheet over the Colors picker (the picker stays open under it).
   const [colorsUpgrade, setColorsUpgrade] = useState(false);
+  // Back from the picker's own restart (Jason, 2026-12-03): the picker is open again and the Colors row is kept
+  // in view until it closes. The flag is taken as it is read, so only this start uses it.
+  const { ui } = useStore();
+  const [reopen, setReopen] = useState(() => ui.takeReopenColors());
+  const closeColors = () => {
+    setReopen(false);
+    close();
+  };
   const close = () => setOpen(null);
   const missing = KINDS.filter(k => !gear[k]);
 
@@ -317,13 +326,15 @@ export function GearScreen({
             subtitle={`${units.temp === 'F' ? 'Fahrenheit' : 'Celsius'}, ${units.weight === 'lb' ? 'pounds' : 'kilograms'}`}
             onPress={() => setOpen('units')}
           />
-          <ListRow
-            leading={<AccentAvatar />}
-            title="Colors"
-            wrap
-            subtitle={`${PALETTES[paletteId].name}, ${MODE_WORDS[modeId]}`}
-            onPress={() => setOpen('colors')}
-          />
+          <InView on={reopen}>
+            <ListRow
+              leading={<AccentAvatar />}
+              title="Colors"
+              wrap
+              subtitle={`${PALETTES[paletteId].name}, ${MODE_WORDS[modeId]}`}
+              onPress={() => setOpen('colors')}
+            />
+          </InView>
           <ListRow
             leading={
               <IconAvatar>
@@ -361,7 +372,7 @@ export function GearScreen({
         </Sheet>
       ) : null}
       {open === 'units' ? <UnitsSheet units={units} onChange={setUnits} onClose={close} /> : null}
-      {open === 'colors' ? (
+      {open === 'colors' || reopen ? (
         <ColorsSheet
           current={paletteId}
           mode={modeId}
@@ -371,7 +382,9 @@ export function GearScreen({
           onSaved={setPaletteId}
           onModeSaved={setModeId}
           onLocked={() => setColorsUpgrade(true)}
-          onClose={close}
+          onClose={closeColors}
+          onRestart={() => ui.setReopenColors(true)}
+          onRestartFailed={() => ui.setReopenColors(false)}
         />
       ) : null}
       {typeof open === 'object' && open?.kind === 'confirm' ? (
@@ -394,6 +407,22 @@ function Heading({ label }: { label: string }) {
     <Text variant="section" tone="secondary" role="heading">
       {label}
     </Text>
+  );
+}
+
+/**
+ * The Colors row back from the picker's restart: while `on`, each time it is laid out it is scrolled into view
+ * by its measured place in the screen's scroll view (any font size; rows above it may change height as they
+ * load). A plain wrapper otherwise.
+ */
+function InView({ on, children }: { on: boolean; children: ReactNode }) {
+  const reveal = useReveal();
+  // The view reveal measures (React Native's HostInstance).
+  const ref = useRef<NonNullable<Parameters<typeof reveal>[0]>>(null);
+  return (
+    <View ref={ref} testID="colors-row" collapsable={false} onLayout={on ? () => reveal(ref.current) : undefined}>
+      {children}
+    </View>
   );
 }
 

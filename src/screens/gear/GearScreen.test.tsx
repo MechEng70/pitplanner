@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 import type { Cookers } from '../../../engine/types';
 import { SHEET_OUT_MS } from '@/components/kit/sheet';
 import { takeDebugPass } from '@/lib/debugPass';
@@ -33,6 +33,7 @@ async function show({
   mode = 'system',
   phone = 'dark',
   restart = () => new Promise<void>(() => {}),
+  use,
 }: {
   gear?: Cookers;
   handlers?: boolean;
@@ -50,8 +51,10 @@ async function show({
   phone?: Scheme;
   /** What restartApp does; left out, it never ends (the app would be gone). */
   restart?: () => Promise<void>;
+  /** The database of an earlier start, to start again over it. */
+  use?: ReturnType<typeof testRepos>['repos'];
 } = {}) {
-  const { repos } = testRepos();
+  const repos = use ?? testRepos().repos;
   repos.cookers.save(gear, NOW);
   repos.rates.setRate('brisket', 0.75, NOW);
   // Always marked as asked (T-113): a store with saved cookers that was never asked would count as one that
@@ -481,6 +484,138 @@ describe('Colors', () => {
     expect(screen.queryByText('Restarting to apply colors')).toBeNull();
     rowLine('Smoke and Sage, System');
     for (const r of sheet().getAllByRole('radio')) expect(r).toBeEnabled();
+  });
+});
+
+// Jason, 2026-12-03: a palette or Mode change restarts the app, which comes back into the picker, once.
+describe('Colors: back into the picker after its restart', () => {
+  const sheet = () => within(screen.getAllByLabelText('Colors').find(e => e.props.role === 'dialog')!);
+  const picker = () => screen.queryAllByLabelText('Colors').find(e => e.props.role === 'dialog');
+  const flag = (r: ReturnType<typeof testRepos>['repos']) => r.kv.get('reopenColors', v => v);
+  const reopen = (r: ReturnType<typeof testRepos>['repos']) => r.settings.setReopenColors(true, NOW);
+
+  type Measure = (...cb: ((...n: number[]) => void)[]) => void;
+  let scrollTo: jest.SpyInstance;
+  beforeEach(() => {
+    // No layout in Jest. The Colors row is reported below the visible part of the screen: 900 dp down the
+    // content, 120 tall, in a scroll view 500 tall whose top is 100 dp down the window.
+    const view = View.prototype as unknown as { measureInWindow: Measure; measureLayout: Measure };
+    jest.spyOn(view, 'measureLayout').mockImplementation((_rel, cb) => cb!(0, 900, 328, 120));
+    // The row and the scroll view are told apart by the row's testID.
+    jest.spyOn(view, 'measureInWindow').mockImplementation(function (this: { props?: { testID?: string } }, cb) {
+      if (this.props?.testID === 'colors-row') cb!(0, 1000, 328, 120);
+      else cb!(0, 100, 328, 500);
+    });
+    const sv = ScrollView.prototype as unknown as { getInnerViewRef: () => unknown };
+    jest.spyOn(sv, 'getInnerViewRef').mockReturnValue({});
+    scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
+    scrollTo.mockClear();
+  });
+  const laidOut = async () => {
+    await fireEvent(screen.getByTestId('colors-row'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 300, width: 328, height: 120 } },
+    });
+    await act(() => jest.advanceTimersByTime(100));
+  };
+
+  test('a palette change: the flag is on disk before the restart', async () => {
+    let at: unknown = 'not asked';
+    const { repos } = await show({
+      pro: { purchased: true },
+      restart: () => {
+        at = flag(repos);
+        return new Promise<void>(() => {});
+      },
+    });
+    expect(flag(repos)).toBeNull();
+    await fireEvent.press(row(/^Colors/));
+    await fireEvent.press(sheet().getByRole('radio', { name: /^Smoke and Sage/ }));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS));
+    expect(at).toBe(true);
+  });
+
+  test('a Mode change: the flag is on disk before the restart', async () => {
+    let at: unknown = 'not asked';
+    const { repos } = await show({
+      mode: 'system',
+      phone: 'dark',
+      restart: () => {
+        at = flag(repos);
+        return new Promise<void>(() => {});
+      },
+    });
+    await fireEvent.press(row(/^Colors/));
+    const modes = sheet()
+      .getAllByLabelText('Mode')
+      .find(e => e.props.role === 'radiogroup')!;
+    await fireEvent.press(within(modes).getByRole('radio', { name: 'Light' }));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS));
+    expect(at).toBe(true);
+  });
+
+  test('no restart (the current palette): no flag', async () => {
+    const { repos, paletteCalls } = await show({ saved: 'b', pro: { purchased: true } });
+    await fireEvent.press(row(/^Colors/));
+    await fireEvent.press(sheet().getByRole('radio', { name: /^Night and Blue Flame/ }));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS * 2));
+    expect(paletteCalls).toEqual([]);
+    expect(flag(repos)).toBeNull();
+  });
+
+  test('the restart fails: the flag is cleared', async () => {
+    const { repos, paletteCalls } = await show({
+      pro: { purchased: true },
+      restart: () => Promise.reject(new Error('no restart')),
+    });
+    await fireEvent.press(row(/^Colors/));
+    await fireEvent.press(sheet().getByRole('radio', { name: /^Smoke and Sage/ }));
+    await act(async () => jest.advanceTimersByTime(RESTART_DELAY_MS));
+    expect(paletteCalls).toEqual(['save c', 'restart']);
+    expect(flag(repos)).toBeNull();
+  });
+
+  test('started with the flag: the picker is open on the saved choice, the row scrolled into view', async () => {
+    const { repos } = await show({ saved: 'c', mode: 'light', pro: { purchased: true }, seed: reopen });
+    expect(sheet().getByRole('heading', { name: 'Colors' })).toBeOnTheScreen();
+    expect(sheet().getByRole('radio', { name: /^Smoke and Sage, current$/ })).toBeChecked();
+    const modes = sheet()
+      .getAllByLabelText('Mode')
+      .find(e => e.props.role === 'radiogroup')!;
+    expect(within(modes).getByRole('radio', { name: 'Light' })).toBeChecked();
+    // Taken as it was read.
+    expect(flag(repos)).toBeNull();
+
+    await laidOut();
+    // Scrolled by its measured place: the row's bottom (900 + 120 down the content) 16 dp above the view's.
+    expect(scrollTo).toHaveBeenCalledWith({ y: 1020 - (500 - 16), animated: true });
+  });
+
+  test('started without the flag: no picker, no scroll', async () => {
+    await show({ pro: { purchased: true } });
+    expect(picker()).toBeUndefined();
+    await laidOut();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  test('started twice after one change: only the first start opens the picker', async () => {
+    const { repos } = await show({ pro: { purchased: true }, seed: reopen });
+    expect(picker()).toBeDefined();
+    // The next start, over the same database (the first one's tree is left for the cleanup).
+    await show({ pro: { purchased: true }, use: repos });
+    expect(picker()).toBeUndefined();
+    await laidOut();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  test('closed, the picker stays closed and a later layout does not scroll', async () => {
+    await show({ pro: { purchased: true }, seed: reopen });
+    await laidOut();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    await fireEvent.press(sheet().getByRole('button', { name: 'Close' }));
+    await settle();
+    expect(picker()).toBeUndefined();
+    await laidOut();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -153,7 +153,14 @@ export interface Store {
    * Where the user is (T-058): saved on every change, read when a screen mounts. Not part of `state`: saving
    * it re-renders nothing, so it can be written on every stepper tap.
    */
-  ui: { read: () => UiState; write: (patch: Partial<UiState>) => void };
+  ui: {
+    read: () => UiState;
+    write: (patch: Partial<UiState>) => void;
+    /** T-087: on just before the Colors picker restarts the app, off when that restart fails. */
+    setReopenColors: (on: boolean) => void;
+    /** T-087: whether this start opens the Colors picker again; cleared as it is read. */
+    takeReopenColors: () => boolean;
+  };
   /** Note one of the app's own events in its log (T-065). Never throws; empty text is not logged. */
   logEvent: (kind: LogKind, text: string) => void;
   /** Every stored row, for the file "Send to developer" builds (T-065). Read only. */
@@ -414,6 +421,23 @@ export function StoreProvider({ repos, clock = Date.now, alarms, billing = NO_BI
           const old = repos.settings.ui();
           const next = { ...old, ...patch };
           if (JSON.stringify(next) !== JSON.stringify(old)) repos.settings.setUi(next, clock());
+        },
+        setReopenColors(on) {
+          try {
+            repos.settings.setReopenColors(on, clock());
+          } catch (e) {
+            // Only where the app lands after the restart is lost.
+            logEvent('error', `reopen colors not saved: ${errorText(e)}`);
+          }
+        },
+        takeReopenColors() {
+          try {
+            return repos.settings.takeReopenColors(clock());
+          } catch (e) {
+            // Not cleared, so not used: better no picker than one at every start.
+            logEvent('error', `reopen colors not read: ${errorText(e)}`);
+            return false;
+          }
         },
       },
     };

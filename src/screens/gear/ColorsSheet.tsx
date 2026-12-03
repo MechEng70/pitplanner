@@ -8,6 +8,8 @@
 // Under the tiles, Mode (alpha.5): System, Light, Dark, free for everyone. A new Mode is saved and applied
 // the same way, except when it draws the scheme already showing (the phone is dark and System becomes Dark):
 // then it is only saved, as there is nothing to apply. The sheet scrolls when it is taller than the screen.
+// Just before its restart the sheet calls `onRestart`, so the app comes back into it (Gear keeps a flag for one
+// start; Jason, 2026-12-03); a restart that fails calls `onRestartFailed`.
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Check, Field, ProTag, Segmented, Sheet, Text } from '@/components/kit';
@@ -72,6 +74,8 @@ export function ColorsSheet({
   onModeSaved,
   onLocked,
   onClose,
+  onRestart,
+  onRestartFailed,
 }: {
   /** The saved palette: the one with the check. */
   current: PaletteId;
@@ -88,6 +92,10 @@ export function ColorsSheet({
   /** A Pro palette tapped without Pro: open the upgrade sheet. */
   onLocked: () => void;
   onClose: () => void;
+  /** Just before the restart: come back into the picker after it. */
+  onRestart?: () => void;
+  /** The restart failed: do not come back into the picker at a later start. */
+  onRestartFailed?: () => void;
 }) {
   const [restarting, setRestarting] = useState(false);
   // A second tap in the same frame, before the state above has drawn.
@@ -106,7 +114,17 @@ export function ColorsSheet({
     busy.current = true;
     setRestarting(true);
     setTimeout(() => {
+      try {
+        onRestart?.();
+      } catch {
+        // The restart still applies the choice; the app only lands where it did before.
+      }
       palette.restartApp().catch(() => {
+        try {
+          onRestartFailed?.();
+        } catch {
+          // As above: at worst the picker opens once at the next start.
+        }
         busy.current = false;
         if (live.current) setRestarting(false);
       });

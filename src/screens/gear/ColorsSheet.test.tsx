@@ -56,6 +56,14 @@ async function show({
   const { palette, calls } = fakePalette(saved, restart, mode, phone);
   const onLocked = jest.fn();
   const onClose = jest.fn();
+  // The reopen flag (Gear opens the picker again after the restart), with the palette's calls in one order.
+  const all: string[] = [];
+  const service: PaletteService = {
+    ...palette,
+    savePalette: id => (all.push(`save ${id}`), palette.savePalette(id)),
+    saveMode: m => (all.push(`mode ${m}`), palette.saveMode(m)),
+    restartApp: () => (all.push('restart'), palette.restartApp()),
+  };
   function Host() {
     const [current, setCurrent] = useState<PaletteId>(saved);
     const [currentMode, setMode] = useState<ModeId>(mode);
@@ -65,16 +73,18 @@ async function show({
         mode={currentMode}
         scheme={resolveScheme(mode, phone)}
         isPro={isPro}
-        palette={palette}
+        palette={service}
         onSaved={setCurrent}
         onModeSaved={setMode}
         onLocked={onLocked}
         onClose={onClose}
+        onRestart={() => all.push('reopen on')}
+        onRestartFailed={() => all.push('reopen off')}
       />
     );
   }
   await render(<Host />);
-  return { calls, onLocked, onClose };
+  return { calls, all, onLocked, onClose };
 }
 
 const NAMES = ['Charcoal and Amber', 'Night and Blue Flame', 'Smoke and Sage'];
@@ -477,5 +487,77 @@ describe('a tap', () => {
     const line = screen.getByText(RESTARTING);
     expect(RESTARTING).toBe('Restarting to apply colors');
     expect(line.props['aria-live'] ?? line.parent?.props['aria-live']).toBe('polite');
+  });
+});
+
+// Jason, 2026-12-03: after the restart the app comes back into the picker. The sheet asks for that just before
+// it restarts (Gear keeps the flag), and only then.
+describe('reopen after the restart', () => {
+  test('a palette change: saved, then the flag, then the restart', async () => {
+    const { all } = await show({ isPro: true });
+    await fireEvent.press(tile(/^Night and Blue Flame/));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS - 1));
+    expect(all).toEqual(['save b']);
+    await act(() => jest.advanceTimersByTime(1));
+    expect(all).toEqual(['save b', 'reopen on', 'restart']);
+  });
+
+  test('a Mode change that restarts: saved, then the flag, then the restart', async () => {
+    const { all } = await show({ mode: 'system', phone: 'dark' });
+    await fireEvent.press(modeOf('Light'));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS));
+    expect(all).toEqual(['mode light', 'reopen on', 'restart']);
+  });
+
+  test('the same palette again: no flag', async () => {
+    const { all } = await show({ saved: 'a' });
+    await fireEvent.press(tile(/^Charcoal and Amber/));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS * 2));
+    expect(all).toEqual([]);
+  });
+
+  test('a Mode that draws the scheme already showing: saved, no flag', async () => {
+    const { all } = await show({ mode: 'system', phone: 'dark' });
+    await fireEvent.press(modeOf('Dark'));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS * 2));
+    expect(all).toEqual(['mode dark']);
+  });
+
+  test('free, a Pro palette: no flag', async () => {
+    const { all, onLocked } = await show();
+    await fireEvent.press(tile(/^Smoke and Sage/));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS * 2));
+    expect(onLocked).toHaveBeenCalledTimes(1);
+    expect(all).toEqual([]);
+  });
+
+  test('the restart fails: the flag is cleared again', async () => {
+    const { all } = await show({ isPro: true, restart: () => Promise.reject(new Error('no restart')) });
+    await fireEvent.press(tile(/^Smoke and Sage/));
+    await act(async () => jest.advanceTimersByTime(RESTART_DELAY_MS));
+    expect(all).toEqual(['save c', 'reopen on', 'restart', 'reopen off']);
+  });
+
+  test('the flag cannot be saved: the restart still happens', async () => {
+    const { palette, calls } = fakePalette('a');
+    await render(
+      <ColorsSheet
+        current="a"
+        mode="system"
+        scheme="dark"
+        isPro
+        palette={palette}
+        onSaved={jest.fn()}
+        onModeSaved={jest.fn()}
+        onLocked={jest.fn()}
+        onClose={jest.fn()}
+        onRestart={() => {
+          throw new Error('disk full');
+        }}
+      />,
+    );
+    await fireEvent.press(tile(/^Night and Blue Flame/));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS));
+    expect(calls).toEqual(['save b', 'restart']);
   });
 });
