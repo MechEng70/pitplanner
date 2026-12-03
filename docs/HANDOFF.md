@@ -5,7 +5,7 @@ Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** Jason: the rest of the cook-day checklist with PP HA Test 0.4.0-alpha.2 (Disconnect, the last_reported line, the stale tiles; a cook is running in it, none in the Play app), T-128 and T-129, and the light theme questions. Around 12-08: license testing, Data safety, content rating, then send beta.3 for review (uploaded and saved, not sent; pitplanner_pro active; 25 promo codes made).
+- **Next:** Jason: look at A dark in PP HA Test 0.4.0-alpha.3 and at the A dark, A light and picker mockups; the palettes file's fixes; the rest of the cook-day checklist (Disconnect, the last_reported line, the stale tiles; a cook is running in PP HA Test, none in the Play app), T-128 and T-129. Around 12-08: license testing, Data safety, content rating, then send beta.3 for review (uploaded and saved, not sent; pitplanner_pro active; 25 promo codes made).
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -67,11 +67,6 @@ Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here
 - **Fish (sources question 5 first).**
 - **Wings on a smoker under 400F: the options.**
 - **T-083: bacon regular or thick cut; potato size, foil or bare.**
-- **The next 0.4.0 build, after cook day (Jason, 2026-12-02; no alpha.3 before it):** (a) Live cook's tiles
-  redraw every 5 s instead of every 1 s; (b) three T-048 texts change: the confirm's line 1 to "Removes the
-  address, token and sensors from this phone. Live temps stop; the cook keeps its alerts. Your cook history
-  stays.", line 2 to "Then delete the token in Home Assistant yourself.", and "the remembered probes" to "your
-  last probe picks" in every "Still on this phone" variant. Tests first, gate, on `ha-0.4.0`.
 - **Change a food's probe during a cook (T-128, proposed).** Today only at Start cook; ending the cook was the
   only way. The reviewer recommends 0.4.0: tap a food's tile on Live cook to pick another probe or None. A
   mockup first. Yours to decide.
@@ -81,11 +76,17 @@ Shown folded under Waiting on Jason on the dashboard, with a count. Nothing here
   ANY failed read of the secure store, so one failed read still ends in the leftovers being cleared at the
   next start (that start reads clean and finds neither). Delete only on the "key lost" error and keep
   everything on other errors? Noted under T-045 in TASKS on `ha-0.4.0`.
-- **Light theme (T-087): in 0.4.0, with Home Assistant (Jason, 2026-12-02).** Free. Your answers: it follows
-  the phone, plus a System / Light / Dark choice in Gear; the full-screen alarm follows the theme; the guide
-  and store pictures stay dark only; mockups for 4 screens first (Plan, Cook, Gear, a sheet). Open: questions
-  3, 6, 7 and 8, with the reviewer's recommendations proposed, not confirmed, in
-  `docs/proposals/2026-12-02-light-theme-sizing.md`, "Answers".
+- **Light mode and the three palettes (T-087): in 0.4.0 (Jason, 2026-12-02 and 2026-12-03).** A "Charcoal and
+  Amber" (default, free), B "Night and Blue Flame" and C "Smoke and Sage" (Pro); Colors x Mode in Gear, 6 sets;
+  today's brown-black and orange is dropped. For you, in `docs/proposals/2026-12-03-palettes.md`: (1) in A the
+  warning is orange, because A's accent is amber (close to the dropped ember, for warnings only: yours to
+  reverse); (2) in B the griddle is violet; (3) in C one green is both accent and "all good", told apart by
+  form; (4) five of your light values got a passing shade; (5) A light's amber bars are under 3:1 on the
+  track, a 1 dp edge is proposed. Still open: question 3 (icon and splash), 6 and 8 of the sizing file. Size
+  now: 10 to 11 agent sessions, about 25% of a week.
+- **Pictures in the six sets (T-130, planned; Jason, 2026-12-03).** The website gets a palette switcher with
+  0.4.0 and all its screenshots in 6 sets, from the rig; the store listing keeps A dark; the guide keeps A
+  dark, yours to confirm. Inventory and plan: `docs/proposals/2026-12-03-picture-inventory.md`.
 - **Custom colors (T-127): Pro, after 0.4.0 (Jason, 2026-12-02).** The user can change any app color. Not
   started.
 - **Your testers' exact smoker models for the catalog.**
@@ -140,22 +141,24 @@ T-105's phone check was reported on 2026-11-30 (TASKS T-105, "Phone check done")
 - **Not yours:** the fake states, the upgrade from beta.2, a clean install and the locked reboot: done on
   the emulators, all pass.
 
-### Today (2026-12-02)
+### Today (2026-12-03)
 
 In order. `[x]` done, `[ ]` to do. A list with an older date shows as nothing for today. What was finished today
-is listed once, further down, under "Done on 2026-12-02" (Jason, 2026-12-01: finished items leave this list).
+is listed once, further down, under "Done on 2026-12-03" (Jason, 2026-12-01: finished items leave this list).
 
-Jason's rules for today: work on `ha-0.4.0` only; one Opus agent at a time, within the throttle; nothing merges to `main`, nothing pushed, no tags, no GitHub releases, no Play Console; `tools/device/PHONE-BLOCKED` stays on; no real Home Assistant host names; no emulator while an agent builds; a Jest timeout is rerun once before it counts.
+Jason's rules for today: docs and mockups commit on `main`, code on `ha-0.4.0`; nothing pushed, no tags, no GitHub releases, no Play Console; `tools/device/PHONE-BLOCKED` is lifted for the alpha.3 install only and goes back on right after (his yes, 2026-12-03: `adb install -r` over alpha.2, nothing else on the phone); `~/Documents/git/pitplanner-site` is read only; a Jest timeout is rerun once before it counts.
 
-- [ ] **A cook is running in PP HA Test on Jason's phone** (started in his session of 2026-12-02, 9:34 to about 9:45 AM; its fire alert: Sat 06:20). No cook in the Play app at the same time: every alert would ring twice. This replaces the earlier line "no cook in PP HA Test until cook day". The app is still connected to his Home Assistant with the session's token (Disconnect, steps 6 and 14, is not done yet). The old `.debug` app's removal is his own tap. `tools/device/PHONE-BLOCKED` is on (Jason)
-- [ ] Still to do on the phone, from the checklist (`docs/proposals/2026-12-01-cook-day-checklist.md` on `ha-0.4.0`): steps 6 and 14 (Disconnect and its texts), step 13 (the `last_reported` line), steps 10 and 12 (stale tiles; step 12 now starts with the probe in its charger dock or case) (Jason)
-- [ ] For Jason to decide, both proposed, not started (TASKS on `ha-0.4.0`): T-128, change a food's probe during a cook (the reviewer recommends 0.4.0: tap a food's tile on Live cook to pick another probe or None; a mockup first); T-129, a quiet note on the pit tile when the smoker's set temp differs from the plan's (seen: set 180F, plan 225F; later, a mockup first) (Jason)
-- [ ] Light theme: his answers to questions 3, 6, 7 and 8 of `docs/proposals/2026-12-02-light-theme-sizing.md` (the reviewer's recommendations are in its "Answers" part, proposed, not confirmed); then the 4 light mockups: Plan, Cook, Gear and a sheet (Jason, then Claude)
-- [ ] Still to see against the real Home Assistant, on cook day: how a Chef iQ probe out of range shows up and how fast it goes unavailable; whether state messages carry `last_reported`; ping, unsubscribe and compressed events with the non-admin token; the real registry keys. Jason's look at the texts that were not decided (connect sheet 15, found screens 9): he saw both screens live, pictures in `tools/device/out/ha-emulator-2026-12-01/` (Jason)
+- [ ] **A cook is running in PP HA Test on Jason's phone** (started 2026-12-02; its fire alert: Sat 06:20). No cook in the Play app at the same time. The app is still connected to his Home Assistant (Disconnect, steps 6 and 14, is not done yet). The old `.debug` app's removal is his own tap (Jason)
+- [ ] PP HA Test 0.4.0-alpha.3 on `ha-0.4.0`: A dark as a preview (token values only), the notification accent, the oven bar's label, the 5 s tile redraw, the three T-048 texts, the host-name check allowing the cook-test app ID; then the gate, the emulator pictures, the build and the install over alpha.2 with the Sat 06:20 alarm checked before and after (an Opus agent, then Claude)
+- [ ] Mockups in `docs/mockups/`: Plan, Cook, Gear and a sheet in A dark and A light, the Gear Colors and Mode picker in A dark with B and C Pro-tagged, and one review page (Claude)
+- [ ] The picture inventory and plan, `docs/proposals/2026-12-03-picture-inventory.md` (T-130): a read-only Sonnet agent counts both repos, the main session writes it (Claude)
+- [ ] Still to do on the phone, from the checklist (`docs/proposals/2026-12-01-cook-day-checklist.md` on `ha-0.4.0`): steps 6 and 14 (Disconnect and its texts), step 13 (the `last_reported` line), steps 10 and 12 (stale tiles; step 12 starts with the probe in its charger dock or case) (Jason)
+- [ ] For Jason to decide, both proposed, not started (TASKS on `ha-0.4.0`): T-128, change a food's probe during a cook; T-129, a quiet note on the pit tile when the smoker's set temp differs from the plan's (Jason)
+- [ ] Still to see against the real Home Assistant, on cook day: how a Chef iQ probe out of range shows up and how fast it goes unavailable; whether state messages carry `last_reported`; ping, unsubscribe and compressed events with the non-admin token; the real registry keys (Jason)
 - [ ] Connect shows no progress while it waits for Home Assistant (known; nothing in the pictures for it): ask Jason before adding anything (Claude)
 - [ ] Jason's word on merging the proposals branch and the 0.3.2 branches, after beta.3 is approved (Jason)
 - [ ] T-039 (remove `legacy/`): held, date to be set (Jason sets the date)
-- Usage: 8:02 AM week 26%, 5-hour 1%; 9:20 AM week 29%, 5-hour 18%, against day 2's 40% budget: normal all session.
+- Usage: 7:52 AM week 32%, 5-hour 1%, against day 3's 60% budget: wide open (28 points under), agents allowed.
 
 ### Agents
 
@@ -163,6 +166,16 @@ Running agents only, one row each. A row is removed once the agent is done and i
 
 | Agent | Model | Task | Started | Ended | Status | Files |
 |---|---|---|---|---|---|---|
+| alpha.3 code | Opus | T-087 A dark preview, T-048 texts, T-050 redraw, host check, on `ha-0.4.0` | 2026-12-03 7:58 AM | | running | `src/theme/tokens.ts`, `tokens.test.ts`, `contrast.ts` (new), `contrast.test.ts` (new), `app.config.ts`, `app.config.test.ts`, `Notifications.kt` and one JUnit file, `Lanes.tsx`, `Lanes.test.tsx`, `ProbeTiles.tsx`, `ProbeTiles.test.tsx`, `connectText.ts`, `connectText.test.ts`, `HaConnected.tsx`, `HaConnected.test.tsx`, `tools/haHosts.mjs`, `tools/haHosts.test.mjs` |
+| picture count | Sonnet | T-130 inventory, read only, both repos | 2026-12-03 8:01 AM | | running | none (writes its result outside the repos) |
+
+
+## Added Thursday 2026-12-03
+
+**Done on 2026-12-03:**
+
+- Jason's decisions on the color palettes (2026-12-03), recorded in T-087, the sizing file's "Answers", ROADMAP and Later above: three palettes (A "Charcoal and Amber" free and the default, B "Night and Blue Flame" and C "Smoke and Sage" Pro), Colors x Mode, 6 sets, the ember dropped. `docs/proposals/2026-12-03-palettes.md` maps all 35 tokens to the six sets, proposes the roles he left open (timeline bars, warning, error, scrims) and checks 66 text pairs a set at 4.5:1: 0 under in all six after five of his light values got a passing shade (A light ok; B light accent text and ok; C light accent text and ok, which are one value); today's palette has 4 under (tertiary text on three surfaces, the oven bar's label at 2.41:1). Clashes solved: B's griddle is violet; C's one green is told apart by form; found: A's amber accent against the amber warning (orange in A). Size now: 10 to 11 agent sessions (range 9 to 14), about 25% of a week (Claude)
+- Jason's decisions on pictures (2026-12-03), recorded in T-087, the sizing's answer 4, ROADMAP and the new T-130 (Planned): the website shows all 6 sets with 0.4.0, the store listing and the guide keep A dark (the guide: his to confirm), shipped pictures come from the rig, never recolored (Claude)
 
 
 ## Added Wednesday 2026-12-02

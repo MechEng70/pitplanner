@@ -4,9 +4,36 @@ Read-only count of what a light mode touches. Light follows the phone, is free, 
 Assistant (T-087). Custom colors (Pro) come later. All counts are from `main` unless a branch is named. The
 commands are at the end.
 
-## Answers (Jason, 2026-12-02)
+## Answers (Jason, 2026-12-02 and 2026-12-03)
 
 The numbers below are to section 9's questions.
+
+Added 2026-12-03 (his decisions; the values, the mapping of all 35 tokens, the clashes and the contrast are in
+`docs/proposals/2026-12-03-palettes.md`):
+
+- **7. Palette: three palettes, not one.** A "Charcoal and Amber" (the new default, free), B "Night and Blue
+  Flame" (Pro), C "Smoke and Sage" (Pro). Today's brown-black and soft orange is dropped, not kept as an
+  option, so the site's light palette is not the direction. The recommendation under 7 below is replaced: a
+  separate `accentText` role is the darker accent for text in light; filled buttons keep `accent`.
+- **1, extended. The setting is Colors (A, B, C) x Mode (System, Light, Dark): 6 color sets.** The picker is
+  swatch tiles with a mini preview, not a plain drop-down; B and C show a Pro tag for free users.
+- **4, replaced. Pictures.** With 0.4.0 the website gets a palette switcher (A, B, C) next to its light and
+  dark switch; its own colors and all its screenshots change with it, in all 6 sets, not before 0.4.0 ships.
+  The store listing keeps A dark (Play shows one set). The user guide in the repo keeps A dark (his to
+  confirm). Shipped pictures come from the rig, never from recolored screenshots: anti-aliased edges and
+  semi-transparent layers do not map, one dark color plays two roles in light mode, and dark to light is an
+  inversion. Task 10 of section 8 is no longer 0 pictures: the inventory and the capture plan are
+  `docs/proposals/2026-12-03-picture-inventory.md` (T-130).
+- **Custom colors (T-127)** stay Pro and later, on the same roles.
+- **Size, with 6 sets and the Kotlin side:** about 10 to 11 agent sessions for the code (range 9 to 14), about
+  25% of a week's usage (range 20 to 32%). Was 8 to 9 sessions (range 8 to 12) and about 20%. Added: the role
+  table and the contrast test hold 6 sets (+0.5); the picker with swatch tiles, Pro tags, the way to Pro and
+  the fall back to A when Pro is off (+1, in place of the plain row); the notification accent follows the
+  chosen set, kept in the alarm module's own store because an alert is built while the app is not running,
+  with JUnit (+0.5 to 1); the window background and the bar icons follow the set at run time (+0.5); done
+  already with the A dark preview in 0.4.0-alpha.3: the A dark values and the pure contrast function (-0.5).
+  The pictures are sized apart, in the picture inventory.
+- **Still open:** 3 (icon and splash; the A dark preview leaves the icon alone), 6, 8.
 
 Answered:
 
@@ -15,7 +42,8 @@ Answered:
   kept with the other settings.
 - **2. The full-screen alarm follows the theme.** Not always dark. No screen-level override.
 - **4. The guide and the store pictures stay dark only.** Task 10 is 0 pictures. Not said: the site's 15 rig
-  pictures, and how many store screenshots there are.
+  pictures, and how many store screenshots there are. **Replaced on 2026-12-03, above:** the site shows all 6
+  sets, the store and the guide keep A dark.
 - **5. Mockups for 4 screens first, in light: Plan, Cook, Gear and a sheet.** Not all 20.
 
 Not answered yet. The reviewer's recommendations, **proposed, not confirmed**:
@@ -23,11 +51,13 @@ Not answered yet. The reviewer's recommendations, **proposed, not confirmed**:
 - **3. Icon and splash:** keep the icon; the splash follows the theme only if that is cheap.
 - **6. Splitting the shared roles:** no visible change in dark.
 - **7. Palette:** text accents use a darker orange where the 4.5:1 contrast test needs it; filled buttons may
-  keep the ember.
+  keep the ember. **Answered on 2026-12-03, above:** three palettes, the ember is dropped.
 - **8. Timing:** start after 0.3.2 merges and after the 4 mockups are answered.
 
-What the answers do to section 8: the code is tasks 1 to 6, 8 and 11, about 8 to 9 agent sessions (range 8 to
-12); the mockups are 4 screens, not 20; the pictures are 0. The usage estimate stays at about 20% of a week.
+What the answers of 2026-12-02 did to section 8: the code is tasks 1 to 6, 8 and 11, about 8 to 9 agent
+sessions (range 8 to 12); the mockups are 4 screens, not 20; the pictures are 0. The usage estimate stays at
+about 20% of a week. With the answers of 2026-12-03: 10 to 11 sessions (range 9 to 14), about 25% of a week,
+and the pictures are their own job (T-130).
 
 Headline:
 

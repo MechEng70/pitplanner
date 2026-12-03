@@ -234,10 +234,17 @@ only, with a pasted token.
   T-049, T-020 (done). Jason's device tests.
 - **T-087** Light theme that follows your phone (Jason, 2026-12-02: free, it follows the phone's light or dark
   setting, and it ships in 0.4.0 with Home Assistant; until then it was "after 0.4.0, as its own small
-  release"). With a System / Light / Dark choice in Gear; the full-screen alarm follows the theme; the guide
-  and store pictures stay dark (his answers, 2026-12-02). Why: the app is dark only. Blocked on: light mockups
-  of 4 screens (Plan, Cook, Gear, a sheet) and his OK. Sizing and answers:
-  `docs/proposals/2026-12-02-light-theme-sizing.md`.
+  release"). With a System / Light / Dark choice in Gear; the full-screen alarm follows the theme (his answers,
+  2026-12-02). Three color palettes with it (Jason, 2026-12-03): A "Charcoal and Amber" (the new default,
+  free), B "Night and Blue Flame" and C "Smoke and Sage" (Pro); today's brown-black and orange is dropped; the
+  store listing and the guide keep A dark, the website shows all 6 sets with 0.4.0 (T-130). Why: the app is
+  dark only. Blocked on: his OK on the A dark and A light mockups and the picker (2026-12-03). Sizing and
+  answers: `docs/proposals/2026-12-02-light-theme-sizing.md`; the palettes:
+  `docs/proposals/2026-12-03-palettes.md`. About 10 to 11 agent sessions, 25% of a week.
+- **T-130** Pictures in the six color sets (Jason, 2026-12-03): the website gets a palette switcher with
+  0.4.0 and shows its screenshots in all 6 sets, shot by the rig, never recolored; the store listing and the
+  guide keep A dark. Why: B and C are Pro and should be seen before buying. Blocked on: T-087. Planned;
+  inventory and plan: `docs/proposals/2026-12-03-picture-inventory.md`.
 - **Risk:** the pitplanner user is not an admin. If Home Assistant refuses it any call the app needs, the
   design changes before code is written. Step 0 finds this out.
 - **Risk:** the token is a long-lived secret on the phone. It must stay in secure storage and out of backups

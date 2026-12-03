@@ -4160,6 +4160,27 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
 - **Real phone:** yes, for the phone check SPEC names (above); the rig tests themselves are emulator only.
 
 ### T-087 Light theme, with a setting that follows the phone
+- **Jason (Thu 2026-12-03): three color palettes, part of this task.** A "Charcoal and Amber" (the new
+  default, free), B "Night and Blue Flame" (Pro), C "Smoke and Sage" (Pro), picked in Gear. Today's brown-black
+  and soft orange is dropped, not kept as an option (it reads as Anthropic's look). The setting is Colors (A,
+  B, C) x Mode (System, Light, Dark): 6 color sets. The picker is swatch tiles with a mini preview, not a plain
+  drop-down; B and C show a Pro tag for free users. Custom colors (T-127) stay Pro and later, on the same
+  roles. His proposal values per role, every one of the 35 tokens in the six sets, the roles he left open
+  (timeline bars, warning, error, scrims), the clashes and their fixes and the contrast of every text role:
+  `docs/proposals/2026-12-03-palettes.md`. The contrast test decides the final shades.
+- **Pictures (Jason, 2026-12-03; this replaces answer 4 below, "the guide and the store pictures stay dark
+  only"):** with 0.4.0 the website gets a palette switcher (A, B, C) next to its light and dark switch, and
+  its own colors and all its screenshots change with it, in all 6 sets; not before 0.4.0 ships (B and C are
+  Pro). The store listing keeps A dark (Play shows one set). The user guide in the repo keeps A dark (his to
+  confirm). Shipped pictures come from the rig, never from recolored screenshots. The inventory and the plan:
+  T-130.
+- **A dark as a preview, ahead of the task (2026-12-03):** PP HA Test 0.4.0-alpha.3 on `ha-0.4.0` draws the app
+  in A dark by changing the values of `src/theme/tokens.ts` only: no light mode, no picker, no switching. The
+  notification accent in Kotlin is A's accent. The launcher icon is left as it is (open, question 3).
+- **Size with the palettes (2026-12-03):** about 10 to 11 agent sessions for the code (range 9 to 14), about
+  25% of a week's usage (range 20 to 32%); was 8 to 9 sessions and 20%. What was added: 6 sets in the role
+  table and the contrast test, the picker with Pro tags, the notification accent following the chosen set
+  from Kotlin's own store, the window and bar colors at run time. The palettes file, section 7.
 - **Jason (Wed 2026-12-02): light mode is free, follows the phone's light or dark setting, and ships in 0.4.0
   with Home Assistant.** It moves from Later ("after 0.4.0, as its own small release") to 0.4.0. Custom colors
   are Pro and come later (T-127). The job is sized again in `docs/proposals/2026-12-02-light-theme-sizing.md`
@@ -4172,8 +4193,9 @@ Plan: `docs/HA-INTEGRATION.md` (Phase 0 done: `docs/ha-entities.md`).
   accents use a darker orange where the 4.5:1 contrast test needs it, filled buttons may keep the ember; (8)
   start after 0.3.2 merges and after the 4 mockups are answered. The choice's labels: item 4 below was drafted
   as "Follow the phone, Dark, Light"; his words today are "System / Light / Dark"; the Gear mockup settles it.
-- **Status:** todo, 0.4.0 (Jason, 2026-12-02). Next: the 4 light mockups (Plan, Cook, Gear, a sheet) for his
-  OK; no code before that, and not before 0.3.2 merges (proposed). Was: backlog, not before 0.4.0 ships.
+- **Status:** todo, 0.4.0 (Jason, 2026-12-02). Next: his OK on the A dark and A light mockups and the picker
+  (2026-12-03), and on the palettes file's fixes; no code beyond the A dark preview before that, and not before
+  0.3.2 merges (proposed). Was: backlog, not before 0.4.0 ships.
 - **Jason (Wed 2026-11-18): backlog, mockups first.** Asked as a report only; nothing built.
 - **Version, decided by Jason the same evening: "after 0.4.0, as its own small release."**
 - **What the code looks like today (counted 2026-11-18, tests left out):** the colours are in one shared
@@ -5103,3 +5125,17 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   contrast guard; whether the choices travel in Export my data; the notification and alarm screen colors.
 - **Numbering:** T-123 to T-126 are taken on local branches (the 0.3.2 stack and `proposals-2026-12-01`).
 - **Size and who:** not sized.
+
+### T-130 Pictures in the six color sets: the inventory, the rig's capture run and the website's palette switcher
+- **Jason (Thu 2026-12-03):** with 0.4.0 the website gets a palette switcher (A, B, C) next to its light and
+  dark switch. The site's own colors and all its screenshots change with it: all 6 sets (A, B, C x light,
+  dark). Not before 0.4.0 ships (B and C are Pro). The store listing keeps A dark (Play shows one set). The
+  user guide in the repo keeps A dark (his to confirm). This replaces "guide, store and site pictures dark
+  only" (T-087, the sizing's answer 4).
+- **Rule (Jason):** shipped pictures come from the rig, never by recoloring screenshots. Why: anti-aliased
+  edges and semi-transparent layers do not map, one dark color plays two roles in light mode, and dark to
+  light is an inversion.
+- **Status:** Planned, 0.4.0. The inventory and the plan are being written (2026-12-03):
+  `docs/proposals/2026-12-03-picture-inventory.md`. Blocked on: T-087 (light mode and the palettes built in
+  the app).
+- **Numbering:** T-128 and T-129 are taken on `ha-0.4.0`.
