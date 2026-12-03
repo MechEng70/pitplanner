@@ -1,11 +1,32 @@
 // Colors: palette A dark (docs/proposals/2026-12-03-palettes.md, T-087), frozen below so a changed, added or
-// missing token fails. Type, line heights and radii must still equal the 0.2.0 kit's values
-// (legacy/src/ui/ui.css). When legacy/ is deleted (T-039), move those expectations to a frozen copy first.
-import { readFileSync } from 'node:fs';
+// missing token fails. A is the default; applyPalette points the tokens at B or C (the saved choice, applied
+// once at startup by boot.ts), and every Tailwind color class is a CSS variable of the chosen palette. Type,
+// line heights and radii must still equal the 0.2.0 kit's values (legacy/src/ui/ui.css). When legacy/ is
+// deleted (T-039), move those expectations to a frozen copy first.
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import tailwindConfig from '../../tailwind.config.js';
 import { withAlpha } from './color';
-import { chipHintSize, colors, lineHeightRatio, radii, relaxedLineHeightRatio, statusColors, type } from './tokens';
+import { PALETTE_IDS, PALETTES, parsePaletteId } from './palettes';
+import { cssVar, paletteVars, type TokenName } from './paletteVars';
+import {
+  applyPalette,
+  chipHintSize,
+  colors,
+  currentPalette,
+  lineHeightRatio,
+  radii,
+  relaxedLineHeightRatio,
+  statusColors,
+  type,
+} from './tokens';
+
+const ROOT = join(__dirname, '../..');
+/** Every token name: the 27 of `colors` and the 8 of `statusColors`. */
+const TOKENS = [...Object.keys(PALETTES.a.colors), ...Object.keys(PALETTES.a.statusColors)] as TokenName[];
+
+// Other tests in this file read the tokens as palette A.
+afterEach(() => applyPalette('a'));
 
 const css = readFileSync(join(__dirname, '../../legacy/src/ui/ui.css'), 'utf8');
 /** The declarations of the first rule whose selector is exactly `selector`. */
@@ -64,8 +85,47 @@ const A_DARK_STATUS = {
 };
 
 test('every color token is palette A dark, with the same names and nothing extra', () => {
+  expect(currentPalette()).toBe('a');
   expect(Object.keys(colors).sort()).toEqual(Object.keys(A_DARK_COLORS).sort());
   expect(colors).toEqual(A_DARK_COLORS);
+});
+
+test.each(['b', 'c'] as const)('applyPalette(%s) makes every token that palette, and A brings A back', id => {
+  // Modules that imported `colors` before the change hold these same two objects, so they follow it.
+  const [sameColors, sameStatus] = [colors, statusColors];
+  applyPalette(id);
+  expect(currentPalette()).toBe(id);
+  expect(colors).toEqual(PALETTES[id].colors);
+  expect(statusColors).toEqual(PALETTES[id].statusColors);
+  expect(colors).not.toEqual(A_DARK_COLORS);
+  expect(colors).toBe(sameColors);
+  expect(statusColors).toBe(sameStatus);
+  applyPalette('a');
+  expect(currentPalette()).toBe('a');
+  expect(colors).toEqual(A_DARK_COLORS);
+  expect(statusColors).toEqual(A_DARK_STATUS);
+});
+
+test('applying a palette never changes the palette data', () => {
+  const before = JSON.stringify(PALETTES);
+  for (const id of PALETTE_IDS) applyPalette(id);
+  applyPalette('a');
+  expect(JSON.stringify(PALETTES)).toBe(before);
+  expect(PALETTES.a.colors).toEqual(A_DARK_COLORS);
+  expect(PALETTES.a.statusColors).toEqual(A_DARK_STATUS);
+});
+
+test('a saved choice that is not a palette is A', () => {
+  expect(PALETTE_IDS.map(id => parsePaletteId(id))).toEqual(['a', 'b', 'c']);
+  expect(['d', 'A', '', 'light', undefined, null, 1, {}].map(raw => parsePaletteId(raw))).toEqual(Array(8).fill('a'));
+  expect(parsePaletteId('toString')).toBe('a');
+});
+
+test('every palette has the same token names as A', () => {
+  for (const id of PALETTE_IDS) {
+    expect([id, Object.keys(PALETTES[id].colors)]).toEqual([id, Object.keys(A_DARK_COLORS)]);
+    expect([id, Object.keys(PALETTES[id].statusColors)]).toEqual([id, Object.keys(A_DARK_STATUS)]);
+  }
 });
 
 test('the type scale matches the ui.css .t-* classes (size, weight, line height)', () => {
@@ -101,16 +161,66 @@ test('radii match the ui.css components they are named for', () => {
   expect(`${radii.primary}px`).toBe(r('.btn-primary'));
 });
 
-test('the Tailwind theme exposes every token color (incl. status containers), and only token colors', () => {
+test('every token has its own CSS variable, named for it', () => {
+  expect(cssVar('bg')).toBe('--pp-bg');
+  expect(cssVar('bgDeep')).toBe('--pp-bg-deep');
+  expect(cssVar('surface2')).toBe('--pp-surface2');
+  expect(cssVar('onAccentContainer')).toBe('--pp-on-accent-container');
+  expect(cssVar('laneSmoke2')).toBe('--pp-lane-smoke2');
+  expect(TOKENS.length).toBe(35);
+  expect(new Set(TOKENS.map(cssVar)).size).toBe(35);
+});
+
+test.each(PALETTE_IDS)("paletteVars(%s) gives every variable that palette's value, and nothing else", id => {
+  const all = { ...PALETTES[id].colors, ...PALETTES[id].statusColors };
+  const vars = paletteVars(id);
+  expect(Object.keys(vars).sort()).toEqual(TOKENS.map(cssVar).sort());
+  for (const token of TOKENS) expect([token, vars[cssVar(token)]]).toEqual([token, all[token]]);
+});
+
+test("the Tailwind theme has a color class for every token, each the token's variable, and no other color", () => {
   const theme = tailwindConfig.theme as { colors: object; fontSize: object };
   const flat = (o: object): string[] =>
     Object.values(o).flatMap(v => (typeof v === 'string' ? [v] : flat(v as object)));
   const themeColors = new Set(flat(theme.colors));
   themeColors.delete('transparent');
-  const tokenColors = new Set<string>([...Object.values(colors), ...Object.values(statusColors)]);
+  // A variable, never a value: a class follows the palette chosen at startup (app/_layout.tsx sets them).
+  const tokenColors = new Set(TOKENS.map(token => `var(${cssVar(token)})`));
   expect([...tokenColors].filter(c => !themeColors.has(c))).toEqual([]);
   expect([...themeColors].filter(c => !tokenColors.has(c))).toEqual([]);
   expect(Object.keys(theme.fontSize).sort()).toEqual(Object.keys(type).sort());
+});
+
+test("global.css gives every variable palette A's value at :root, and no other variable", () => {
+  const globalCss = readFileSync(join(ROOT, 'global.css'), 'utf8');
+  const blocks = [...globalCss.matchAll(/:root\s*\{([^}]*)\}/g)];
+  expect(blocks.length).toBe(1);
+  const declared = blocks[0][1]
+    .split(';')
+    .map(d => d.trim())
+    .filter(Boolean)
+    .map(d => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()]);
+  expect(declared.length).toBe(35);
+  expect(Object.fromEntries(declared)).toEqual(paletteVars('a'));
+});
+
+// Tailwind cannot put an opacity on a variable: `bg-surface/50` compiles to no rule at all, and the view has
+// no color with no error. Use a token that carries the alpha (scrim) or withAlpha() in a style.
+test('no color class in app/ or src/ has an /NN opacity suffix', () => {
+  const sources = (dir: string): string[] =>
+    readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap(e =>
+      e.isDirectory() ? sources(join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : [],
+    );
+  const names = Object.keys((tailwindConfig.theme as { colors: object }).colors).join('|');
+  const suffixed = new RegExp(`[a-z]+-(?:${names})(?:-[a-z0-9-]+)?/[\\d[][^\\s'"\`]*`, 'g');
+  expect('bg-surface/50 text-ink-2/[0.5] bg-surface w-1/2'.match(suffixed)).toEqual([
+    'bg-surface/50',
+    'text-ink-2/[0.5]',
+  ]);
+  const bad = [...sources('src'), ...sources('app')]
+    .filter(file => !file.endsWith('tokens.test.ts'))
+    .flatMap(file => (readFileSync(join(ROOT, file), 'utf8').match(suffixed) ?? []).map(cls => `${file}: ${cls}`));
+  expect(bad).toEqual([]);
 });
 
 test('withAlpha turns a token hex into rgba', () => {

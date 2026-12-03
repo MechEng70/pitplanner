@@ -1,4 +1,6 @@
-// React Navigation theme (tabs, stack backgrounds) from the tokens. Dark only.
+// React Navigation theme (tabs, stack backgrounds) from the tokens: the chosen palette's colors (T-087), read
+// once when this file is imported. src/theme/boot.ts has applied the saved choice by then (index.js imports it
+// first). Dark only.
 import { DarkTheme, type Theme } from 'expo-router';
 import { colors, fontFamily } from './tokens.ts';
 

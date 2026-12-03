@@ -1,9 +1,18 @@
-// NativeWind theme, built from src/theme/tokens.ts (the only place values live). Dark only.
-// `colors` replaces Tailwind's palette, so only token colors exist as classes. Reusables components use the
-// shadcn semantic names (background, primary, muted, accent, border, ...); they map onto the tokens here.
-// Our ember accent is `ember` (`primary` in Reusables terms): Reusables' `accent` is a subtle pressed background.
+// NativeWind theme, built from src/theme/tokens.ts (type, radii) and the color tokens' names. Dark only.
+// `colors` replaces Tailwind's palette, so only token colors exist as classes. A color class is never a value:
+// it is its token's CSS variable (`bg-surface` is `var(--pp-surface)`, src/theme/paletteVars.ts), because the
+// classes are compiled at build time and the palette is chosen on the phone (T-087). app/_layout.tsx gives the
+// variables the chosen palette's values; global.css holds palette A's as the fallback. So an opacity suffix
+// (`bg-surface/50`) compiles to nothing: tokens.test.ts keeps them out.
+// Reusables components use the shadcn semantic names (background, primary, muted, accent, border, ...); they
+// map onto the tokens here. Our ember accent is `ember` (`primary` in Reusables terms): Reusables' `accent` is
+// a subtle pressed background.
 import nativewindPreset from 'nativewind/preset';
-import { colors as c, statusColors as sc, radii, type, lineHeightRatio } from './src/theme/tokens.ts';
+import { cssVar } from './src/theme/paletteVars.ts';
+import { radii, type, lineHeightRatio } from './src/theme/tokens.ts';
+
+/** The color of token `name` (a key of `colors` or `statusColors`): its variable. */
+const v = name => `var(${cssVar(name)})`;
 
 const fontSize = Object.fromEntries(
   Object.entries(type).map(([name, t]) => [
@@ -23,42 +32,42 @@ export default {
     colors: {
       transparent: 'transparent',
       // Pit Planner tokens
-      bg: { DEFAULT: c.bg, deep: c.bgDeep },
-      surface: { DEFAULT: c.surface, 2: c.surface2, 3: c.surface3 },
-      field: c.fieldOpen,
-      nav: c.nav,
-      outline: { DEFAULT: c.outline, 2: c.outline2 },
-      divider: c.divider,
-      ink: { DEFAULT: c.text, 1: c.text1, 2: c.text2, 3: c.text3 },
+      bg: { DEFAULT: v('bg'), deep: v('bgDeep') },
+      surface: { DEFAULT: v('surface'), 2: v('surface2'), 3: v('surface3') },
+      field: v('fieldOpen'),
+      nav: v('nav'),
+      outline: { DEFAULT: v('outline'), 2: v('outline2') },
+      divider: v('divider'),
+      ink: { DEFAULT: v('text'), 1: v('text1'), 2: v('text2'), 3: v('text3') },
       ember: {
-        DEFAULT: c.accent,
-        hi: c.accentHi,
-        on: c.onAccent,
-        container: c.accentContainer,
-        'on-container': c.onAccentContainer,
-        soft: c.emberSoft,
+        DEFAULT: v('accent'),
+        hi: v('accentHi'),
+        on: v('onAccent'),
+        container: v('accentContainer'),
+        'on-container': v('onAccentContainer'),
+        soft: v('emberSoft'),
       },
-      result: c.result,
-      griddle: { DEFAULT: c.griddle, container: c.griddleContainer },
-      ok: { DEFAULT: c.ok, container: sc.okContainer },
-      warn: { DEFAULT: c.warn, container: sc.warnContainer },
-      gold: { container: sc.goldContainer },
-      error: { DEFAULT: c.error, container: sc.errorContainer, 'on-container': sc.onErrorContainer },
-      scrim: { DEFAULT: c.scrim, menu: sc.scrimMenu },
-      lane: { smoke2: sc.laneSmoke2, hot: sc.laneHot },
+      result: v('result'),
+      griddle: { DEFAULT: v('griddle'), container: v('griddleContainer') },
+      ok: { DEFAULT: v('ok'), container: v('okContainer') },
+      warn: { DEFAULT: v('warn'), container: v('warnContainer') },
+      gold: { container: v('goldContainer') },
+      error: { DEFAULT: v('error'), container: v('errorContainer'), 'on-container': v('onErrorContainer') },
+      scrim: { DEFAULT: v('scrim'), menu: v('scrimMenu') },
+      lane: { smoke2: v('laneSmoke2'), hot: v('laneHot') },
       // React Native Reusables (shadcn) semantic names
-      background: c.bg,
-      foreground: c.text,
-      card: { DEFAULT: c.surface, foreground: c.text },
-      popover: { DEFAULT: c.surface2, foreground: c.text },
-      primary: { DEFAULT: c.accent, foreground: c.onAccent },
-      secondary: { DEFAULT: c.accentContainer, foreground: c.onAccentContainer },
-      muted: { DEFAULT: c.surface2, foreground: c.text2 },
-      accent: { DEFAULT: c.surface3, foreground: c.text },
-      destructive: { DEFAULT: c.error, foreground: c.onAccent },
-      border: c.outline,
-      input: c.outline,
-      ring: c.accentHi,
+      background: v('bg'),
+      foreground: v('text'),
+      card: { DEFAULT: v('surface'), foreground: v('text') },
+      popover: { DEFAULT: v('surface2'), foreground: v('text') },
+      primary: { DEFAULT: v('accent'), foreground: v('onAccent') },
+      secondary: { DEFAULT: v('accentContainer'), foreground: v('onAccentContainer') },
+      muted: { DEFAULT: v('surface2'), foreground: v('text2') },
+      accent: { DEFAULT: v('surface3'), foreground: v('text') },
+      destructive: { DEFAULT: v('error'), foreground: v('onAccent') },
+      border: v('outline'),
+      input: v('outline'),
+      ring: v('accentHi'),
     },
     fontFamily: { sans: ['Roboto'] },
     fontSize,

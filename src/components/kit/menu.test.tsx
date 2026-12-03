@@ -77,5 +77,6 @@ test('an open SelectField has the theme fill, so nothing under it shows through'
   await render(<SelectField open label="Smoker temp" value="225F" onPress={jest.fn()} />);
   const classes = String(screen.getByRole('button', { name: 'Smoker temp' }).props.className).split(' ');
   expect(classes).toContain('bg-field');
-  expect(Object.keys(tailwind.theme?.colors ?? {})).toContain('field');
+  // The class exists in the theme, and its color is the palette's open-field variable (set in app/_layout.tsx).
+  expect((tailwind.theme?.colors as Record<string, unknown>).field).toBe('var(--pp-field-open)');
 });

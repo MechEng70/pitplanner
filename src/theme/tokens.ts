@@ -1,58 +1,47 @@
-// Design tokens: the one place colors, type and radii are defined (TECH-DESIGN section 8). The colors are
-// palette A dark (Charcoal and Amber) from docs/proposals/2026-12-03-palettes.md (on main; T-087), no longer the
-// 0.2.0 kit's colors; tokens.test.ts holds a frozen copy of them and contrast.test.ts checks every text and
-// background pair. Type, line heights and radii still come from the mockup artboards via the 0.2.0 kit,
-// legacy/src/ui/ui.css, and tokens.test.ts checks they still match it. tailwind.config.js builds the NativeWind
-// theme from this file, and the React Navigation theme (src/theme/navTheme.ts) reads it too. Dark only. No
-// imports: Tailwind loads this file at build time.
+// Design tokens: the one place colors, type and radii are read from (TECH-DESIGN section 8). The colors are
+// the CHOSEN palette's (T-087): one of the three dark sets in palettes.ts, A (Charcoal and Amber) unless
+// applyPalette says otherwise. boot.ts applies the saved choice once, at startup, before any other app module
+// is evaluated, because the kit reads colors at import time (constants, StyleSheets); a new choice applies on
+// the next start. tokens.test.ts holds a frozen copy of A and contrast.test.ts checks every text and
+// background pair of all three. Type, line heights and radii still come from the mockup artboards via the
+// 0.2.0 kit, legacy/src/ui/ui.css, and tokens.test.ts checks they still match it. tailwind.config.js builds the
+// NativeWind theme from this file and paletteVars.ts, and the React Navigation theme (src/theme/navTheme.ts)
+// reads it too. Dark only. Pure, no imports but the palette data: Tailwind's and Expo's configs load this file
+// in Node at build time (there the colors are A's: the window background and the splash).
+import { DEFAULT_PALETTE, PALETTES, type PaletteColors, type PaletteId, type PaletteStatusColors } from './palettes.ts';
 
-/** Colors, named as in the 0.2.0 kit's ui.css (`--text-1` is `text1`). */
-export const colors = {
-  bg: '#0e1012',
-  bgDeep: '#08090b',
-  surface: '#181b1f',
-  surface2: '#21252a',
-  surface3: '#272c32',
-  fieldOpen: '#121519',
-  nav: '#14171a',
-  outline: '#3d444c',
-  outline2: '#59626c',
-  divider: '#2b3036',
-  text: '#eef0f2',
-  text1: '#d4d8dd',
-  text2: '#a9b0b8',
-  text3: '#8d949c',
-  accent: '#f2b33d',
-  accentHi: '#f7c96b',
-  onAccent: '#1a1300',
-  accentContainer: '#4a3a17',
-  onAccentContainer: '#fbd98a',
-  emberSoft: '#3a2e14',
-  result: '#261f10',
-  griddle: '#8ec2f0',
-  griddleContainer: '#172a3a',
-  ok: '#6fcf97',
-  warn: '#ff9552',
-  error: '#ff8585',
-  scrim: 'rgba(5, 6, 8, 0.6)',
-} as const;
+let current: PaletteId = DEFAULT_PALETTE;
 
-export type ColorName = keyof typeof colors;
+/**
+ * Colors of the chosen palette, named as in the 0.2.0 kit's ui.css (`--text-1` is `text1`). One object for the
+ * life of the app: applyPalette changes its values in place, so every importer reads the chosen palette
+ * whatever the bundler does with a reassigned export.
+ */
+export const colors: PaletteColors = { ...PALETTES[DEFAULT_PALETTE].colors };
+
+export type ColorName = keyof PaletteColors;
 
 /**
  * Container colors the 0.2.0 kit's ui.css wrote as literals on the components that use them (status chips,
- * avatars, banners), not as `:root` variables. Kept apart from `colors`, as there.
+ * avatars, banners), not as `:root` variables. Kept apart from `colors`, as there. The chosen palette's too.
  */
-export const statusColors = {
-  okContainer: '#14291e', // .avatar-ok, .status-ok
-  warnContainer: '#33200f', // .avatar-warn, .status-warn, .banner-warn
-  goldContainer: '#3a3216', // .avatar-gold
-  errorContainer: '#3a1719', // .status-error, .banner-error
-  onErrorContainer: '#ffd9d9', // .banner-error text
-  scrimMenu: 'rgba(5, 6, 8, 0.7)', // .scrim-menu: darker than the sheet scrim, the field shows over it
-  laneSmoke2: '#b9822a', // .seg-smoke2: a food's second smoker phase on the lane chart (wrapped)
-  laneHot: '#f2603f', // .seg-hot: a smoker phase well above the set temp (wings at 400F)
-} as const;
+export const statusColors: PaletteStatusColors = { ...PALETTES[DEFAULT_PALETTE].statusColors };
+
+/**
+ * Makes `colors` and `statusColors` palette `id`. Called once at startup (boot.ts), before anything has read
+ * a color; a module that already copied a value out (a StyleSheet, a constant) keeps the old one.
+ */
+export function applyPalette(id: PaletteId): void {
+  const next = PALETTES[id];
+  Object.assign(colors, next.colors);
+  Object.assign(statusColors, next.statusColors);
+  current = id;
+}
+
+/** The palette `colors` and `statusColors` hold now. */
+export function currentPalette(): PaletteId {
+  return current;
+}
 
 /** Font family registered natively by the expo-font config plugin (app.config.ts) with these weights. */
 export const fontFamily = 'Roboto';

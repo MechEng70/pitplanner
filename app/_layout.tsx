@@ -1,4 +1,7 @@
 // Root stack: global styles (NativeWind), the dark navigation theme and light system bar icons.
+// The colors are the chosen palette's (T-087): index.js applied the saved choice before this file was loaded
+// (src/theme/boot.ts), so the tokens and navTheme already hold it, and the view around everything here gives
+// the color classes' variables its values (PALETTE_VARS). All three palettes are dark: the bar icons stay light.
 // Roboto is registered natively by the expo-font config plugin (app.config.ts), so nothing loads at startup.
 // The database is opened and migrated here, before any screen (T-010): the store is built over it, or, when
 // a migration failed, the error screen is shown instead of the app. The 0.2.0 data is imported here too,
@@ -9,7 +12,8 @@ import Constants from 'expo-constants';
 import { Stack, ThemeProvider, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState, type ReactNode } from 'react';
-import { LogBox } from 'react-native';
+import { LogBox, View } from 'react-native';
+import { vars } from 'nativewind';
 import { openAppDb, rawDatabaseFiles } from '@/db/appDb';
 import type { Db } from '@/db/db';
 import { exportDump, exportFileName } from '@/db/export';
@@ -30,11 +34,20 @@ import { OpenedPlanProvider } from '@/screens/shared/OpenedPlan';
 import { ImportNotice } from '@/screens/shared/ImportNotice';
 import { MigrationErrorScreen } from '@/screens/shared/MigrationError';
 import { navTheme } from '@/theme/navTheme';
+import { paletteVars } from '@/theme/paletteVars';
+import { currentPalette } from '@/theme/tokens';
 
 // react-native-css-interop (NativeWind) wraps ImageBackground at import time, so RN 0.88 warns on every dev
 // start. Not ours to fix; its LogBox toast covered the tab bar on the emulator (T-006). Remove when NativeWind
 // drops the wrapper.
 LogBox.ignoreLogs(['ImageBackground is deprecated']);
+
+/**
+ * The chosen palette's value for every color variable (`bg-surface` is `var(--pp-surface)`, tailwind.config.js).
+ * Set on the root view: NativeWind hands variables down through React context, so they reach every screen and
+ * the kit's Modals (Sheet, Menu) too. Built once: a new choice restarts the app.
+ */
+const PALETTE_VARS = vars(paletteVars(currentPalette()));
 
 /** Export my data: the JSON dump, or the database files themselves (one tar) when it could not be opened. */
 function exportData(db: Db | null): Promise<void> {
@@ -96,23 +109,25 @@ export default function RootLayout() {
     setImported(r => r && { ...r, noticeSeen: true });
   };
   return (
-    <ThemeProvider value={navTheme}>
-      <StatusBar style="light" />
-      {data ? (
-        <StoreProvider repos={data} alarms={alarmService} billing={playBilling}>
-          <AlarmWiring />
-          <EventLogWiring />
-          <ProCheck />
-          <OpenedPlans>
-            <Stack
-              screenOptions={{ headerShown: false, contentStyle: { backgroundColor: navTheme.colors.background } }}
-            />
-          </OpenedPlans>
-          {notice ? <ImportNotice title={notice.title} body={notice.body} onClose={closeNotice} /> : null}
-        </StoreProvider>
-      ) : boot.ok ? null : (
-        <MigrationErrorScreen error={boot.error} onExport={() => exportData(boot.db)} />
-      )}
-    </ThemeProvider>
+    <View className="flex-1" style={PALETTE_VARS}>
+      <ThemeProvider value={navTheme}>
+        <StatusBar style="light" />
+        {data ? (
+          <StoreProvider repos={data} alarms={alarmService} billing={playBilling}>
+            <AlarmWiring />
+            <EventLogWiring />
+            <ProCheck />
+            <OpenedPlans>
+              <Stack
+                screenOptions={{ headerShown: false, contentStyle: { backgroundColor: navTheme.colors.background } }}
+              />
+            </OpenedPlans>
+            {notice ? <ImportNotice title={notice.title} body={notice.body} onClose={closeNotice} /> : null}
+          </StoreProvider>
+        ) : boot.ok ? null : (
+          <MigrationErrorScreen error={boot.error} onExport={() => exportData(boot.db)} />
+        )}
+      </ThemeProvider>
+    </View>
   );
 }

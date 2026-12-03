@@ -1,3 +1,47 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * The color tokens as CSS variables (T-087): every color class is one of these (tailwind.config.js). The values
+ * here are palette A's (Charcoal and Amber, src/theme/palettes.ts), the fallback for anything drawn outside the
+ * view app/_layout.tsx wraps the app in; that view sets them all to the chosen palette. tokens.test.ts checks
+ * this block against palette A, name by name.
+ */
+:root {
+  --pp-bg: #0e1012;
+  --pp-bg-deep: #08090b;
+  --pp-surface: #181b1f;
+  --pp-surface2: #21252a;
+  --pp-surface3: #272c32;
+  --pp-field-open: #121519;
+  --pp-nav: #14171a;
+  --pp-outline: #3d444c;
+  --pp-outline2: #59626c;
+  --pp-divider: #2b3036;
+  --pp-text: #eef0f2;
+  --pp-text1: #d4d8dd;
+  --pp-text2: #a9b0b8;
+  --pp-text3: #8d949c;
+  --pp-accent: #f2b33d;
+  --pp-accent-hi: #f7c96b;
+  --pp-on-accent: #1a1300;
+  --pp-accent-container: #4a3a17;
+  --pp-on-accent-container: #fbd98a;
+  --pp-ember-soft: #3a2e14;
+  --pp-result: #261f10;
+  --pp-griddle: #8ec2f0;
+  --pp-griddle-container: #172a3a;
+  --pp-ok: #6fcf97;
+  --pp-warn: #ff9552;
+  --pp-error: #ff8585;
+  --pp-scrim: rgba(5, 6, 8, 0.6);
+  --pp-ok-container: #14291e;
+  --pp-warn-container: #33200f;
+  --pp-gold-container: #3a3216;
+  --pp-error-container: #3a1719;
+  --pp-on-error-container: #ffd9d9;
+  --pp-scrim-menu: rgba(5, 6, 8, 0.7);
+  --pp-lane-smoke2: #b9822a;
+  --pp-lane-hot: #f2603f;
+}

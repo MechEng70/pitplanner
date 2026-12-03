@@ -1,7 +1,9 @@
-// WCAG 2.x contrast of the palette (T-087, palette A dark): every text-on-background pair the app draws must
-// reach 4.5:1. If a pair falls short, the function or a token value is wrong: report it, do not nudge a color.
+// WCAG 2.x contrast of the three palettes (T-087: A, B and C, all dark): every text-on-background pair the
+// app draws must reach 4.5:1 in each. If a pair falls short, the function or a palette value is wrong: report
+// it, do not nudge a color.
 import { contrastRatio } from './contrast';
-import { colors, statusColors } from './tokens';
+import { PALETTE_IDS, PALETTES } from './palettes';
+import { colors } from './tokens';
 
 test('known values: black on white is 21, a color on itself is 1, the order does not matter', () => {
   expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
@@ -17,7 +19,6 @@ test('anything but #rrggbb throws', () => {
   expect(() => contrastRatio('#ffffff', colors.scrim)).toThrow();
 });
 
-const c = { ...colors, ...statusColors } as Record<string, string>;
 type Pair = [fg: string, bg: string, why?: string];
 const on = (fg: string, bgs: string[], why?: string): Pair[] => bgs.map(bg => [fg, bg, why]);
 
@@ -41,17 +42,35 @@ const PAIRS: Pair[] = [
   ...on('griddle', ['bg', 'surface', 'surface2', 'griddleContainer']),
 ];
 
-test.each(PAIRS.map(([fg, bg, why]) => [`${fg} on ${bg}${why ? ` (${why})` : ''}`, fg, bg]))(
-  '%s is at least 4.5:1',
-  (name, fg, bg) => {
-    expect(c[fg]).toBeDefined();
-    expect(c[bg]).toBeDefined();
-    const ratio = contrastRatio(c[fg], c[bg]);
-    // The name and the ratio, so a failure says which pair and by how much.
-    expect({ pair: name, ratio: Number(ratio.toFixed(2)), passes: ratio >= 4.5 }).toEqual({
-      pair: name,
-      ratio: Number(ratio.toFixed(2)),
-      passes: true,
-    });
-  },
-);
+describe.each(PALETTE_IDS)('palette %s', id => {
+  const c = { ...PALETTES[id].colors, ...PALETTES[id].statusColors } as Record<string, string>;
+  test.each(PAIRS.map(([fg, bg, why]) => [`${fg} on ${bg}${why ? ` (${why})` : ''}`, fg, bg]))(
+    '%s is at least 4.5:1',
+    (name, fg, bg) => {
+      expect(c[fg]).toBeDefined();
+      expect(c[bg]).toBeDefined();
+      const ratio = contrastRatio(c[fg], c[bg]);
+      // The palette, the name and the ratio, so a failure says which pair and by how much.
+      const pair = `${PALETTES[id].name} (${id}): ${name}`;
+      expect({ pair, ratio: Number(ratio.toFixed(2)), passes: ratio >= 4.5 }).toEqual({
+        pair,
+        ratio: Number(ratio.toFixed(2)),
+        passes: true,
+      });
+    },
+  );
+});
+
+// The lowest ratio of each palette, so a change to a palette's values shows here first.
+test('the tightest pair of each palette: A 4.59, B 4.57, C 4.59', () => {
+  const lowest = PALETTE_IDS.map(id => {
+    const c = { ...PALETTES[id].colors, ...PALETTES[id].statusColors } as Record<string, string>;
+    const ratios = PAIRS.map(([fg, bg]) => [`${fg} on ${bg}`, Number(contrastRatio(c[fg], c[bg]).toFixed(2))] as const);
+    return [id, ...ratios.reduce((min, r) => (r[1] < min[1] ? r : min))];
+  });
+  expect(lowest).toEqual([
+    ['a', 'text3 on surface3', 4.59],
+    ['b', 'text3 on surface3', 4.57],
+    ['c', 'text3 on surface3', 4.59],
+  ]);
+});
