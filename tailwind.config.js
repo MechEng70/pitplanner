@@ -1,4 +1,4 @@
-// NativeWind theme, built from src/theme/tokens.ts (type, radii) and the color tokens' names. Dark only.
+// NativeWind theme, built from src/theme/tokens.ts (type, radii) and the color tokens' names. Six color sets: the classes are variables (paletteVars.ts), set at startup.
 // `colors` replaces Tailwind's palette, so only token colors exist as classes. A color class is never a value:
 // it is its token's CSS variable (`bg-surface` is `var(--pp-surface)`, src/theme/paletteVars.ts), because the
 // classes are compiled at build time and the palette is chosen on the phone (T-087). app/_layout.tsx gives the
@@ -80,7 +80,7 @@ export default {
       secondary: { DEFAULT: v('accentContainer'), foreground: v('onAccentContainer') },
       muted: { DEFAULT: v('surface2'), foreground: v('text2') },
       accent: { DEFAULT: v('surface3'), foreground: v('text') },
-      destructive: { DEFAULT: v('error'), foreground: v('onAccent') },
+      destructive: { DEFAULT: v('error'), foreground: v('onError') },
       border: v('outline'),
       input: v('outline'),
       ring: v('accentHi'),
