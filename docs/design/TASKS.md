@@ -5220,6 +5220,10 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Jason's call (2026-12-03): 0.3.1-beta.3 is not held for this.** If his phone shows the problem, the fix
   (a group key per alert, or the best of the doc's options) goes into 0.3.2 as a proposed task, and is tested
   on Android 15, on Android 16.0 and on his phone before it ships.
+- **Jason, later the same day: the repeat's fix is a 0.3.2 task now, not waiting for his phone (T-134,
+  proposed).** The repeat not waking the screen is confirmed on Android 15 and 16.0. beta.3 is still not held:
+  the repeat rings. The second-alert bundling on 16.0 still waits for the phone test, unless T-134's change
+  turns out to cover it.
 - **Status:** Proposed (investigated 2026-12-03; no fix decided; not in 0.3.1). Next: the phone test, by hand,
   about 6 minutes (HANDOFF, "Testing needed from you"); if the phone shows it, a 0.3.2 task is proposed.
 - **Finding:** real, and Android 16.0's doing, not the app's. A second alert that arrives while the first is
@@ -5243,3 +5247,28 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Not tested:** Android 16 from QPR1 on; a repeat after the first alert was swiped away.
 - **Files (if a change is decided):** `modules/pit-alarms/android/.../Notifications.kt` (a group key per
   alert) with JUnit, or more if the alarm gets a screen of its own (review page P14).
+
+### T-134 A repeat of an unanswered alert wakes the screen again
+- **Jason (Thu 2026-12-03):** a 0.3.2 task, proposed. Not contingent on his phone: the fault is confirmed on
+  Android 15 and 16.0 (T-133). Tested on Android 15, Android 16.0 and his phone before it merges. 0.3.1-beta.3
+  is not held: the repeat rings.
+- **Status:** Proposed, 0.3.2. Not started. No code before his word.
+- **What is wrong:** a 10-minute repeat ("Still waiting: ...") rings but does not light the screen. The repeat
+  updates the alert that is already in the shade, and Android looks at an alert's full-screen intent once,
+  when the alert first appears. Runs and log lines: `docs/proposals/2026-12-03-second-alert-no-wake.md`, "The
+  10-minute repeat".
+- **Likely fix (his words):** post each repeat as a new alert: cancel, then notify, with a new id or the same
+  id after the cancel, so the full-screen intent fires again. In `Receivers.kt` (the NAG branch) and
+  `Notifications.kt`; the ring service holds the alert as its foreground notification, so the order of cancel,
+  post and `startForeground` has to be tried (`RingService.kt`).
+- **To check with it:** whether the same change also covers the Android 16.0 second-alert bundling (T-133): a
+  re-posted repeat beside another unanswered alert is the second notification of the app again, so it may
+  need the group key per alert as well. Also: Done and +15 min on the re-posted alert still reach the same
+  step (the keys, not the notification id, carry that); a swipe still stops only the ring; the six repeats
+  and the last "Cook needs you" alert; nothing flickers in the shade.
+- **Tests:** JUnit first (a repeat is a cancel and a new post; its full-screen intent is set; Done, +15 min and
+  swipe on it); then the emulator runs of T-133 again on Android 15 and 16.0 (one alert left 12 minutes; two
+  alerts 3 minutes apart with the first left alone), then his phone.
+- **Files (when built):** `modules/pit-alarms/android/.../Receivers.kt`, `Notifications.kt`, `RingService.kt`
+  and their tests.
+- **Size and who:** S to M, a Fable or Opus agent (native), the emulator runs by the main session.

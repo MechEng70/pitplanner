@@ -30,6 +30,10 @@ two agents' notes are beside this file: `2026-12-03-second-alert-no-wake/code-re
 - **Jason's call (2026-12-03): beta.3 is not held for this.** If his phone shows the problem, the fix (a group
   key per alert, or the best of the options below) goes into 0.3.2 as a proposed task, tested on Android 15,
   on 16.0 and on his phone first.
+- **Jason, later the same day: the repeat's fix is a 0.3.2 task now (T-134, proposed), not waiting for his
+  phone.** Likely fix: post each repeat as a new alert (cancel, then notify, a new id or the same id after the
+  cancel) so the full-screen intent fires again; check whether that also covers the 16.0 bundling. Tested on
+  Android 15, 16.0 and his phone before it merges. beta.3 is still not held: the repeat rings.
 - **The 10-minute repeat of an unanswered alert rings but does not wake the screen, on Android 15 and on
   16.0 alike** (run the same day, below). That one is not the bundling: Android decides a full-screen launch
   once, when an alert first appears, and a repeat updates the alert that is already there.

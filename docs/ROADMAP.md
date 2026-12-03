@@ -248,6 +248,9 @@ only, with a pasted token.
 - **T-131** Home Assistant: after a redirect on the socket, Gear says what is wrong, not "Connected" (seen
   2026-12-03 on the emulator). Why: "Connected" with no live data misleads. Proposed; his word and wording
   first.
+- **T-134** A repeat of an unanswered alert wakes the screen again (0.3.2, proposed; Jason, 2026-12-03). Why:
+  on Android 15 and 16.0 the 10-minute repeat rings with the screen dark (T-133). Likely fix: post each repeat
+  as a new alert. Tested on Android 15, 16.0 and his phone before it merges.
 - **T-133** A step alert does not wake the screen while an earlier alert sits unanswered, on Android 16.0
   (found and investigated 2026-12-03; it still rings). Why: an overnight alert should light the screen.
   Proposed, version not set; the phone test and his decision first.
