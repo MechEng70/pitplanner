@@ -9,9 +9,10 @@
 // (ImportNotice), as Plan shows "Couldn't share" and "This file is not a Pit Planner plan.".
 // Pit Planner Pro (T-118, mockups 06 and 07): the last row of the App card, where "Buy me a bag of pellets"
 // was. Free, it opens the upgrade sheet (ProUpgrade); with Pro on it says so and is not tappable.
-// Colors (T-087; Jason, 2026-12-03; mockups 25 and 29 without the Mode row): in App after Units, the saved
-// palette's name as its line. It opens the picker (ColorsSheet.tsx). A Pro palette tapped without Pro opens
-// the upgrade sheet as the Pro row does, over the picker, so the user can tap again once Pro is on.
+// Colors (T-087; Jason, 2026-12-03; mockups 25 and 29): in App after Units, the saved palette's name and Mode
+// as its line ("Charcoal and Amber, System"). It opens the picker (ColorsSheet.tsx). A Pro palette tapped
+// without Pro opens the upgrade sheet as the Pro row does, over the picker, so the user can tap again once Pro
+// is on. Mode is free.
 import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Cookers } from '../../../engine/types';
@@ -62,9 +63,9 @@ import { AlertChecks, BatteryNote, TestAlertButton, useAlarmStatus } from '@/scr
 import { ImportNotice } from '@/screens/shared/ImportNotice';
 import { ProUpgrade } from '@/screens/shared/ProUpgrade';
 import type { UpgradeReason } from '@/screens/shared/UpgradeSheet';
-import { PALETTES, type PaletteId } from '@/theme/palettes';
+import { PALETTES, resolveScheme, type ModeId, type PaletteId } from '@/theme/palettes';
 import { colors } from '@/theme/tokens';
-import { APP_PALETTE, ColorsSheet, type PaletteService } from './ColorsSheet';
+import { APP_PALETTE, ColorsSheet, MODE_WORDS, type PaletteService } from './ColorsSheet';
 
 /** Taps on the version that open the hidden test screen. */
 export const DEBUG_TAPS = 5;
@@ -116,7 +117,7 @@ export function GearScreen({
   shareDataFile?: ShareFile;
   /** T-036: the system file picker. Without it Restore from a file does nothing. */
   pickDataFile?: PickTextFile;
-  /** T-087: the saved color palette and the restart that applies it. Left out, the app's own. */
+  /** T-087: the saved color palette and Mode, and the restart that applies them. Left out, the app's own. */
   palette?: PaletteService;
   /** The export's time and the reader's "now"; tests pass a fixed one. */
   now?: () => number;
@@ -128,6 +129,11 @@ export function GearScreen({
   const [taps, setTaps] = useState(0);
   // The saved palette: the Colors row's line and the picker's check. A choice whose restart failed shows here.
   const [paletteId, setPaletteId] = useState<PaletteId>(() => palette.savedPalette());
+  // The saved Mode, the same way.
+  const [modeId, setModeId] = useState<ModeId>(() => palette.savedMode());
+  // The scheme now showing, worked out once: a Mode saved without a restart, or whose restart failed, does not
+  // change what is on screen until the next start.
+  const [scheme] = useState(() => resolveScheme(palette.savedMode(), palette.phoneScheme()));
   // The upgrade sheet over the Colors picker (the picker stays open under it).
   const [colorsUpgrade, setColorsUpgrade] = useState(false);
   const close = () => setOpen(null);
@@ -315,7 +321,7 @@ export function GearScreen({
             leading={<AccentAvatar />}
             title="Colors"
             wrap
-            subtitle={PALETTES[paletteId].name}
+            subtitle={`${PALETTES[paletteId].name}, ${MODE_WORDS[modeId]}`}
             onPress={() => setOpen('colors')}
           />
           <ListRow
@@ -358,9 +364,12 @@ export function GearScreen({
       {open === 'colors' ? (
         <ColorsSheet
           current={paletteId}
+          mode={modeId}
+          scheme={scheme}
           isPro={pro.isPro}
           palette={palette}
           onSaved={setPaletteId}
+          onModeSaved={setModeId}
           onLocked={() => setColorsUpgrade(true)}
           onClose={close}
         />
@@ -389,13 +398,13 @@ function Heading({ label }: { label: string }) {
 }
 
 /**
- * The Colors row's avatar (mockup 25): the palette icon in the accent color on the soft accent disc, sized as
- * IconAvatar (40 dp), which has no accent tone.
+ * The Colors row's avatar (mockup 25): the palette icon in the accent color (accent as an icon: accentText) on
+ * the soft accent disc, sized as IconAvatar (40 dp), which has no accent tone.
  */
 function AccentAvatar() {
   return (
     <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ember-soft">
-      <PaletteIcon color={colors.accent} />
+      <PaletteIcon color={colors.accentText} />
     </View>
   );
 }

@@ -7,7 +7,7 @@ import { NO_PRO, type ProState } from '@/lib/pro';
 import { fakeAlarms, fakeBilling, fakeResume } from '@/platform/fakes';
 import { cookGear } from '@/test/cook';
 import { NOW, storeWrapper, testRepos } from '@/test/store';
-import type { PaletteId } from '@/theme/palettes';
+import type { ModeId, PaletteId, Scheme } from '@/theme/palettes';
 import { RESTART_DELAY_MS, type PaletteService } from './ColorsSheet';
 import { GearScreen } from './GearScreen';
 
@@ -30,6 +30,8 @@ async function show({
   pro,
   price = '$4.99',
   saved = 'a',
+  mode = 'system',
+  phone = 'dark',
   restart = () => new Promise<void>(() => {}),
 }: {
   gear?: Cookers;
@@ -43,6 +45,9 @@ async function show({
   price?: string | null;
   /** The saved color palette (T-087). */
   saved?: PaletteId;
+  /** The saved Mode and the phone's own light or dark (alpha.5). */
+  mode?: ModeId;
+  phone?: Scheme;
   /** What restartApp does; left out, it never ends (the app would be gone). */
   restart?: () => Promise<void>;
 } = {}) {
@@ -62,12 +67,19 @@ async function show({
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   const paletteCalls: string[] = [];
   let current = saved;
+  let currentMode = mode;
   const palette: PaletteService = {
     savedPalette: () => current,
     savePalette: id => {
       paletteCalls.push(`save ${id}`);
       current = id;
     },
+    savedMode: () => currentMode,
+    saveMode: m => {
+      paletteCalls.push(`mode ${m}`);
+      currentMode = m;
+    },
+    phoneScheme: () => phone,
     restartApp: () => {
       paletteCalls.push('restart');
       return restart();
@@ -315,7 +327,7 @@ describe('Units sheet', () => {
   });
 });
 
-// T-087 (Jason, 2026-12-03; mockups 25 and 29 without the Mode row): the Colors row and its picker. The
+// T-087 (Jason, 2026-12-03; mockups 25 and 29): the Colors row and its picker, with Mode since alpha.5. The
 // picker itself is tested in ColorsSheet.test.tsx; these are the row and what Gear wires to it.
 describe('Colors', () => {
   const appTitles = () =>
@@ -326,17 +338,25 @@ describe('Colors', () => {
     await fireEvent.press(row(/^Colors/));
     await act(async () => {});
   };
+  const modeGroup = () =>
+    within(
+      sheet()
+        .getAllByLabelText('Mode')
+        .find(e => e.props.role === 'radiogroup')!,
+    );
+  const rowLine = (line: string) => expect(within(row(/^Colors/)).getByText(line)).toBeOnTheScreen();
 
-  test.each<[PaletteId, string]>([
-    ['a', 'Charcoal and Amber'],
-    ['c', 'Smoke and Sage'],
-  ])('saved %s: the row is under Units, above Home Assistant, and says "%s"', async (saved, name) => {
-    await show({ saved, pro: { purchased: true } });
+  test.each<[PaletteId, ModeId, string]>([
+    ['a', 'system', 'Charcoal and Amber, System'],
+    ['a', 'dark', 'Charcoal and Amber, Dark'],
+    ['b', 'light', 'Night and Blue Flame, Light'],
+    ['c', 'light', 'Smoke and Sage, Light'],
+    ['c', 'system', 'Smoke and Sage, System'],
+  ])('saved %s, %s: the row is under Units, above Home Assistant, and says "%s"', async (saved, mode, line) => {
+    await show({ saved, mode, pro: { purchased: true } });
     expect(appTitles()).toEqual(['Alerts', 'Units', 'Colors', 'Home Assistant', 'Pit Planner Pro']);
-    const colors = row(/^Colors/);
-    expect(within(colors).getByText(name)).toBeOnTheScreen();
-    expect(within(colors).queryByText(/System/)).toBeNull();
-    expect(within(colors).queryByTestId('pro-tag')).toBeNull();
+    rowLine(line);
+    expect(within(row(/^Colors/)).queryByTestId('pro-tag')).toBeNull();
   });
 
   test('a tap opens the picker: three tiles, A, B, C, the check on the saved one', async () => {
@@ -347,9 +367,61 @@ describe('Colors', () => {
       sheet()
         .getAllByRole('radio')
         .map(r => r.props.accessibilityLabel),
-    ).toEqual(['Charcoal and Amber', 'Night and Blue Flame', 'Smoke and Sage, current']);
+    ).toEqual(['Charcoal and Amber', 'Night and Blue Flame', 'Smoke and Sage, current', 'System', 'Light', 'Dark']);
     expect(sheet().getByRole('radio', { name: /^Smoke and Sage/ })).toBeChecked();
-    for (const word of [/Mode/, /System/, /Light/, /\bDark\b/]) expect(screen.queryByText(word)).toBeNull();
+  });
+
+  test('the picker has the Mode row: System, Light, Dark, the saved one selected, and its line', async () => {
+    await show({ mode: 'light' });
+    await openSheet();
+    expect(sheet().getByText('Mode')).toBeOnTheScreen();
+    const modes = modeGroup().getAllByRole('radio');
+    expect(modes.map(r => r.props.accessibilityLabel)).toEqual(['System', 'Light', 'Dark']);
+    expect(modes.map(r => r.props.accessibilityState?.checked ?? r.props['aria-checked'])).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(sheet().getByText('System follows your phone.')).toBeOnTheScreen();
+  });
+
+  test('a Mode that changes the scheme: the line, save, the restart; the row has the new Mode', async () => {
+    const { paletteCalls } = await show({ mode: 'system', phone: 'dark' });
+    await openSheet();
+    await fireEvent.press(modeGroup().getByRole('radio', { name: 'Light' }));
+    expect(sheet().getByText('Restarting to apply colors')).toBeOnTheScreen();
+    expect(paletteCalls).toEqual(['mode light']);
+    rowLine('Charcoal and Amber, Light');
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS));
+    expect(paletteCalls).toEqual(['mode light', 'restart']);
+    // Free, on A: no upgrade for Mode.
+    expect(screen.queryByRole('heading', { name: 'Pit Planner Pro' })).toBeNull();
+  });
+
+  test('a Mode that keeps the scheme showing (phone dark, System to Dark): saved, no restart', async () => {
+    const { paletteCalls } = await show({ mode: 'system', phone: 'dark' });
+    await openSheet();
+    await fireEvent.press(modeGroup().getByRole('radio', { name: 'Dark' }));
+    await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS * 2));
+    expect(paletteCalls).toEqual(['mode dark']);
+    expect(screen.queryByText('Restarting to apply colors')).toBeNull();
+    expect(modeGroup().getByRole('radio', { name: 'Dark' })).toBeChecked();
+    rowLine('Charcoal and Amber, Dark');
+
+    // Closed and opened again, the picker shows what was saved.
+    await fireEvent.press(sheet().getByRole('button', { name: 'Close' }));
+    await settle();
+    await openSheet();
+    expect(modeGroup().getByRole('radio', { name: 'Dark' })).toBeChecked();
+  });
+
+  test('phone light: the previews are in the light set', async () => {
+    await show({ mode: 'system', phone: 'light' });
+    await openSheet();
+    const previews = screen.getAllByTestId('palette-preview', { includeHiddenElements: true });
+    const bg = (e: (typeof previews)[number]) =>
+      Object.assign({}, ...[e.props.style].flat(Infinity).filter(Boolean)).backgroundColor;
+    expect(previews.map(bg)).toEqual(['#f4f5f7', '#f3f6fa', '#f4f6f3']);
   });
 
   test('free, a tap on B opens the upgrade sheet as the Pro row does; nothing is saved', async () => {
@@ -369,8 +441,8 @@ describe('Colors', () => {
     await fireEvent.press(within(screen.getByLabelText('Pit Planner Pro')).getByRole('button', { name: 'Close' }));
     await settle();
     expect(screen.queryByRole('heading', { name: 'Pit Planner Pro' })).toBeNull();
-    expect(sheet().getAllByRole('radio')).toHaveLength(3);
-    expect(within(row(/^Colors/)).getByText('Charcoal and Amber')).toBeOnTheScreen();
+    expect(sheet().getAllByRole('radio', { name: /Amber|Flame|Sage/ })).toHaveLength(3);
+    rowLine('Charcoal and Amber, System');
   });
 
   test('Pro, a tap on B: the line, save, then the restart after the delay; the row has the new name', async () => {
@@ -382,7 +454,7 @@ describe('Colors', () => {
     await fireEvent.press(sheet().getByRole('radio', { name: /^Smoke and Sage/ }));
     await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS));
     expect(paletteCalls).toEqual(['save b', 'restart']);
-    expect(within(row(/^Colors/)).getByText('Night and Blue Flame')).toBeOnTheScreen();
+    rowLine('Night and Blue Flame, System');
     expect(screen.queryByRole('heading', { name: 'Pit Planner Pro' })).toBeNull();
   });
 
@@ -392,7 +464,7 @@ describe('Colors', () => {
     await fireEvent.press(sheet().getByRole('radio', { name: /^Night and Blue Flame/ }));
     await act(() => jest.advanceTimersByTime(RESTART_DELAY_MS * 2));
     expect(paletteCalls).toEqual([]);
-    expect(sheet().getAllByRole('radio')).toHaveLength(3);
+    expect(sheet().getAllByRole('radio', { name: /Amber|Flame|Sage/ })).toHaveLength(3);
   });
 
   test('the restart fails: the line goes, the tiles work again, the row shows the saved name', async () => {
@@ -405,7 +477,7 @@ describe('Colors', () => {
     await act(async () => jest.advanceTimersByTime(RESTART_DELAY_MS));
     expect(paletteCalls).toEqual(['save c', 'restart']);
     expect(screen.queryByText('Restarting to apply colors')).toBeNull();
-    expect(within(row(/^Colors/)).getByText('Smoke and Sage')).toBeOnTheScreen();
+    rowLine('Smoke and Sage, System');
     for (const r of sheet().getAllByRole('radio')) expect(r).toBeEnabled();
   });
 });
