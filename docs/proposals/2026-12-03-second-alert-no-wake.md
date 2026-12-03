@@ -27,9 +27,12 @@ two agents' notes are beside this file: `2026-12-03-second-alert-no-wake/code-re
   installed here.
 - **Not known: Jason's phone.** It runs Android 16; which level of it, and what its maker changed, only the
   phone can say. The phone test is below.
-- The reviewer's view, for Jason to decide: this does not need to hold beta.3. The alarm still rings; what is
-  missing is the screen on a second alert, on some Android 16 phones, for users who turned full-screen alerts
-  on and left the first alert unanswered.
+- **Jason's call (2026-12-03): beta.3 is not held for this.** If his phone shows the problem, the fix (a group
+  key per alert, or the best of the options below) goes into 0.3.2 as a proposed task, tested on Android 15,
+  on 16.0 and on his phone first.
+- **The 10-minute repeat of an unanswered alert rings but does not wake the screen, on Android 15 and on
+  16.0 alike** (run the same day, below). That one is not the bundling: Android decides a full-screen launch
+  once, when an alert first appears, and a repeat updates the alert that is already there.
 
 ## What was run
 
@@ -74,6 +77,36 @@ Two more runs were spoiled by the test script and are kept apart (`spoiled/`): t
 before were still in the shade, and then even the first alert of the new pair did not wake the screen. Same
 cause, one more way to meet it: any new alert, while two older ones sit bundled.
 
+## The 10-minute repeat (run after the first report, the same day)
+
+One alert, left alone for 12 minutes, screen off and locked with a PIN. The dev build of `main` (the launch
+build's code) on both emulators; the seeded cook for tomorrow, the emulator's clock set to 6:18 AM, so the
+alert is "Smoker: Fire the smoker to 225F." at 6:20 and the next step is not before 6:40.
+
+| Android (image build) | First alert, 6:20:00 | Repeat, 6:30:00 ("Still waiting: Smoker") | Android's decision for the repeat |
+|---|---|---|---|
+| 16.0 (BE2A.250530) | rang, woke the screen | **rang, did not wake the screen** (asleep at 8 s and 25 s) | none logged |
+| 15 (AE3A.240806) | rang, woke the screen | **rang, did not wake the screen** (asleep at 8 s and 25 s) | none logged |
+
+The lines, Android 16.0 (Android 15 has the same five, within 0.1 s):
+
+```
+06:20:00.020 ActivityManager: Background started FGS: Allowed [... act=...RING ...RingService]
+06:20:00.226 VisualInterruptionDecisionProvider: FSI allowed: device is not interactive (key=...|-1274329098|...)
+06:20:00.227 PowerManagerService: Waking up from Asleep (... details=com.android.systemui:full_screen_intent)
+06:21:00.137 PitAlarms: ring cap reached for 1 alert(s)
+06:30:00.032 ActivityManager: Background started FGS: Allowed [... act=...RING ...RingService]
+06:31:00.058 PitAlarms: ring cap reached for 1 alert(s)
+```
+
+At 6:30 there is no "FSI allowed" and no "FSI suppressed" line and no wake line: Android did not look at the
+full-screen intent again. The alert in the shade changed to "Still waiting: Smoker" and still carried its
+full-screen intent; the ring service ran its minute. The app marks every repeat critical so that it is
+full-screen at any hour (`Receivers.kt`); as long as the first alert is still in the shade, that has no
+effect. A repeat of an alert the user swiped away is posted as a new alert and would be looked at afresh (not
+run). This is in beta.3 and in every version that has repeats; it does not depend on the Android version
+tested.
+
 ## What the app does (code read at `73f82eb`)
 
 - Each step's alert is its own notification (its id is the alarm id's hash), all on one silent channel. The app
@@ -101,17 +134,17 @@ cause, one more way to meet it: any new alert, while two older ones sit bundled.
 
 ## Not tested, worth knowing
 
-- **The 10-minute repeats of an unanswered alert.** By the same source reading, Android decides the
-  full-screen launch once, when an alert first appears; an update of an alert that is still in the shade never
-  launches it, on any Android version. A repeat is such an update. So a repeat rings but may not light the
-  screen. One emulator run of about 12 minutes would show it. Not run today.
 - Android 16 from QPR1 on (needs another emulator image, about 4 GB).
 - What a locked phone shows when the launch does happen: on the PIN emulator the screen woke to the lock
   screen with the alert on it, the app behind the lock.
 
 ## Options, if Jason wants a change (from the source reading, none tried, none decided)
 
-- Give each alert its own group key, so Android has nothing to bundle. Small, in `Notifications.kt`.
+- Give each alert its own group key, so Android has nothing to bundle. Small, in `Notifications.kt`. It
+  does nothing for the repeats.
+- For the repeats: take the old alert down and post the repeat as a new one (cancel, then notify), so Android
+  looks at its full-screen intent again. Also small; to be tried with the group key, since a re-posted alert
+  beside another is bundled again on 16.0.
 - Or take an older unanswered alert out of the shade when a new one rings, and show one alert for both.
 - Or let the app's alarm screen show over the lock screen and turn the screen on itself, as clock apps do.
   That is new UI (review page, P14).

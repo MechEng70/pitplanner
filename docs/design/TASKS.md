@@ -5217,8 +5217,11 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 
 ### T-133 A step alert does not wake the screen while an earlier alert sits unanswered (Android 16.0)
 - **Jason (Thu 2026-12-03):** investigate before 0.3.1-beta.3 goes for review; fix nothing without his word.
-- **Status:** Proposed (investigated 2026-12-03; no fix decided). Next: the phone test, by hand, about 6
-  minutes (HANDOFF, "Testing needed from you"), then his decision. Version not set.
+- **Jason's call (2026-12-03): 0.3.1-beta.3 is not held for this.** If his phone shows the problem, the fix
+  (a group key per alert, or the best of the doc's options) goes into 0.3.2 as a proposed task, and is tested
+  on Android 15, on Android 16.0 and on his phone before it ships.
+- **Status:** Proposed (investigated 2026-12-03; no fix decided; not in 0.3.1). Next: the phone test, by hand,
+  about 6 minutes (HANDOFF, "Testing needed from you"); if the phone shows it, a 0.3.2 task is proposed.
 - **Finding:** real, and Android 16.0's doing, not the app's. A second alert that arrives while the first is
   unanswered in the shade and past its ringing minute is bundled by Android 16.0 into an automatic group and
   marked silent; the lock screen's code then drops its full-screen launch (`FSI suppressed: suppressive
@@ -5230,7 +5233,13 @@ Jason before it counts as done. No UI element beyond the approved mockups.
   module's code is unchanged since beta.2. The reviewer's view: it does not need to hold beta.3.
 - **Runs, lines and the code read:** `docs/proposals/2026-12-03-second-alert-no-wake.md` (9 runs in a table,
   the options if he wants a change, the phone test) and the two notes in the folder of the same name.
-- **Not tested:** the 10-minute repeats of an unanswered alert (by the source reading a repeat of an alert
-  still in the shade never launches full-screen, on any Android version); Android 16 from QPR1 on.
+- **The 10-minute repeat (run 2026-12-03, 10:45 to 11:10 AM; one alert left alone 12 minutes, PIN lock, the
+  launch build's code):** on Android 16.0 and on Android 15 alike the repeat rang (the ring service started
+  at 6:30:00 and ran its minute) and did not wake the screen; Android logged no full-screen decision for it.
+  It is not the bundling: a repeat updates the alert already in the shade, and Android looks at a full-screen
+  intent once, when an alert first appears. So "repeats are full-screen at any hour" has no effect while the
+  first alert is still there. In beta.3 and every version with repeats. A fix for it (take the old alert down
+  and post the repeat as new) would go with the group key, if he wants one.
+- **Not tested:** Android 16 from QPR1 on; a repeat after the first alert was swiped away.
 - **Files (if a change is decided):** `modules/pit-alarms/android/.../Notifications.kt` (a group key per
   alert) with JUnit, or more if the alarm gets a screen of its own (review page P14).
