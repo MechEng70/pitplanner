@@ -1,11 +1,11 @@
-# Handoff (2026-12-23: paused for the day; no commits from 2026-12-03 to this one; files went missing from four worktrees on 2026-12-22 and are not restored; the beta.4 bundle, APK, mapping file and manifest report are recovered into `release/` and the bundle verifies; launch is 0.3.1-beta.4 (Jason, 2026-12-23); beta.4 is not uploaded; 0.3.1-beta.3 is saved on the closed track and not sent for review; nothing is pushed; `tools/device/PHONE-BLOCKED` is on; start at the thirty-fifth restart section)
+# Handoff (2026-12-23: paused for the day; no commits from 2026-12-03 to this one; files went missing from four worktrees on 2026-12-22 and are not restored; the beta.4 bundle, APK, mapping file and manifest report are recovered into `release/` and the bundle verifies; launch is 0.3.1-beta.4 (Jason, 2026-12-23); beta.4 is not uploaded; 0.3.1-beta.3 is saved on the closed track and not sent for review; both projects have private backups on GitHub; the public GitHub releases no longer offer an APK; `main` and `release-0.3.1-beta.4` go to the public origin once the gate passes on this commit; `tools/device/PHONE-BLOCKED` is on; start at the thirty-fifth restart section)
 
 Read SPEC.md and CLAUDE.md first, then `docs/design/TECH-DESIGN.md` and the task you are given in
 `docs/design/TASKS.md` (phases and order: `docs/design/WBS.md`). This note is what a fresh session needs on top.
 
 ## Dashboard (read by `scripts/dashboard.py` and the status line; keep current)
 
-- **Next:** Paused by Jason on 2026-12-23. In order when work resumes: Jason's word on the store screenshots; git-align (waits for Jason to paste the prompt); Jason uploads 0.3.1-beta.4; the Play forms (license testing, Data safety, content rating, store listing); send for review and put `pro-site` and `pro-privacy` live the same day; apply for production; promote 0.3.1-beta.4.
+- **Next:** Paused by Jason on 2026-12-23. In order when work resumes: Jason's word on the store screenshots; Jason uploads 0.3.1-beta.4; the Play forms (license testing, Data safety, content rating, store listing); send for review and put `pro-site` and `pro-privacy` live the same day; apply for production; promote 0.3.1-beta.4.
 - **Status line (2026-11-23, DASH-2):** `~/.claude/settings.json` runs the global `~/.claude/statusline-usage.sh`
   (backup: `~/.claude/settings.json.bak-2026-11-23-dash2`). It shows the task from the `Next:` line of whatever repo
   Claude Code runs in and writes `~/.claude/usage-snapshot.json`, plus the same content to
@@ -24,15 +24,12 @@ the Next line. The list as it stood on 2026-12-03 is kept under "Superseded on 2
 - **1. Your word on the store screenshots.** `tools/device/out/store-0.3.1-beta.4/contact-sheet-v3.png`. 05 is
   at 100% text size, the other five at 115%; the reshoot of those five at 100% (`-v4`), ordered on 2026-12-03,
   was not done. Say which screens the listing uses today (the repo has no record of them).
-- **2. Git-align: paste the prompt (the reviewer holds it).** It covers pushing `main` and removing the two
-  GitHub releases that still offer an APK (v0.3.0 and v0.3.1-beta.1). You do not want APKs on GitHub
-  (2026-12-23). Nothing is pushed or removed before that.
-- **3. Upload 0.3.1-beta.4 to the closed track.** `release/pitplanner-0.3.1-beta.4.aab` (301304), SHA-256
+- **2. Upload 0.3.1-beta.4 to the closed track.** `release/pitplanner-0.3.1-beta.4.aab` (301304), SHA-256
   `3748b362877c5603c35e26a4a14a1f919872ea4490ba4d8949e2cb34f56f1f57`. In Play Console: Closed testing -
   Alpha, Create new release, upload the bundle (it takes beta.3's place; beta.3 was never sent), paste the
   Play text from `docs/release-notes/0.3.1-beta.4.md`, Save. `release/` is git-ignored: keep a copy of the
   bundle, APK and mapping file off this computer.
-- **4. The Play forms, in Play Console:**
+- **3. The Play forms, in Play Console:**
   - **License testing:** your own account only.
   - **Data safety:** Purchase history and Diagnostics, each collected, not shared, required, for App
     functionality. The answers are in `docs/proposals/2026-11-30-pro-plan.md`, "Data safety form".
@@ -41,18 +38,18 @@ the Next line. The list as it stood on 2026-12-03 is kept under "Superseded on 2
     `docs/proposals/2026-11-30-pro-plan.md`, "Store listing: lines to add", and keep the rest. The reviewer
     edits it in Play Console with you.
   - **Promo codes CSV:** download it and keep it outside the repo, if not done.
-- **5. Send 0.3.1-beta.4 for review and say the word for the site the same day.** `pro-site` and `pro-privacy`
+- **4. Send 0.3.1-beta.4 for review and say the word for the site the same day.** `pro-site` and `pro-privacy`
   go live that day (`~/Documents/git/pitplanner-site`; the privacy policy gets that day's date). The site's 15
   new pictures ordered on 2026-12-03 are not recorded as done: check before it goes live.
-- **6. The day Google approves the launch build: the tester email,** without codes. A code goes to any tester
+- **5. The day Google approves the launch build: the tester email,** without codes. A code goes to any tester
   who replies that they see Pro tags. Both templates are in `docs/proposals/2026-11-30-tester-email.md`; add
   one line: "New in this build: a new look, three color palettes (two are Pro) and a light mode, under Gear,
   Colors. With Mode on System the app follows your phone, so it opens light if your phone is set to light."
-- **7. The license test on your phone (T-121), about 20 minutes.** The steps are under "Testing needed from
+- **6. The license test on your phone (T-121), about 20 minutes.** The steps are under "Testing needed from
   you".
-- **8. Apply for production.** The reviewer saw on 2026-12-23 that all three closed-test requirements are met
+- **7. Apply for production.** The reviewer saw on 2026-12-23 that all three closed-test requirements are met
   and the button is offered.
-- **9. Promote 0.3.1-beta.4 to production as built (never beta.2 or beta.3, no rebuild), then the launch day
+- **8. Promote 0.3.1-beta.4 to production as built (never beta.2 or beta.3, no rebuild), then the launch day
   items (T-122):** the site's button goes to the store link. A clean version name starts with 0.3.2
   (`docs/RELEASING.md` 5c).
 
@@ -214,6 +211,9 @@ The alpha.5 phone check (light mode and the Mode row) was reported on 2026-12-03
 
 - [x] Paused by Jason (Jason)
 - [x] HANDOFF brought up to date, docs only: no build, no gate, no device (Claude)
+- [x] Git-align: both projects backed up to private GitHub repos, every branch and tag hash compared (Claude)
+- [x] The APKs removed from the public releases v0.3.0 and v0.3.1-beta.1; releases, tags and notes kept (Claude)
+- [x] Three new Snyk findings (`domutils` twice, `plist`) checked: none is in the app. Exceptions SE-005 to SE-007, 60 days, on Jason's yes; the real fixes are T-143 (Claude)
 
 ### Carried over from 2026-12-03
 
@@ -221,7 +221,7 @@ Unfinished then. State as recorded on 2026-12-03 unless a line says otherwise.
 
 - [ ] No cook is running in PP HA Test (Jason ended the cook of 2026-12-02; the phone had no alarm of the app before the alpha.3 install) and none in the Play app. The app is still connected to his Home Assistant unless he disconnected (Disconnect, steps 6 and 14, is not reported yet). The old `.debug` app is still on the phone; its removal is his own tap (Jason)
 - [ ] Jason: the store's six screenshots of 0.3.1-beta.4 are in `tools/device/out/store-0.3.1-beta.4/` (`contact-sheet-v3.png` first; 01 is `-v2`, 05 is `-v3`, shot at 100% text size on his word so "tell the family" shows whole): his word before anything uses them (T-138) (Jason) Now Waiting on Jason 1.
-- [ ] Jason: upload `pitplanner-0.3.1-beta.4.aab` to the closed track by about 12-06 (Waiting on Jason, 0b) (Jason) Superseded on 2026-12-23: the date passed; see Waiting on Jason 3.
+- [ ] Jason: upload `pitplanner-0.3.1-beta.4.aab` to the closed track by about 12-06 (Waiting on Jason, 0b) (Jason) Superseded on 2026-12-23: the date passed; see Waiting on Jason 2.
 - [ ] Friday 12-04, first: the store's 01 to 04 and 06 again at 100% text size, the same states (01: brisket only, serve Sat 5:00 PM, the tiles whole; 02: "Brisket on the smoker, unwrapped in 17 min", On plan, the clock at Saturday 6:23 AM after the fire step is marked done; 03: Add food on the free install, Android 14 emulator; 04: Brisket's details; 06: the Colors picker on the free install, Mode Dark), names `-v4`, a new contact sheet; 05-v3 stays (T-138) (Claude) Not done; 12-04 has passed.
 - [ ] Friday 12-04, then: the site's 15 pictures in A dark at 100% text size, `pro-site` branch only, new names, a bumped `?v=`, no merge, no push; the free-install Mode check he asked for was seen on the emulator on 12-03 (T-138) (Claude) Not done; 12-04 has passed.
 - [ ] Next week: the guide's 26 pictures in A dark from the release build (Claude)
@@ -275,14 +275,20 @@ This supersedes the sections below where they differ.
   published 2026-11-30; all three closed-test requirements are met and "Apply for production" is offered.
 - **Decision (Jason, 2026-12-23): launch with 0.3.1-beta.4.** This replaces the fallback to beta.3 if testers
   did not have beta.4 by 2026-12-06.
-- **GitHub:** `origin/main` is `e8d8253` (2026-12-01). Local `main` is 50 commits ahead, this one included.
-  `release-0.3.1-beta.4`, `ha-0.4.0` and the other branches are local only, and so is the tag
-  `v0.3.1-beta.3`. The releases v0.3.0 and v0.3.1-beta.1 still offer an APK. Jason does not want APKs on
-  GitHub (2026-12-23); removing those two and pushing wait for him to paste the git-align prompt, which the
-  reviewer holds.
+- **GitHub (git-align, 2026-12-23):**
+  - **Private backups:** `MechEng70/pitplanner-backup` (19 branches, 5 tags) and
+    `MechEng70/pitplanner-site-backup` (4 branches). Every hash matched when they were made. They are pushed by
+    URL, there is no remote for them, and they do not update by themselves: later commits are not in them.
+  - **APKs:** removed from the public releases v0.3.0 and v0.3.1-beta.1, after the local copies in `release/`
+    matched the SHA-256 in the notes. The notes say "The APK is no longer offered here."
+  - **Public push:** the first try stopped at the gate, on three high Snyk findings published in December. None
+    is in the 0.3.1-beta.4 bundle or in `main`'s (SECURITY-EXCEPTIONS SE-005 to SE-007; T-143). beta.4 is not
+    rebuilt. Jason's yes covers pushing `main` and `release-0.3.1-beta.4` (`d5e36f8`) once the gate passes on
+    this commit; `git ls-remote --heads origin` shows whether it was done.
+  - The other branches and the tag `v0.3.1-beta.3` are not on the public origin.
 - **The conductor:** the bus is at `~/Documents/git/pitplanner-reports/bus`, its rules in `LANE_RULES.md`
   there.
-- **Next, in order:** Jason's word on the store screenshots; git-align; Jason uploads beta.4; the Play forms
+- **Next, in order:** Jason's word on the store screenshots; Jason uploads beta.4; the Play forms
   (license testing, Data safety, content rating, store listing); send for review and put `pro-site` and
   `pro-privacy` live the same day; apply for production; promote beta.4.
 

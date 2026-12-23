@@ -5659,3 +5659,13 @@ Jason before it counts as done. No UI element beyond the approved mockups.
 - **Where:** `src/screens/cook/CookOptions.tsx` and its test; a screen test first that fails at 115% and
   130% today. Emulator pictures at both sizes.
 - **Size and who:** S, with the 130% layout work, an Opus agent, tests first.
+
+### T-143 Take the real fixes for `domutils` and `plist`
+- **Jason (Wed 2026-12-23):** a 0.3.2 task, with the three exceptions SE-005, SE-006 and SE-007.
+- **Status:** To do, 0.3.2. Waits for `react-native-svg` and Expo to ship them.
+- **What:** `domutils` 4.1.0 or later (through `react-native-svg`'s `css-select`) and `plist` 5.0.1 or later
+  (through Expo's `@expo/config-plugins`, `xcode` and `simple-plist`). Neither package is in the app.
+- **When:** at each `react-native-svg` or Expo upgrade, and before the ignores expire on 2027-02-21.
+- **Done when:** `npm ls domutils plist` shows the fixed versions, the matching `.snyk` ignores are deleted,
+  SE-005 to SE-007 are marked closed with the commit, and the gate passes.
+- **Size and who:** S, the main session.

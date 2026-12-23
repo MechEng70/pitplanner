@@ -146,6 +146,83 @@ justification, how it is excluded, follow-up task, review date.
   in `jest.config.js`, `.semgrepignore`, `EXCLUDE` in `tools/snyk.sh` and `exclude.global` in `.snyk`.
 - **Follow-up:** never put source that ships under `.claude/`. If that ever changes, remove these lines.
 
+## SE-005 Snyk Open Source: `domutils` `removeSubsets()` (SNYK-JS-DOMUTILS-23745867)
+
+- **Status:** open, approved by Jason 2026-12-23. Expires 2027-02-21.
+- **Tool:** `snyk test --all-projects` (npm, `package-lock.json`).
+- **Found (2026-12-23):** CVE-2026-145165, high, Inefficient Algorithmic Complexity, published 2026-12-04, in
+  `domutils@3.2.2` (vulnerable `>=1.3.0 <4.1.0`, fixed in 4.1.0). `removeSubsets()` gets very slow on large
+  nested markup.
+- **Decision:** not shipped.
+- **Evidence that it is not in the app (2026-12-23):**
+  - Only `react-native-svg/css` loads `css-select`, which loads `domutils`. The app's two imports of
+    `react-native-svg` (`src/components/kit/icons.tsx` and `sheet.tsx`, the same on `main` and
+    `release-0.3.1-beta.4`) take shapes from the main entry, which does not load that part.
+  - The 0.3.1-beta.4 bundle (301304, `d5e36f8`; the same JS file in the AAB and the APK), disassembled with
+    `hermesc -dump-bytecode`: no `removeSubsets`, no `selectAll`, no `cssSelect`, no `csstree`. `SvgCss` and
+    `inlineStyles` are there only as `react-native-svg`'s stubs, which throw "moved to a sub-package".
+  - `main`: `npx expo export --platform android --source-maps` lists 1807 modules, none from `domutils`,
+    `css-select`, `css-tree` or `react-native-svg`'s `css` folder. Both refs have the same `package-lock.json`.
+- **Outside input:** the code is not in the app, so a shared `.pitplan` file, a restore file, a deep link or Home
+  Assistant data cannot reach it. (Neither ref has the Home Assistant code; it is on `ha-0.4.0`.)
+- **How it is excluded:** a `.snyk` `ignore` entry for SNYK-JS-DOMUTILS-23745867 only, on the one path `react-native-svg > css-select > domutils`, with `expires: 2027-02-21`
+  (60 days). Any other path to the package, or any other issue in it, still fails the gate.
+- **Re-check when:** `react-native-svg` or Expo is upgraded, the app imports anything new from
+  `react-native-svg`, Snyk reports a new path or issue, or the ignore expires. The real fix is T-143 (0.3.2).
+- **Approval:** Jason, 2026-12-23: one exception per finding, on the condition that none is reachable.
+
+## SE-006 Snyk Open Source: `domutils` `getFeed()` (SNYK-JS-DOMUTILS-23745872)
+
+- **Status:** open, approved by Jason 2026-12-23. Expires 2027-02-21.
+- **Tool:** `snyk test --all-projects` (npm, `package-lock.json`).
+- **Found (2026-12-23):** CVE-2026-145164, high, Allocation of Resources Without Limits or Throttling, published
+  2026-12-04, in `domutils@3.2.2` (vulnerable `>=2.8.0 <4.1.0`, fixed in 4.1.0). `getFeed()` runs out of memory
+  on a made-up RSS or Atom feed.
+- **Decision:** not shipped. The app reads no feeds, and `css-select` does not call `getFeed()` either.
+- **Evidence that it is not in the app (2026-12-23):**
+  - Only `react-native-svg/css` loads `css-select`, which loads `domutils`. The app's two imports of
+    `react-native-svg` (`src/components/kit/icons.tsx` and `sheet.tsx`, the same on `main` and
+    `release-0.3.1-beta.4`) take shapes from the main entry, which does not load that part.
+  - The 0.3.1-beta.4 bundle (301304, `d5e36f8`; the same JS file in the AAB and the APK), disassembled with
+    `hermesc -dump-bytecode`: no `getFeed`, no `selectAll`, no `cssSelect`, no `csstree`. `SvgCss` and
+    `inlineStyles` are there only as `react-native-svg`'s stubs, which throw "moved to a sub-package".
+  - `main`: `npx expo export --platform android --source-maps` lists 1807 modules, none from `domutils`,
+    `css-select`, `css-tree` or `react-native-svg`'s `css` folder. Both refs have the same `package-lock.json`.
+- **Outside input:** the code is not in the app, so a shared `.pitplan` file, a restore file, a deep link or Home
+  Assistant data cannot reach it. (Neither ref has the Home Assistant code; it is on `ha-0.4.0`.)
+- **How it is excluded:** a `.snyk` `ignore` entry for SNYK-JS-DOMUTILS-23745872 only, on the one path `react-native-svg > css-select > domutils`, with `expires: 2027-02-21`
+  (60 days). Any other path to the package, or any other issue in it, still fails the gate.
+- **Re-check when:** `react-native-svg` or Expo is upgraded, the app imports anything new from
+  `react-native-svg`, Snyk reports a new path or issue, or the ignore expires. The real fix is T-143 (0.3.2).
+- **Approval:** Jason, 2026-12-23: one exception per finding, on the condition that none is reachable.
+
+## SE-007 Snyk Open Source: `plist` (SNYK-JS-PLIST-23844845)
+
+- **Status:** open, approved by Jason 2026-12-23. Expires 2027-02-21.
+- **Tool:** `snyk test --all-projects` (npm, `package-lock.json`).
+- **Found (2026-12-23):** CVE-2026-124078, high, titled "XML Entity Expansion", published 2026-12-07, in
+  `plist@3.1.1` (vulnerable `<5.0.1`, fixed in 5.0.1). The advisory's text names `parseBinary` and a made-up
+  binary plist, which does not match its title; `plist@3.1.1` has no `parseBinary`. The decision does not rest
+  on that: no part of `plist` is in the app.
+- **Decision:** not shipped. `plist` reads and writes iOS project files. `@expo/config-plugins` loads it through
+  `xcode` on the build machine, during prebuild and by the Expo command line. The app builds for Android only.
+- **Evidence that it is not in the app (2026-12-23):**
+  - No app, engine, module or plugin file imports `plist`, `simple-plist` or `xcode`, on `main` or on
+    `release-0.3.1-beta.4`.
+  - The 0.3.1-beta.4 bundle (301304, `d5e36f8`), disassembled with `hermesc -dump-bytecode`: no `parseBinary`, no
+    `bplist`, no `simple-plist`. None in its dex files or arm64 libraries either.
+  - `main`: `npx expo export --platform android --source-maps` lists 1807 modules, none from `plist`,
+    `simple-plist`, `bplist-parser`, `xcode` or `@expo/config-plugins`. Both refs have the same
+    `package-lock.json`.
+- **Outside input:** the code is not in the app, so a shared `.pitplan` file, a restore file, a deep link or Home
+  Assistant data cannot reach it. (Neither ref has the Home Assistant code; it is on `ha-0.4.0`.) On the
+  build machine it would only read this project's own files.
+- **How it is excluded:** a `.snyk` `ignore` entry for SNYK-JS-PLIST-23844845 only, on the three paths Snyk reports (from `expo > @expo/cli`, `expo-sharing` and `expo-splash-screen`), with `expires: 2027-02-21`
+  (60 days). Any other path to the package, or any other issue in it, still fails the gate.
+- **Re-check when:** `react-native-svg` or Expo is upgraded, the app imports anything new from
+  `react-native-svg`, Snyk reports a new path or issue, or the ignore expires. The real fix is T-143 (0.3.2).
+- **Approval:** Jason, 2026-12-23: one exception per finding, on the condition that none is reachable.
+
 ---
 
 ## Below the gate (for awareness, not exceptions)

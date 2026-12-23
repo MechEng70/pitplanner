@@ -29,3 +29,22 @@ ignore:
     - 'react-native > @react-native/community-cli-plugin > @react-native/dev-middleware > open':
         reason: 'SE-003: dev server opens the debugger in a local browser, build machine only; fix is ESM-only open 11'
         expires: 2027-02-10T00:00:00.000Z
+  # SE-005, SE-006, SE-007: not in the app bundle (checked in the 0.3.1-beta.4 bundle and main's source map).
+  SNYK-JS-DOMUTILS-23745867:
+    - 'react-native-svg > css-select > domutils':
+        reason: 'SE-005: only react-native-svg/css loads it, which the app does not import; not in the bundle'
+        expires: 2027-02-21T00:00:00.000Z
+  SNYK-JS-DOMUTILS-23745872:
+    - 'react-native-svg > css-select > domutils':
+        reason: 'SE-006: only react-native-svg/css loads it, which the app does not import; not in the bundle'
+        expires: 2027-02-21T00:00:00.000Z
+  SNYK-JS-PLIST-23844845:
+    - 'expo > @expo/cli > @expo/config > @expo/config-plugins > xcode > simple-plist > plist':
+        reason: 'SE-007: Expo config tooling for iOS project files, build machine only; not in the bundle'
+        expires: 2027-02-21T00:00:00.000Z
+    - 'expo-sharing > @expo/config-plugins > xcode > simple-plist > plist':
+        reason: 'SE-007: Expo config tooling for iOS project files, build machine only; not in the bundle'
+        expires: 2027-02-21T00:00:00.000Z
+    - 'expo-splash-screen > @expo/config-plugins > xcode > simple-plist > plist':
+        reason: 'SE-007: Expo config tooling for iOS project files, build machine only; not in the bundle'
+        expires: 2027-02-21T00:00:00.000Z

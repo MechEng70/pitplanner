@@ -115,8 +115,8 @@ from the fidelity PNGs after the device checks. If they are not ready for Monday
   + light mode + the Colors and Mode picker (T-138, with T-087's work ported from `ha-0.4.0`). No Home
   Assistant, no 0.3.2 stack, no alarm-wake fix.** Two gates, or beta.3 goes to review unchanged: alpha.5 passes
   his phone check; beta.4 reaches the closed testers by about 12-06, for a few days of use before review
-  around 12-08. After launch: 0.3.2 (T-084, T-085, T-088, T-123, T-126, T-134, T-135, T-141, T-142), then 0.4.0 (Home
-  Assistant and its tasks).
+  around 12-08. After launch: 0.3.2 (T-084, T-085, T-088, T-123, T-126, T-134, T-135, T-141, T-142,
+  T-143), then 0.4.0 (Home Assistant and its tasks).
 - **0.3.1-beta.3 is the launch build (Jason, 2026-11-30). Built and merged the same day (T-109 to T-119), gate
   green on main. The release build (301303) was made and checked on the emulators the same evening; not
   uploaded. Left: his look at the pictures, his upload, T-120, T-121, T-122.** the final 0.3.1 goes to production on Google
@@ -262,6 +262,8 @@ only, with a pasted token.
   T-128.
 - **T-137** A probe tile shows how close the food is to its target temp (Later, proposed; Jason's idea,
   2026-12-03). Needs target temps per step in the data first. A look, not an alarm.
+- **T-143** Take the real fixes for `domutils` and `plist` (0.3.2; Jason, 2026-12-23). When `react-native-svg` and
+  Expo ship them, before the exceptions SE-005 to SE-007 expire on 2027-02-21.
 - **T-142** Cook options: the serve choice buttons grow when their small line wraps (0.3.2; Jason, 2026-12-03).
   At 115% "tell the family" is cut to "tell the" (the same in beta.3). With the 130% layout work; checked at
   115% and 130%.
